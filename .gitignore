@@ -1,65 +1,279 @@
-# Xcode
-#
-# gitignore contributors: remember to update Global/Xcode.gitignore, Objective-C.gitignore & Swift.gitignore
+###############################################################################
+# Operating Systems
+###############################################################################
 
-## User settings
-xcuserdata/
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
 
-## Obj-C/Swift specific
-*.hmap
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 
-## App packaging
-*.ipa
-*.dSYM.zip
-*.dSYM
-
-## Playgrounds
-timeline.xctimeline
-playground.xcworkspace
-
-# Swift Package Manager
-#
-# Add this line if you want to avoid checking in source code from Swift Package Manager dependencies.
-# Packages/
-# Package.pins
-# Package.resolved
-# *.xcodeproj
-#
-# Xcode automatically generates this directory with a .xcworkspacedata file and xcuserdata
-# hence it is not needed unless you have added a package configuration file to your project
-# .swiftpm
-
-.build/
-
-# CocoaPods
-#
-# We recommend against adding the Pods directory to your .gitignore. However
-# you should judge for yourself, the pros and cons are mentioned at:
-# https://guides.cocoapods.org/using/using-cocoapods.html#should-i-check-the-pods-directory-into-source-control
-#
-# Pods/
-#
-# Add this line if you want to avoid checking in source code from the Xcode workspace
-# *.xcworkspace
-
-# Carthage
-#
-# Add this line if you want to avoid checking in source code from Carthage dependencies.
-# Carthage/Checkouts
-
-Carthage/Build/
-
-# fastlane
-#
-# It is recommended to not store the screenshots in the git repo.
-# Instead, use fastlane to re-generate the screenshots whenever they are needed.
-# For more information about the recommended setup visit:
-# https://docs.fastlane.tools/best-practices/source-control/#source-control
-
-fastlane/report.xml
-fastlane/Preview.html
-fastlane/screenshots/**/*.png
-fastlane/test_output
-
-# Editors temporary files
+# Linux
 *~
+
+###############################################################################
+# Editor / IDE
+###############################################################################
+
+# Visual Studio Code
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# JetBrains
+.idea/
+*.iml
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Xcode
+DerivedData/
+.build/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# NetBeans
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+
+# Qt Creator
+*.pro.user
+*.pro.user.*
+
+# Vim
+*.swp
+*.swo
+
+# Emacs
+*~
+\#*\#
+
+###############################################################################
+# Logs
+###############################################################################
+
+*.log
+logs/
+log/
+
+###############################################################################
+# Temporary files
+###############################################################################
+
+tmp/
+temp/
+.cache/
+.cache-loader/
+*.tmp
+*.bak
+*.orig
+*.rej
+
+###############################################################################
+# Archives
+###############################################################################
+
+*.zip
+*.tar
+*.gz
+*.tgz
+*.bz2
+*.xz
+*.7z
+
+###############################################################################
+# Environment
+###############################################################################
+
+.env
+.env.*
+!.env.example
+*.local
+
+###############################################################################
+# Python
+###############################################################################
+
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.python-version
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+venv/
+.venv/
+ENV/
+env/
+
+###############################################################################
+# Node.js
+###############################################################################
+
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+###############################################################################
+# Rust
+###############################################################################
+
+target/
+Cargo.lock
+
+###############################################################################
+# Go
+###############################################################################
+
+bin/
+pkg/
+
+###############################################################################
+# Java / Kotlin
+###############################################################################
+
+*.class
+.gradle/
+out/
+
+###############################################################################
+# C / C++
+###############################################################################
+
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+
+###############################################################################
+# CMake
+###############################################################################
+
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+compile_commands.json
+Makefile
+
+###############################################################################
+# Autotools
+###############################################################################
+
+autom4te.cache/
+aclocal.m4
+config.log
+config.status
+configure.scan
+libtool
+m4/
+
+###############################################################################
+# Swift
+###############################################################################
+
+.swiftpm/
+
+###############################################################################
+# PHP / Composer
+###############################################################################
+
+vendor/
+
+###############################################################################
+# Ruby
+###############################################################################
+
+.bundle/
+
+###############################################################################
+# Terraform
+###############################################################################
+
+.terraform/
+*.tfstate
+*.tfstate.*
+
+###############################################################################
+# Docker
+###############################################################################
+
+.docker/
+
+###############################################################################
+# Generic build directories
+###############################################################################
+
+build/
+Build/
+dist/
+release/
+debug/
+Debug/
+Release/
+
+###############################################################################
+# Coverage
+###############################################################################
+
+coverage/
+.coverage
+coverage.xml
+*.gcda
+*.gcno
+*.gcov
+
+###############################################################################
+# Documentation
+###############################################################################
+
+_site/
+
+###############################################################################
+# Secrets
+###############################################################################
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+
+###############################################################################
+# Miscellaneous
+###############################################################################
+
+*.pid
+*.seed
