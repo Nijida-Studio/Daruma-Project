@@ -9,20 +9,24 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #7
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/7
+# ODTS Task: #12
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/12
 
 %global daruma_host_tools %{shrink: \
-    /bin/sh /bin/bash \
-    /usr/bin/env \
+    /bin/sh /bin/bash /usr/bin/env \
     /usr/bin/awk /usr/bin/sed /usr/bin/grep \
-    /usr/bin/make /usr/bin/install \
-    /usr/bin/tar /usr/bin/gzip \
+    /usr/bin/make /usr/bin/install /usr/bin/tar /usr/bin/gzip \
+    /usr/bin/cmp /usr/bin/find /usr/bin/perl /usr/bin/uname \
+    /usr/bin/clang /usr/bin/clang++ /usr/bin/xcrun \
+    /usr/bin/lipo /usr/bin/otool \
+    /usr/sbin/dseditgroup /usr/sbin/sysctl \
+    /bin/chmod /bin/cp /bin/ln /bin/mkdir /bin/mv /bin/rm \
+    /usr/bin/mktemp \
 }
 
 Name:           daruma-base-system
 Version:        0.1.0
-Release:        1
+Release:        2
 Summary:        macOS host capabilities for Daruma
 License:        Apache-2.0
 BuildArch:      noarch
