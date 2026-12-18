@@ -1,0 +1,102 @@
+# SPEC file for drm-zlib
+# Daruma — a Nijida Studio project
+#
+# Copyright (c) 2026 Nijida Studio
+# SPDX-License-Identifier: Apache-2.0
+#
+# Website: https://daruma.nijida.de/
+# Contact: projects@nijida.de
+#
+# -----------------------------------------------------------------------------
+# ODTS Project Information:
+# ODTS Task: #9
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+
+Name:           drm-zlib
+Version:        1.4
+Release:        1
+Summary:        General-purpose lossless compression library
+License:        Zlib
+URL:            https://zlib.net/
+Source0:        https://zlib.net/fossils/zlib-%{version}.tar.gz
+# Source0 SHA256: 02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+
+Requires:       daruma-skeleton
+BuildRequires:  daruma-base-system
+BuildRequires:  /usr/bin/make
+BuildRequires:  /usr/bin/gzip
+BuildRequires:  /usr/bin/tar
+
+Provides:       zlib = %{version}-%{release}
+
+%description
+zlib is a general-purpose data compression library. This package provides
+Daruma's shared zlib library, headers, manual page and pkg-config metadata
+for Apple Silicon macOS. It does not replace the macOS SDK or system zlib.
+
+%prep
+%setup -q -n zlib-%{version}
+
+%build
+export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
+unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
+unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
+unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
+export CC=/usr/bin/clang
+export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
+export CFLAGS="-O2 -arch arm64"
+export LDFLAGS="-arch arm64"
+
+test "$(/usr/bin/uname -m)" = arm64
+test -d "$SDKROOT/usr/include"
+
+./configure \
+    --prefix="%{_prefix}" \
+    --libdir="%{_libdir}" \
+    --sharedlibdir="%{_libdir}" \
+    --includedir="%{_includedir}" \
+    --mandir="%{_mandir}" \
+    --shared
+
+/usr/bin/make
+
+%install
+export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
+/usr/bin/make install DESTDIR="%{buildroot}" LDCONFIG=:
+
+# Keep the static library for upstream tests, but do not package it.
+rm -f "%{buildroot}%{_libdir}/libz.a"
+
+/usr/bin/install -d "%{buildroot}%{_defaultdocdir}/packages/%{name}"
+/usr/bin/install -m 0644 README "%{buildroot}%{_defaultdocdir}/packages/%{name}/README"
+/usr/bin/install -d "%{buildroot}%{_defaultlicensedir}/%{name}"
+/usr/bin/install -m 0644 LICENSE "%{buildroot}%{_defaultlicensedir}/%{name}/LICENSE"
+
+%check
+export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
+unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
+/usr/bin/make test
+
+library="%{buildroot}%{_libdir}/libz.dylib"
+test "$(/usr/bin/lipo -archs "$library")" = arm64
+/usr/bin/otool -D "$library" | /usr/bin/grep -Fx '%{_libdir}/libz.1.dylib'
+linked_libraries="$(/usr/bin/otool -L "$library")"
+printf '%%s\n' "$linked_libraries"
+if printf '%%s\n' "$linked_libraries" | /usr/bin/grep -q '/opt/homebrew/'; then
+    echo "Unexpected Homebrew dependency: $library" >&2
+    exit 1
+fi
+
+%files
+%defattr(-,root,wheel,-)
+%{_libdir}/libz.dylib
+%{_libdir}/libz.1.dylib
+%{_libdir}/libz.%{version}.dylib
+%{_libdir}/pkgconfig/zlib.pc
+%{_includedir}/zlib.h
+%{_includedir}/zconf.h
+%{_mandir}/man3/zlib.3*
+%dir %{_defaultdocdir}/packages/%{name}
+%doc %{_defaultdocdir}/packages/%{name}/README
+%dir %{_defaultlicensedir}/%{name}
+%license %{_defaultlicensedir}/%{name}/LICENSE
