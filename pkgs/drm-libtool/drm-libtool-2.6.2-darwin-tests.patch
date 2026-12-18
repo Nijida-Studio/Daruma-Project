@@ -1,0 +1,40 @@
+Daruma: adapt versioning test for the Mach-O version range and backport
+the upstream C++ exception test fix.
+
+Exception test: adapted from upstream commit a4feeccd610e4c6be5e151e1403169359f20b1c5
+(https://debbugs.gnu.org/cgi/bugreport.cgi?bug=81497).
+On current macOS, the search path must include m, which holds module.la.
+Versioning test: Daruma-specific adaptation for current macOS linkers.
+
+--- a/tests/versioning.at
++++ b/tests/versioning.at
+@@ -119,5 +119,16 @@
+ # and large ones.
+ # TODO: check something like 1001:2419:189 after fixing issues
+ # for 'version_type's of 'irix', 'nonstopux', or 'osf'.
+-for version_info in 1 1:2 0:0:0 1:1:1 13:241:7 55555:1234567890123456789:55555; do
++version_info_large=55555:1234567890123456789:55555
++case $host in
++  *-darwin*)
++    # Mach-O stores the major, minor and patch in 16, 8 and 8 bits.
++    # Libtool maps CURRENT+1 to the major and REVISION to the minor.
++    AT_CHECK([$LIBTOOL --mode=link $CC $CFLAGS $LDFLAGS -o liba.la liba1.lo ]dnl
++             [-version-info $version_info_large -rpath $libdir], [1], [ignore], [stderr])
++    AT_CHECK([$GREP 'dylib_current_version' stderr], [], [ignore])
++    version_info_large=55555:255:55555
++    ;;
++esac
++for version_info in 1 1:2 0:0:0 1:1:1 13:241:7 $version_info_large; do
+   AT_CHECK([$LIBTOOL --mode=link $CC $CFLAGS $LDFLAGS -o liba.la liba1.lo ]dnl
+--- a/tests/exceptions.at
++++ b/tests/exceptions.at
+@@ -395,7 +395,9 @@
+ 	 [main.$OBJEXT l/liba.la l/libcommon.la -dlopen m/module.la $LIBLTDL -export-dynamic],
+ 	 [], [ignore], [ignore])
+ 
++LTDL_LIBRARY_PATH="$(pwd)/m"
++export LTDL_LIBRARY_PATH
+ LT_AT_NOINST_EXEC_CHECK([./main], [-dlopen m/module.la], [], [ignore], [ignore])
+ 
+ AT_CHECK([$LIBTOOL --mode=install cp l/libcommon.la $libdir],
+ 	 [], [ignore], [ignore])

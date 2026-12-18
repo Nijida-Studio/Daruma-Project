@@ -14,12 +14,14 @@
 
 Name:           drm-libtool
 Version:        2.6.2
-Release:        1
+Release:        2
 Summary:        GNU portable library build tools and dynamic loading library
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/libtool/
 Source0:        https://ftp.gnu.org/gnu/libtool/libtool-%{version}.tar.xz
 # Source0 SHA256: 2ef1067c16c97db930fd740cc9bc3d3ba9a583804ae5ac42cc3e8719e49e191e
+Patch0:         drm-libtool-2.6.2-darwin-tests.patch
+# Patch0 SHA256: 6d2b5a6c9ebcc49b4e1fc20d98e204bd3ccfaa981474f62fafdafdf1870a7898
 
 Requires:       daruma-skeleton
 Requires:       daruma-base-system
@@ -46,6 +48,7 @@ Libtoolize keeps its standard name for Autoconf and Automake integration.
 
 %prep
 %setup -q -n libtool-%{version}
+%patch -P 0 -p1
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -109,6 +112,12 @@ export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export M4="%{_bindir}/m4"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH LTDL_LIBRARY_PATH
 unset ACLOCAL_PATH PERL5LIB PERL5OPT
+# Regenerate the complete suite through Libtool's own Makefile rule,
+# which passes all TESTSUITE_AT inputs to Autotest.
+rm -f tests/testsuite
+%{__make} tests/testsuite AUTOM4TE="%{_bindir}/autom4te"
+/usr/bin/grep -q -F 'versioning.at' tests/testsuite
+/usr/bin/grep -q -F 'exceptions.at' tests/testsuite
 %{__make} check TESTSUITEFLAGS=-j4
 
 # The native macOS tool must remain untouched and unshadowed.
