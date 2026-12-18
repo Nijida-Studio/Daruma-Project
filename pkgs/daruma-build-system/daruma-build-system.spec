@@ -9,17 +9,19 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #8
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/8
+# ODTS Task: #14
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/14
 
 Name:           daruma-build-system
 Version:        0.1.0
-Release:        1
+Release:        2
 Summary:        Daruma build system helpers
 License:        Apache-2.0
 BuildArch:      noarch
 
 Requires:       daruma-skeleton
+Requires:       daruma-rpm-config
+Requires:       drm-rpm
 Requires:       /bin/sh
 
 %description
@@ -43,13 +45,10 @@ cat > %{buildroot}/usr/local/bin/dbs <<'DARUMA_DBS'
 set -eu
 umask 0002
 
-# Search for rpmbuild in the Daruma bin directory and then the caller's PATH.
-RPMBUILD_SEARCH_PATH="%{_bindir}${PATH:+:$PATH}"
 PATH="%{_bindir}:%{_sbindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export PATH
 
 DARUMA_BUILD="/opt/daruma.org/rpm/build"
-DARUMA_MACROS="/etc/opt/daruma.org.d/macros.d/macros.daruma"
 DARUMA_TMP="/var/opt/daruma/rpm/tmp"
 DARUMA_DOC="/usr/local/share/doc/packages/daruma-build-system/README.md"
 
@@ -155,17 +154,8 @@ case "${1:-}" in
         exit 1
     fi
 
-    if ! rpmbuild=$(PATH="$RPMBUILD_SEARCH_PATH" command -v rpmbuild); then
-        echo "Put the bootstrap Homebrew RPM tools or Daruma's native RPM on PATH." >&2
-        exit 1
-    fi
-    if [ ! -r "$DARUMA_MACROS" ]; then
-        echo "Cannot read Daruma RPM macros: $DARUMA_MACROS" >&2
-        exit 1
-    fi
-
     build_tmp=$(mktemp -d "$DARUMA_TMP/dbs.XXXXXXXX")
-    LC_ALL=C "$rpmbuild" --load "$DARUMA_MACROS" \
+    LC_ALL=C "%{_bindir}/rpmbuild" \
         --define "_tmppath $build_tmp" -bb "$destination"
     ;;
 
@@ -226,22 +216,12 @@ cat > %{buildroot}/usr/local/share/doc/packages/daruma-build-system/README.md <<
 The `daruma-build-system` package provides the `dbs` build helper for
 Daruma's RPM build environment on macOS.
 
-For Stage 1, copy the bootstrap `macros.daruma` to
-`/etc/opt/daruma.org.d/macros.d/macros.daruma`. If Homebrew RPM or its
-helpers need to find the file through their default search path, link
-`/opt/homebrew/etc/rpm/macros.daruma` to that file. In Stage 2, the
-`daruma-rpm-config` package takes ownership of the central file.
-
-During the bootstrap, put Homebrew's `rpmbuild` on your `PATH`.
-Each `dbs` invocation searches Daruma's bin directory first and then
-the caller's `PATH`. Once Daruma's `rpmbuild` is installed, `dbs` picks
-it up automatically. It explicitly
-loads the central Daruma macros during the bootstrap. The build PATH
-contains the Daruma and macOS standard binary directories.
-
-If an existing Zsh session still resolves a direct `rpmbuild` call to
-Homebrew after installation, make sure Daruma's bin directory comes
-first in `PATH` and run `rehash`.
+Stage 2 uses Daruma's `rpmbuild` directly. RPM automatically loads
+`/etc/opt/daruma.org.d/macros.d/macros.daruma` from the
+`daruma-rpm-config` package. If RPM preserves local settings and writes
+a `macros.daruma.rpmnew` file, merge the Stage 2 macro definitions into
+the active file before building. The build PATH contains the Daruma
+and macOS standard binary directories.
 
 ## Grant build access
 
