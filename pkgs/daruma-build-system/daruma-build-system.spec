@@ -44,6 +44,8 @@ cat > %{buildroot}/usr/local/bin/dbs <<'DARUMA_DBS'
 set -eu
 umask 0002
 
+# Search for rpmbuild in the Daruma bin directory and then the caller's PATH.
+RPMBUILD_SEARCH_PATH="%{_bindir}${PATH:+:$PATH}"
 PATH="%{_bindir}:%{_sbindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export PATH
 
@@ -154,22 +156,18 @@ case "${1:-}" in
         exit 1
     fi
 
-    build_tmp=$(mktemp -d "$DARUMA_TMP/dbs.XXXXXXXX")
-    set -- --define "_tmppath $build_tmp" -bb "$destination"
-    rpmbuild="%{_bindir}/rpmbuild"
-    if [ ! -x "$rpmbuild" ]; then
-        rpmbuild="/opt/homebrew/bin/rpmbuild"
-        if [ ! -x "$rpmbuild" ]; then
-            echo "Install the bootstrap Homebrew RPM tools or Daruma's native RPM." >&2
-            exit 1
-        fi
-        if [ ! -r "$DARUMA_MACROS" ]; then
-            echo "Cannot read Daruma RPM macros: $DARUMA_MACROS" >&2
-            exit 1
-        fi
-        set -- --load "$DARUMA_MACROS" "$@"
+    if ! rpmbuild=$(PATH="$RPMBUILD_SEARCH_PATH" command -v rpmbuild); then
+        echo "Put the bootstrap Homebrew RPM tools or Daruma's native RPM on PATH." >&2
+        exit 1
     fi
-    LC_ALL=C "$rpmbuild" "$@"
+    if [ ! -r "$DARUMA_MACROS" ]; then
+        echo "Cannot read Daruma RPM macros: $DARUMA_MACROS" >&2
+        exit 1
+    fi
+
+    build_tmp=$(mktemp -d "$DARUMA_TMP/dbs.XXXXXXXX")
+    LC_ALL=C "$rpmbuild" --load "$DARUMA_MACROS" \
+        --define "_tmppath $build_tmp" -bb "$destination"
     ;;
 
   clean-build)
@@ -227,11 +225,16 @@ cat > %{buildroot}/usr/local/share/doc/packages/daruma-build-system/README.md <<
 # Daruma Build System
 
 The `daruma-build-system` package provides the `dbs` build helper for
-Daruma's RPM build environment on macOS. During the bootstrap, it can use
-`/opt/homebrew/bin/rpmbuild` and explicitly load the central Daruma macros.
-Once Daruma's own `/usr/local/bin/rpmbuild` is available, DBS uses it and
-its automatic macro configuration. The build PATH contains the Daruma and
-macOS standard binary directories.
+Daruma's RPM build environment on macOS. During the bootstrap, put
+Homebrew's `rpmbuild` on your `PATH`. Each `dbs` invocation searches
+Daruma's bin directory first and then the caller's `PATH`. Once Daruma's
+`rpmbuild` is installed, `dbs` picks it up automatically. It explicitly
+loads the central Daruma macros during the bootstrap. The build PATH
+contains the Daruma and macOS standard binary directories.
+
+If an existing Zsh session still resolves a direct `rpmbuild` call to
+Homebrew after installation, make sure Daruma's bin directory comes
+first in `PATH` and run `rehash`.
 
 ## Grant build access
 
