@@ -1,3 +1,5 @@
+# Daruma Project - RPM package specification
+# Source: https://github.com/Nijida-Studio/Daruma-Project
 # ODTS Task: #5
 Name:           daruma-skeleton
 Version:        0.1.0
