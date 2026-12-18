@@ -9,15 +9,15 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #10
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/10
+# ODTS Task: #16
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/16
 
 %global daruma_macrofile /etc/opt/daruma.org.d/macros.d/macros.daruma
 %global rpm_configdir %{_libdir}/rpm
 
 Name:           drm-rpm
 Version:        4.20.1
-Release:        1
+Release:        2
 Summary:        RPM package manager and package build tools for Daruma
 License:        GPL-2.0-or-later
 URL:            https://rpm.org/
@@ -26,6 +26,7 @@ Source0:        https://github.com/rpm-software-management/rpm/releases/download
 
 Requires:       daruma-skeleton
 Requires:       daruma-base-system
+Requires:       daruma-rpm-config
 Requires:       drm-pkgconf
 Requires:       drm-xz
 Requires:       drm-zlib
@@ -40,6 +41,8 @@ Requires:       drm-lua
 Requires:       drm-openssl
 
 BuildRequires:  daruma-base-system
+BuildRequires:  daruma-rpm-config
+BuildRequires:  drm-rpm
 BuildRequires:  drm-cmake
 BuildRequires:  drm-pkgconf
 BuildRequires:  drm-xz
@@ -53,8 +56,8 @@ BuildRequires:  drm-popt
 BuildRequires:  drm-sqlite
 BuildRequires:  drm-lua
 BuildRequires:  drm-openssl
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/tar
+BuildRequires:  %{__make}
+BuildRequires:  %{__tar}
 
 Provides:       rpm = %{version}-%{release}
 Provides:       rpm-build = %{version}-%{release}
@@ -62,12 +65,12 @@ Provides:       rpmbuild = %{version}-%{release}
 
 %description
 RPM manages software packages and builds binary and source packages from
-SPEC files. This is Daruma's initial native RPM for Apple Silicon macOS.
+SPEC files. This is Daruma's native RPM for Apple Silicon macOS.
 It uses Daruma's own libraries, SQLite package database backend and
 configuration file. The bootstrap build uses OpenSSL for package digests.
 
 OpenPGP signature verification, signing and public-key import are not
-supported in this Stage 1 build. It is not for public package distribution.
+supported in this Stage 2 build. It is not for public package distribution.
 The Sequoia OpenPGP implementation must be added before release.
 
 %prep
@@ -125,16 +128,16 @@ unset CMAKE_PREFIX_PATH CMAKE_MODULE_PATH CMAKE_TOOLCHAIN_FILE CMAKE_GENERATOR
 unset RPM_CONFIGDIR
 export CC=/usr/bin/clang
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export PKG_CONFIG="%{_bindir}/pkg-config"
+export PKG_CONFIG="%{__pkg_config}"
 export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
 test "$(/usr/bin/uname -m)" = arm64
 test -d "$SDKROOT/usr/include"
 test -r "%{daruma_macrofile}"
 
-"%{_bindir}/cmake" -S . -B _build -G "Unix Makefiles" \
+"%{__cmake}" -S . -B _build -G "Unix Makefiles" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_C_COMPILER=/usr/bin/clang \
-    -DCMAKE_MAKE_PROGRAM=/usr/bin/make \
+    -DCMAKE_MAKE_PROGRAM=%{__make} \
     -DCMAKE_OSX_ARCHITECTURES=arm64 \
     -DCMAKE_OSX_SYSROOT="$SDKROOT" \
     -DCMAKE_INSTALL_PREFIX="%{_prefix}" \
@@ -143,8 +146,8 @@ test -r "%{daruma_macrofile}"
     -DCMAKE_INSTALL_INCLUDEDIR=include \
     -DCMAKE_INSTALL_MANDIR=share/man \
     -DCMAKE_INSTALL_DOCDIR=share/doc/packages/%{name} \
-    -DCMAKE_INSTALL_SYSCONFDIR="%{_prefix}/etc" \
-    -DCMAKE_INSTALL_LOCALSTATEDIR=/var/opt/daruma \
+    -DCMAKE_INSTALL_SYSCONFDIR="%{_sysconfdir}" \
+    -DCMAKE_INSTALL_LOCALSTATEDIR="%{_var}" \
     -DCMAKE_INSTALL_NAME_DIR="%{_libdir}" \
     -DCMAKE_INSTALL_RPATH="%{_libdir}" \
     -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=OFF \
@@ -153,7 +156,7 @@ test -r "%{daruma_macrofile}"
     -DCMAKE_FIND_PACKAGE_NO_PACKAGE_REGISTRY=ON \
     -DCMAKE_FIND_PACKAGE_NO_SYSTEM_PACKAGE_REGISTRY=ON \
     -DCMAKE_C_FLAGS="-I%{_includedir}" \
-    -DPKG_CONFIG_EXECUTABLE="%{_bindir}/pkg-config" \
+    -DPKG_CONFIG_EXECUTABLE="%{__pkg_config}" \
     -DPKG_CONFIG_USE_CMAKE_PREFIX_PATH=OFF \
     -DRPM_CONFIGDIR="%{rpm_configdir}" \
     -DRPM_VENDOR=daruma \
@@ -202,13 +205,13 @@ test -r "%{daruma_macrofile}"
     -DWITH_LIBLZMA=ON \
     -DWITH_DOXYGEN=OFF
 
-"%{_bindir}/cmake" --build _build --parallel 4
+"%{__cmake}" --build _build --parallel 4
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-DESTDIR="%{buildroot}" "%{_bindir}/cmake" --install _build
+DESTDIR="%{buildroot}" "%{__cmake}" --install _build
 
 # Only Apple Silicon and noarch are supported by Daruma.
 platform="%{buildroot}%{rpm_configdir}/platform"
@@ -225,9 +228,8 @@ done
 /usr/bin/install -m 0644 COPYING "%{buildroot}%{_defaultlicensedir}/%{name}/COPYING"
 
 cat > "%{buildroot}%{_defaultdocdir}/packages/%{name}/DARUMA-BOOTSTRAP.md" <<'DOC'
-# Daruma Stage 1 RPM
+# Daruma Stage 2 RPM
 
-This temporary bootstrap build is not intended for public package distribution.
 RPM uses SQLite and OpenSSL for digest calculation, without OpenPGP signing,
 key import or signature verification. Add rpm-sequoia before public release.
 
@@ -236,12 +238,8 @@ Daruma RPM database: /var/opt/daruma/rpm/db
 Daruma build tree: /opt/daruma.org/rpm/build
 Runtime prefix: /usr/local
 
-For Stage 1, place the bootstrap macros.daruma at the Daruma configuration
-path above before building this package. Native RPM and its helpers load
-that file automatically. If Homebrew RPM or its helpers need to find it
-through their default search path, link /opt/homebrew/etc/rpm/macros.daruma
-to the central file. In Stage 2, the daruma-rpm-config package takes
-ownership of the central file.
+Native RPM and its helpers automatically load the central macro file
+supplied by daruma-rpm-config.
 
 Review the RPM/OpenSSL license compatibility before distributing this
 temporary build. Installation preserves the existing live database.
@@ -272,13 +270,18 @@ test "$("$rpm" --eval '%%{_dbpath}')" = /var/opt/daruma/rpm/db
 test "$("$rpm" --eval '%%{_topdir}')" = /opt/daruma.org/rpm/build
 test "$("$rpm" --eval '%%{_prefix}')" = /usr/local
 test "$("$rpm" --eval '%%{__xz}')" = /usr/local/bin/xz
+test "$("$rpm" --eval '%%{__cmake}')" = "%{__cmake}"
+test "$("$rpm" --eval '%%{__pkg_config}')" = "%{__pkg_config}"
+test "$("$rpm" --eval '%%{__bzip2}')" = "%{__bzip2}"
+test "$("$rpm" --eval '%%{__zstd}')" = "%{__zstd}"
+test "$("$rpm" --eval '%%{__file}')" = "%{__file}"
 test "$("$rpm" --eval '%%{_db_backend}')" = sqlite
 test "$("$rpm" --eval '%%{lua:print(6 * 7)}')" = 42
 
 # Verify the corrected dependency generator against the staged rpm.pc file.
 printf '%%s\n' "%{buildroot}%{_libdir}/pkgconfig/rpm.pc" |
     "$RPM_CONFIGDIR/pkgconfigdeps.sh" -R |
-    /usr/bin/grep -Fx "%{_bindir}/pkg-config"
+    /usr/bin/grep -Fx "%{__pkg_config}"
 
 "$rpmdb" --dbpath "$testdir/db" --initdb
 test -f "$testdir/db/rpmdb.sqlite"
