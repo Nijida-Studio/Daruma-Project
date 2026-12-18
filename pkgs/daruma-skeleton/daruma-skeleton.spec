@@ -1,8 +1,16 @@
+# SPEC file for daruma-skeleton
 # Daruma — a Nijida Studio project
+#
+# Copyright (c) 2026 Nijida Studio
+# SPDX-License-Identifier: Apache-2.0
+#
 # Website: https://daruma.nijida.de/
 # Contact: projects@nijida.de
 #
+# -----------------------------------------------------------------------------
+# ODTS Project Information:
 # ODTS Task: #5
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/5
 
 Name:           daruma-skeleton
 Version:        0.1.0
