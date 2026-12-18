@@ -1,4 +1,4 @@
-# RPM macro configuration for the Daruma bootstrap
+# Central RPM macro configuration for Daruma
 # Daruma — a Nijida Studio project
 #
 # Copyright (c) 2026 Nijida Studio
@@ -9,8 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #6
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/6
+# ODTS Task: #13
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/13
 
 %project        daruma
 %orgroot        /opt/%{project}.org
@@ -31,6 +31,8 @@
 
 %_prefix        /usr/local
 %_bindir        %{_prefix}/bin
+%_sbindir       %{_prefix}/sbin
+%_sysconfdir    %{_prefix}/etc
 %_libdir        %{_prefix}/lib
 %_includedir    %{_prefix}/include
 %_mandir        %{_prefix}/share/man
@@ -38,3 +40,16 @@
 
 %_defaultdocdir %{_datadir}/doc
 %_defaultlicensedir %{_datadir}/licenses
+
+# macOS build tools retained during Stage 2.
+%__make         /usr/bin/make
+%__tar          /usr/bin/tar
+%__gzip         /usr/bin/gzip
+
+# Tools supplied by Daruma.
+%__bzip2        %{_bindir}/bzip2
+%__xz           %{_bindir}/xz
+%__zstd         %{_bindir}/zstd
+%__file         %{_bindir}/file
+%__cmake        %{_bindir}/cmake
+%__pkg_config   %{_bindir}/pkg-config
