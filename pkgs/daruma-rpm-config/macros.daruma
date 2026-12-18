@@ -44,7 +44,7 @@
 # Build tools selected during Stage 3.
 %__make         %{_bindir}/make
 %__tar          /usr/bin/tar
-%__gzip         /usr/bin/gzip
+%__gzip         %{_bindir}/gzip
 
 # Tools supplied by Daruma.
 %__bzip2        %{_bindir}/bzip2

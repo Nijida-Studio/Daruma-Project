@@ -14,7 +14,7 @@
 
 Name:           daruma-rpm-config
 Version:        0.1.0
-Release:        5
+Release:        6
 Summary:        Daruma RPM configuration
 License:        Apache-2.0
 BuildArch:      noarch
