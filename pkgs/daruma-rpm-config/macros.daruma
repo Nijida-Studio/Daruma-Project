@@ -1,0 +1,40 @@
+# RPM macro configuration for the Daruma bootstrap
+# Daruma — a Nijida Studio project
+#
+# Copyright (c) 2026 Nijida Studio
+# SPDX-License-Identifier: Apache-2.0
+#
+# Website: https://daruma.nijida.de/
+# Contact: projects@nijida.de
+#
+# -----------------------------------------------------------------------------
+# ODTS Project Information:
+# ODTS Task: #6
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/6
+
+%project        daruma
+%orgroot        /opt/%{project}.org
+%cellar         /opt/%{project}.opt
+%etcroot        /etc/opt/%{project}.org.d
+
+%_topdir        %{orgroot}/rpm/build
+%_builddir      %{_topdir}/BUILD
+%_rpmdir        %{_topdir}/RPMS
+%_sourcedir     %{_topdir}/SOURCES
+%_specdir       %{_topdir}/SPECS
+%_srcrpmdir     %{_topdir}/SRPMS
+%_buildrootdir  %{_topdir}/BUILDROOT
+
+%_dbpath        /var/opt/daruma/rpm/db
+%_tmppath       /var/opt/daruma/rpm/tmp
+%_var           /var/opt/daruma
+
+%_prefix        /usr/local
+%_bindir        %{_prefix}/bin
+%_libdir        %{_prefix}/lib
+%_includedir    %{_prefix}/include
+%_mandir        %{_prefix}/share/man
+%_datadir       %{_prefix}/share
+
+%_defaultdocdir %{_datadir}/doc
+%_defaultlicensedir %{_datadir}/licenses
