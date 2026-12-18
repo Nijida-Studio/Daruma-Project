@@ -1,0 +1,99 @@
+--- a/tests/scripts/features/archives
++++ b/tests/scripts/features/archives
+@@ -12,6 +12,19 @@
+ # someone will need to port this test.
+ $port_type eq 'W32' and return -1;
+ 
++# Apple's Darwin ar/ranlib requires Mach-O members.  Empty placeholder
++# files can be discarded from the archive and make the timestamp tests fail.
++my $native_darwin = $^O eq 'darwin';
++sub daruma_archive_object {
++  my ($object, $symbol) = @_;
++  my $source = "$object.c1";
++  my $cc = get_config('CC') || 'cc';
++  create_file($source, "int ${symbol}(void) {return 1;}\n");
++  system("$cc -x c -c $source -o $object") == 0
++    or die "Cannot compile $object for archive test";
++  unlink($source);
++}
++
+ # Create some .o files to work with
+ if ($osname eq 'VMS') {
+   # VMS AR needs real object files at this time.
+@@ -24,6 +37,11 @@
+     system("cc $afile.c1 /object=$afile.o");
+   }
+ } else {
++  if ($native_darwin) {
++    foreach my $afile ('a1', 'a2', 'a3') {
++      daruma_archive_object("$afile.o", $afile);
++    }
++  }
+   utouch(-60, qw(a1.o a2.o a3.o));
+ }
+ 
+@@ -178,7 +196,11 @@
+ # See Savannah bug #38442
+ 
+ mkdir('artest', 0777);
+-touch('foo.vhd');
++if ($native_darwin) {
++  create_file('foo.vhd', "int foo(void) {return 1;}\n");
++} else {
++  touch('foo.vhd');
++}
+ $mk_string = q!
+ DIR = artest
+ vpath % $(DIR)
+@@ -186,7 +208,9 @@
+ (%): %.vhd ; @cd $(DIR) && touch $(*F) && $(AR) $(ARFLAGS) $@ $(*F) >/dev/null 2>&1 && rm $(*F)
+ .PHONY: default
+ !;
+-if ($port_type eq 'VMS-DCL') {
++if ($native_darwin) {
++  $mk_string =~ s#touch \$\(\*F\)#\$(CC) -x c -c ../foo.vhd -o \$(*F)#;
++} elsif ($port_type eq 'VMS-DCL') {
+   $mk_string =~ s#= artest#= sys\$\$disk:\[.artest\]#;
+   $mk_string =~ s#lib\(foo\)#lib.tlb\(foo\)#;
+   $mk_string =~ s#; \@cd#; pipe SET DEFAULT#;
+@@ -219,6 +243,12 @@
+     $cr =~ s/#OBJECT#/${pre}a/g;
+     my $ad = $add;
+     $ad =~ s/#OBJECT#/${pre}b/g;
++    my $long_rule = '';
++    if ($native_darwin) {
++      daruma_archive_object('daruma-long-a.o', 'daruma_long_a');
++      daruma_archive_object('daruma-long-b.o', 'daruma_long_b');
++      $long_rule = "\n\t\@cp daruma-long-\$*.o \$\@";
++    }
+ 
+     run_make_test(qq!
+ # Both member names > 16 characters long
+@@ -226,7 +256,7 @@
+ 
+ (%): % ; \$(AR) \$(ARFLAGS) \$@ \$%
+ 
+-$pre%: ; touch \$\@
++$pre%: ; touch \$\@$long_rule
+ !,
+                   $arvar, "touch ${pre}a\n$ar $arflags $lib ${pre}a\n${cr}touch ${pre}b\n$ar $arflags $lib ${pre}b\n${ad}rm ${pre}a ${pre}b\n");
+ 
+@@ -234,6 +264,7 @@
+     run_make_test(undef, $arvar, "#MAKE#: Nothing to be done for 'default'.\n");
+ 
+     unlink($lib);
++    unlink('daruma-long-a.o', 'daruma-long-b.o') if $native_darwin;
+ }
+ 
+ # SV 61436 : Allow redefining archive rules to propagate timestamps
+@@ -243,6 +274,10 @@
+ if ($osname ne 'os390') {
+ # Find the output when creating an archive from multiple files
+ 
++if ($native_darwin) {
++  daruma_archive_object('a.o', 'i');
++  daruma_archive_object('b.o', 'j');
++}
+ utouch(-10, 'a.o', 'b.o');
+ my $create2 = `$ar $arflags mylib.a a.o b.o $redir`;
+ touch('b.o');

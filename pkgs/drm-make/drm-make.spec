@@ -14,12 +14,13 @@
 
 Name:           drm-make
 Version:        4.4.1
-Release:        1
+Release:        2
 Summary:        GNU Make build automation tool
 License:        GPL-3.0-or-later AND GFDL-1.3-or-later
 URL:            https://www.gnu.org/software/make/
 Source0:        https://ftp.gnu.org/gnu/make/make-%{version}.tar.gz
 # Source0 SHA256: dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3
+Patch0:         drm-make-4.4.1-darwin-archive-tests.patch
 
 Requires:       daruma-skeleton
 BuildRequires:  daruma-base-system
@@ -38,6 +39,7 @@ for Apple Silicon macOS, with its loadable-module header and documentation.
 
 %prep
 %setup -q -n make-%{version}
+%patch -P 0 -p1
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
