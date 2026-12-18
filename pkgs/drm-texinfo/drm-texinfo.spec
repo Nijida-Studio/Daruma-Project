@@ -14,7 +14,7 @@
 
 Name:           drm-texinfo
 Version:        7.3
-Release:        1
+Release:        2
 Summary:        GNU documentation system and Info utilities
 License:        GPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/texinfo/
@@ -106,7 +106,9 @@ export PERL=/usr/bin/perl
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 %{__make} check
 
-for program in info install-info texindex; do
+# texindex is a shell wrapper for the AWK implementation.
+# Only compiled native tools require the Mach-O architecture check.
+for program in info install-info; do
     binary="%{buildroot}%{_bindir}/$program"
     test "$(/usr/bin/lipo -archs "$binary")" = arm64
     linked_libraries="$(/usr/bin/otool -L "$binary" | /usr/bin/sed '1d')"
@@ -117,6 +119,7 @@ for program in info install-info texindex; do
     fi
 done
 test -x "%{buildroot}%{_bindir}/makeinfo"
+test -x "%{buildroot}%{_bindir}/texindex"
 
 %files -f texinfo-extra.files
 %defattr(-,root,wheel,-)
