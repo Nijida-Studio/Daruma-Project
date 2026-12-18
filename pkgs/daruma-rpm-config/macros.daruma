@@ -9,8 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #13
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/13
+# ODTS Task: #18
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/18
 
 %project        daruma
 %orgroot        /opt/%{project}.org
@@ -41,8 +41,8 @@
 %_defaultdocdir %{_datadir}/doc
 %_defaultlicensedir %{_datadir}/licenses
 
-# macOS build tools retained during Stage 2.
-%__make         /usr/bin/make
+# Build tools selected during Stage 3.
+%__make         %{_bindir}/make
 %__tar          /usr/bin/tar
 %__gzip         /usr/bin/gzip
 

@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #13
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/13
+# ODTS Task: #18
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/18
 
 Name:           daruma-rpm-config
 Version:        0.1.0
-Release:        1
+Release:        5
 Summary:        Daruma RPM configuration
 License:        Apache-2.0
 BuildArch:      noarch
