@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-xz
 Version:        5.8.5
-Release:        1
+Release:        2
 Summary:        XZ compression tools and liblzma
 License:        0BSD AND GPL-2.0-or-later
 URL:            https://tukaani.org/xz/
@@ -24,9 +24,10 @@ Source0:        https://github.com/tukaani-project/xz/releases/download/v%{versi
 
 Requires:       daruma-skeleton
 BuildRequires:  daruma-base-system
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  daruma-rpm-config
+BuildRequires:  %{__make}
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       xz = %{version}-%{release}
 Provides:       liblzma = %{version}-%{release}
@@ -59,25 +60,25 @@ test -d "$SDKROOT/usr/include"
     --includedir="%{_includedir}" \
     --datadir="%{_datadir}" \
     --mandir="%{_mandir}" \
-    --sysconfdir="%{_prefix}/etc" \
+    --sysconfdir="%{_sysconfdir}" \
     --docdir="%{_defaultdocdir}/packages/%{name}" \
     --disable-static \
     --disable-nls \
     --enable-lzma-links \
     --enable-path-for-scripts="%{_bindir}:/usr/bin:/bin"
 
-/usr/bin/make
+%{__make}
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-/usr/bin/make install DESTDIR="%{buildroot}"
+%{__make} install DESTDIR="%{buildroot}"
 rm -f "%{buildroot}%{_libdir}/liblzma.la"
 
 %check
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-/usr/bin/make check
+%{__make} check
 
 # Verify the installed files do not link to Homebrew and use our liblzma.
 for binary in "%{buildroot}%{_bindir}/xz" \

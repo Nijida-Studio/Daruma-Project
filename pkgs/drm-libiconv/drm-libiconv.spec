@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-libiconv
 Version:        1.19.1
-Release:        1
+Release:        2
 Summary:        GNU character encoding conversion library and tools
 License:        GPL-3.0-or-later AND LGPL-2.0-or-later
 URL:            https://www.gnu.org/software/libiconv/
@@ -23,9 +23,10 @@ Source0:        https://ftp.gnu.org/gnu/libiconv/libiconv-%{version}.tar.gz
 
 Requires:       daruma-skeleton
 BuildRequires:  daruma-base-system
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  daruma-rpm-config
+BuildRequires:  %{__make}
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       libiconv = %{version}-%{release}
 Provides:       libcharset = %{version}-%{release}
@@ -60,7 +61,7 @@ test -d "$SDKROOT/usr/include"
     --datadir="%{_datadir}" \
     --mandir="%{_mandir}" \
     --docdir="%{_defaultdocdir}/packages/%{name}" \
-    --sysconfdir="%{_prefix}/etc" \
+    --sysconfdir="%{_sysconfdir}" \
     --enable-shared \
     --enable-static \
     --enable-extra-encodings \
@@ -68,12 +69,12 @@ test -d "$SDKROOT/usr/include"
     --without-libiconv-prefix \
     --without-libintl-prefix
 
-/usr/bin/make
+%{__make}
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-/usr/bin/make install DESTDIR="%{buildroot}"
+%{__make} install DESTDIR="%{buildroot}"
 
 # Do not install static archives, libtool metadata or an unnecessary shared
 # charset.alias file on Darwin.
@@ -105,7 +106,7 @@ PC
 %check
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-/usr/bin/make check
+%{__make} check
 
 # Test the staged GNU iconv command with our own libraries.
 export DYLD_LIBRARY_PATH="%{buildroot}%{_libdir}"

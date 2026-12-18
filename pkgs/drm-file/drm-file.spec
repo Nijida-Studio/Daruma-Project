@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-file
 Version:        5.48
-Release:        1
+Release:        2
 Summary:        File type identification utility and libmagic library
 License:        BSD-2-Clause-Darwin AND BSD-2-Clause AND LicenseRef-Public-Domain
 URL:            https://www.darwinsys.com/file/
@@ -27,13 +27,14 @@ Requires:       drm-bzip2
 Requires:       drm-xz
 Requires:       drm-zstd
 BuildRequires:  daruma-base-system
+BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-zlib
 BuildRequires:  drm-bzip2
 BuildRequires:  drm-xz
 BuildRequires:  drm-zstd
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  %{__make}
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       file = %{version}-%{release}
 Provides:       libmagic = %{version}-%{release}
@@ -68,7 +69,7 @@ test -d "$SDKROOT/usr/include"
     --includedir="%{_includedir}" \
     --datadir="%{_datadir}" \
     --mandir="%{_mandir}" \
-    --sysconfdir="%{_prefix}/etc" \
+    --sysconfdir="%{_sysconfdir}" \
     --enable-shared --disable-static \
     --enable-fsect-man5 \
     --enable-zlib \
@@ -80,13 +81,13 @@ test -d "$SDKROOT/usr/include"
     --disable-libseccomp \
     --disable-landlock
 
-/usr/bin/make -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
+%{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-/usr/bin/make install DESTDIR="%{buildroot}"
+%{__make} install DESTDIR="%{buildroot}"
 rm -f "%{buildroot}%{_libdir}/libmagic.la"
 
 /usr/bin/install -d "%{buildroot}%{_defaultdocdir}/packages/%{name}" \
@@ -98,7 +99,7 @@ rm -f "%{buildroot}%{_libdir}/libmagic.la"
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH MAGIC
-/usr/bin/make check
+%{__make} check
 
 # Test the staged utility against the compiled magic database.
 export DYLD_LIBRARY_PATH="%{buildroot}%{_libdir}"

@@ -9,14 +9,14 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
-%global ssl_dir %{_prefix}/etc/ssl
+%global ssl_dir %{_sysconfdir}/ssl
 
 Name:           drm-openssl
 Version:        3.5.10
-Release:        1
+Release:        2
 Summary:        OpenSSL cryptographic and TLS libraries
 License:        Apache-2.0
 URL:            https://openssl-library.org/
@@ -25,9 +25,10 @@ Source0:        https://github.com/openssl/openssl/releases/download/openssl-%{v
 
 Requires:       daruma-skeleton
 BuildRequires:  daruma-base-system
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  daruma-rpm-config
+BuildRequires:  %{__make}
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       openssl = %{version}-%{release}
 Provides:       libcrypto = %{version}-%{release}
@@ -63,13 +64,13 @@ test -x "$PERL"
     --libdir=lib \
     shared no-zlib
 
-/usr/bin/make -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
+%{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-/usr/bin/make install_sw install_ssldirs install_man_docs DESTDIR="%{buildroot}"
+%{__make} install_sw install_ssldirs install_man_docs DESTDIR="%{buildroot}"
 
 # Perl is a build-host tool. Do not impose a new Perl runtime dependency
 # for legacy certificate management helper scripts in the bootstrap RPM.
@@ -95,7 +96,7 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH OPENSSL_CONF OPENSSL_MODULES 
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 
 # Full upstream test suite, using locally built libraries.
-HARNESS_JOBS=4 /usr/bin/make test
+HARNESS_JOBS=4 %{__make} test
 
 # Exercise the staged binary and libraries without touching the host trust store.
 export DYLD_LIBRARY_PATH="%{buildroot}%{_libdir}"

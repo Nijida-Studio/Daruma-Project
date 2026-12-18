@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #5
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/5
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           daruma-skeleton
 Version:        0.1.0
-Release:        1
+Release:        2
 Summary:        Daruma base filesystem layout
 License:        MIT
 BuildArch:      noarch

@@ -9,14 +9,14 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 %global sqlite_sourcever 3550000
 
 Name:           drm-sqlite
 Version:        3.55.0
-Release:        1
+Release:        2
 Summary:        SQLite embedded SQL database engine and command-line shell
 License:        blessing
 URL:            https://sqlite.org/
@@ -27,11 +27,12 @@ Source0:        https://www.sqlite.org/2026/sqlite-autoconf-%{sqlite_sourcever}.
 Requires:       daruma-skeleton
 Requires:       drm-zlib
 BuildRequires:  daruma-base-system
+BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-zlib
 BuildRequires:  drm-pkgconf
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  %{__make}
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       sqlite = %{version}-%{release}
 Provides:       sqlite3 = %{version}-%{release}
@@ -51,7 +52,7 @@ export LC_ALL=C
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export PKG_CONFIG="%{_bindir}/pkg-config"
+export PKG_CONFIG="%{__pkg_config}"
 export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
 export CC=/usr/bin/clang
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
@@ -72,14 +73,14 @@ test -d "$SDKROOT/usr/include"
     --enable-threadsafe --disable-readline --disable-editline \
     --enable-fts5 --enable-rtree --enable-column-metadata
 
-/usr/bin/make -j"$(/usr/sbin/sysctl -n hw.logicalcpu)" \
+%{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)" \
     LDFLAGS="-arch arm64 -L. -L%{_libdir}"
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-/usr/bin/make install DESTDIR="%{buildroot}" LDFLAGS="-arch arm64 -L. -L%{_libdir}"
+%{__make} install DESTDIR="%{buildroot}" LDFLAGS="-arch arm64 -L. -L%{_libdir}"
 
 /usr/bin/install -d "%{buildroot}%{_defaultdocdir}/packages/%{name}" \
     "%{buildroot}%{_defaultlicensedir}/%{name}"

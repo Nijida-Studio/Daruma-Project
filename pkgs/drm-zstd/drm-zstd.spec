@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-zstd
 Version:        1.6.0
-Release:        1
+Release:        2
 Summary:        Zstandard compression tools and library
 License:        (BSD-3-Clause OR GPL-2.0-only) AND BSD-2-Clause AND MIT
 URL:            https://meta.github.io/zstd/
@@ -25,11 +25,12 @@ Requires:       daruma-skeleton
 Requires:       drm-zlib
 Requires:       drm-xz
 BuildRequires:  daruma-base-system
+BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-zlib
 BuildRequires:  drm-xz
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  %{__make}
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       zstd = %{version}-%{release}
 Provides:       libzstd = %{version}-%{release}
@@ -56,22 +57,22 @@ export LDFLAGS="-arch arm64"
 test "$(/usr/bin/uname -m)" = arm64
 test -d "$SDKROOT/usr/include"
 
-/usr/bin/make -C lib libzstd-release \
+%{__make} -C lib libzstd-release \
     PREFIX="%{_prefix}" LIBDIR="%{_libdir}" ZSTD_LEGACY_SUPPORT=5
 
 # Prefer the library in the build tree and the installed Daruma libraries
 # over SDK copies and old installed versions of libzstd.
 export CPPFLAGS="-I%{_includedir}"
 export LDFLAGS="-arch arm64 -L$PWD/lib -L%{_libdir}"
-/usr/bin/make -C programs zstd-dll \
+%{__make} -C programs zstd-dll \
     ZSTD_LEGACY_SUPPORT=5 HAVE_ZLIB=1 HAVE_LZMA=1 HAVE_LZ4=0
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
-/usr/bin/make -C lib install-shared install-includes install-pc \
+%{__make} -C lib install-shared install-includes install-pc \
     DESTDIR="%{buildroot}" PREFIX="%{_prefix}" LIBDIR="%{_libdir}" \
     INCLUDEDIR="%{_includedir}" INSTALL=/usr/bin/install ZSTD_LEGACY_SUPPORT=5
-/usr/bin/make -C programs install \
+%{__make} -C programs install \
     DESTDIR="%{buildroot}" PREFIX="%{_prefix}" BINDIR="%{_bindir}" \
     MAN1DIR="%{_mandir}/man1" INSTALL=/usr/bin/install \
     ZSTD_LEGACY_SUPPORT=5 HAVE_ZLIB=1 HAVE_LZMA=1 HAVE_LZ4=0

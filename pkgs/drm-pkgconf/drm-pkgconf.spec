@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-pkgconf
 Version:        3.0.11
-Release:        1
+Release:        2
 Summary:        Package compiler and linker configuration tool
 License:        ISC
 URL:            https://github.com/pkgconf/pkgconf
@@ -23,8 +23,9 @@ Source0:        https://distfiles.ariadne.space/pkgconf/pkgconf-%{version}.tar.x
 
 Requires:       daruma-skeleton
 BuildRequires:  daruma-base-system
+BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-xz
-BuildRequires:  /usr/bin/make
+BuildRequires:  %{__make}
 
 Provides:       pkgconf = %{version}-%{release}
 Provides:       pkg-config = %{version}-%{release}
@@ -59,20 +60,20 @@ test -d "$SDKROOT/usr/include"
     --includedir="%{_includedir}" \
     --datadir="%{_datadir}" \
     --mandir="%{_mandir}" \
-    --sysconfdir="%{_prefix}/etc" \
+    --sysconfdir="%{_sysconfdir}" \
     --docdir="%{_defaultdocdir}/packages/%{name}" \
     --with-pkg-config-dir="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig" \
     --with-system-includedir="/usr/include" \
     --with-system-libdir="/usr/lib" \
     --disable-static
 
-/usr/bin/make
+%{__make}
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
-/usr/bin/make install DESTDIR="%{buildroot}"
+%{__make} install DESTDIR="%{buildroot}"
 
-ln -s pkgconf "%{buildroot}%{_bindir}/pkg-config"
+ln -s pkgconf "%{buildroot}%{__pkg_config}"
 ln -s pkgconf.1 "%{buildroot}%{_mandir}/man1/pkg-config.1"
 rm -f "%{buildroot}%{_libdir}/libpkgconf.la"
 
@@ -99,7 +100,7 @@ done
 %files
 %defattr(-,root,wheel,-)
 %{_bindir}/pkgconf
-%{_bindir}/pkg-config
+%{__pkg_config}
 %{_bindir}/bomtool
 %{_bindir}/pccritic
 %{_bindir}/spdxtool

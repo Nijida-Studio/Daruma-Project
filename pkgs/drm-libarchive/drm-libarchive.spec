@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-libarchive
 Version:        3.8.11
-Release:        1
+Release:        2
 Summary:        Multi-format archive library and BSD archive tools
 License:        BSD-2-Clause
 URL:            https://www.libarchive.org/
@@ -28,14 +28,15 @@ Requires:       drm-xz
 Requires:       drm-zstd
 Requires:       drm-libiconv
 BuildRequires:  daruma-base-system
+BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-pkgconf
 BuildRequires:  drm-zlib
 BuildRequires:  drm-bzip2
 BuildRequires:  drm-xz
 BuildRequires:  drm-zstd
 BuildRequires:  drm-libiconv
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/tar
+BuildRequires:  %{__make}
+BuildRequires:  %{__tar}
 
 Provides:       libarchive = %{version}-%{release}
 
@@ -59,7 +60,7 @@ export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64"
 export CPPFLAGS="-I%{_includedir}"
 export LDFLAGS="-arch arm64 -L%{_libdir}"
-export PKG_CONFIG="%{_bindir}/pkg-config"
+export PKG_CONFIG="%{__pkg_config}"
 export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
 
 test "$(/usr/bin/uname -m)" = arm64
@@ -72,7 +73,7 @@ test -d "$SDKROOT/usr/include"
     --includedir="%{_includedir}" \
     --datadir="%{_datadir}" \
     --mandir="%{_mandir}" \
-    --sysconfdir="%{_prefix}/etc" \
+    --sysconfdir="%{_sysconfdir}" \
     --enable-shared --disable-static \
     --enable-bsdtar=shared \
     --enable-bsdcpio=shared \
@@ -97,12 +98,12 @@ test -d "$SDKROOT/usr/include"
     --without-xmllite \
     --without-cng
 
-/usr/bin/make -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
+%{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-/usr/bin/make install DESTDIR="%{buildroot}"
+%{__make} install DESTDIR="%{buildroot}"
 rm -f "%{buildroot}%{_libdir}/libarchive.la"
 
 /usr/bin/install -d "%{buildroot}%{_defaultdocdir}/packages/%{name}" \
@@ -113,7 +114,7 @@ rm -f "%{buildroot}%{_libdir}/libarchive.la"
 %check
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-/usr/bin/make -j"$(/usr/sbin/sysctl -n hw.logicalcpu)" check
+%{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)" check
 
 # Exercise every selected compression format with the staged shared library.
 export DYLD_LIBRARY_PATH="%{buildroot}%{_libdir}"

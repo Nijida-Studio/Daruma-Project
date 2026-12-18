@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-bzip2
 Version:        1.0.8
-Release:        1
+Release:        2
 Summary:        Block-sorting lossless data compression tools and library
 License:        bzip2-1.0.6
 URL:            https://sourceware.org/bzip2/
@@ -23,8 +23,9 @@ Source0:        https://sourceware.org/pub/bzip2/bzip2-%{version}.tar.gz
 
 Requires:       daruma-skeleton
 BuildRequires:  daruma-base-system
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  daruma-rpm-config
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       bzip2 = %{version}-%{release}
 Provides:       libbz2 = %{version}-%{release}
@@ -36,6 +37,10 @@ library, the header and pkg-config metadata for Apple Silicon macOS.
 
 %prep
 %setup -q -n bzip2-%{version}
+
+# Backport upstream commit 33866efaf4b5e8d3ccdff89ba4af9e20955f4069.
+/usr/bin/sed -i '' 's/MaybeUInt64_FMT "%%Lu"/MaybeUInt64_FMT "%%llu"/' bzip2recover.c
+/usr/bin/grep -F 'MaybeUInt64_FMT "%%llu"' bzip2recover.c
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -62,7 +67,7 @@ ln -s libbz2.%{version}.dylib libbz2.dylib
 /usr/bin/clang -O2 -arch arm64 -D_FILE_OFFSET_BITS=64 \
     bzip2.c ./libbz2.%{version}.dylib -o bzip2
 /usr/bin/clang -O2 -arch arm64 -D_FILE_OFFSET_BITS=64 \
-    bzip2recover.c -o bzip2recover
+    -Werror=format bzip2recover.c -o bzip2recover
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"

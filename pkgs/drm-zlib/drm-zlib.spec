@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-zlib
 Version:        1.4
-Release:        1
+Release:        2
 Summary:        General-purpose lossless compression library
 License:        Zlib
 URL:            https://zlib.net/
@@ -23,9 +23,10 @@ Source0:        https://zlib.net/fossils/zlib-%{version}.tar.gz
 
 Requires:       daruma-skeleton
 BuildRequires:  daruma-base-system
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  daruma-rpm-config
+BuildRequires:  %{__make}
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       zlib = %{version}-%{release}
 
@@ -58,11 +59,11 @@ test -d "$SDKROOT/usr/include"
     --mandir="%{_mandir}" \
     --shared
 
-/usr/bin/make
+%{__make}
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
-/usr/bin/make install DESTDIR="%{buildroot}" LDCONFIG=:
+%{__make} install DESTDIR="%{buildroot}" LDCONFIG=:
 
 # Keep the static library for upstream tests, but do not package it.
 rm -f "%{buildroot}%{_libdir}/libz.a"
@@ -75,7 +76,7 @@ rm -f "%{buildroot}%{_libdir}/libz.a"
 %check
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-/usr/bin/make test
+%{__make} test
 
 library="%{buildroot}%{_libdir}/libz.dylib"
 test "$(/usr/bin/lipo -archs "$library")" = arm64

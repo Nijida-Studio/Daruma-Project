@@ -9,14 +9,14 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 %global lua_abi 5.4
 
 Name:           drm-lua
 Version:        5.4.9
-Release:        1
+Release:        2
 Summary:        Lua scripting language and embeddable shared library
 License:        MIT
 URL:            https://www.lua.org/
@@ -25,9 +25,10 @@ Source0:        https://www.lua.org/ftp/lua-%{version}.tar.gz
 
 Requires:       daruma-skeleton
 BuildRequires:  daruma-base-system
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  daruma-rpm-config
+BuildRequires:  %{__make}
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       lua = %{version}-%{release}
 Provides:       lua5.4 = %{version}-%{release}
@@ -53,7 +54,7 @@ test -d "$SDKROOT/usr/include"
 
 # Compile the upstream core and standard libraries as position-independent
 # objects. Do not select the upstream macosx target, which enables readline.
-/usr/bin/make -C src -j"$(/usr/sbin/sysctl -n hw.logicalcpu)" \
+%{__make} -C src -j"$(/usr/sbin/sysctl -n hw.logicalcpu)" \
     CC=/usr/bin/clang SYSCFLAGS="-DLUA_USE_MACOSX" \
     MYCFLAGS="-O2 -arch arm64 -fPIC" \
     liblua.a lua.o luac.o

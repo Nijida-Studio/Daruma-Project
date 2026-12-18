@@ -9,14 +9,14 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 %global cmake_series 4.5
 
 Name:           drm-cmake
 Version:        4.5.1
-Release:        1
+Release:        2
 Summary:        Cross-platform build system generator and build tools
 License:        BSD-3-Clause AND LicenseRef-CMake-Bundled-Libraries
 URL:            https://cmake.org/
@@ -28,13 +28,14 @@ Requires:       drm-libarchive
 Requires:       drm-zlib
 Requires:       drm-openssl
 BuildRequires:  daruma-base-system
+BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-libarchive
 BuildRequires:  drm-zlib
 BuildRequires:  drm-openssl
 BuildRequires:  drm-pkgconf
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  %{__make}
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       cmake = %{version}-%{release}
 
@@ -58,7 +59,7 @@ unset CMAKE_PREFIX_PATH CMAKE_MODULE_PATH CMAKE_TOOLCHAIN_FILE CMAKE_GENERATOR
 export CC=/usr/bin/clang
 export CXX=/usr/bin/clang++
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export PKG_CONFIG="%{_bindir}/pkg-config"
+export PKG_CONFIG="%{__pkg_config}"
 export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
 test "$(/usr/bin/uname -m)" = arm64
 test -d "$SDKROOT/usr/include"
@@ -84,8 +85,8 @@ test -d "$SDKROOT/usr/include"
     -DCMAKE_PREFIX_PATH="%{_prefix}" \
     -DCMAKE_IGNORE_PREFIX_PATH=/opt/homebrew \
     -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=OFF \
-    -DCMAKE_MAKE_PROGRAM=/usr/bin/make \
-    -DPKG_CONFIG_EXECUTABLE="%{_bindir}/pkg-config" \
+    -DCMAKE_MAKE_PROGRAM=%{__make} \
+    -DPKG_CONFIG_EXECUTABLE="%{__pkg_config}" \
     -DCMAKE_USE_OPENSSL=ON \
     -DOPENSSL_ROOT_DIR="%{_prefix}" \
     -DOPENSSL_USE_STATIC_LIBS=FALSE \
@@ -103,7 +104,7 @@ test -d "$SDKROOT/usr/include"
     -DSPHINX_MAN=OFF \
     -DSPHINX_HTML=OFF
 
-/usr/bin/make -j4
+%{__make} -j4
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -152,7 +153,7 @@ C
 "$cmake" -S daruma-cmake-test -B daruma-cmake-test/build \
     -G "Unix Makefiles" \
     -DCMAKE_C_COMPILER=/usr/bin/clang \
-    -DCMAKE_MAKE_PROGRAM=/usr/bin/make \
+    -DCMAKE_MAKE_PROGRAM=%{__make} \
     -DCMAKE_OSX_ARCHITECTURES=arm64 \
     -DCMAKE_OSX_SYSROOT="$SDKROOT"
 "$cmake" --build daruma-cmake-test/build

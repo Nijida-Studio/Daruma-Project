@@ -9,12 +9,12 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
-# ODTS Task: #9
-#   https://github.com/Nijida-Studio/Daruma-Project/issues/9
+# ODTS Task: #15
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-popt
 Version:        1.19
-Release:        1
+Release:        2
 Summary:        Command-line option parsing library
 License:        MIT
 URL:            https://github.com/rpm-software-management/popt
@@ -24,10 +24,11 @@ Source0:        https://ftp.osuosl.org/pub/rpm/popt/releases/popt-1.x/popt-%{ver
 Requires:       daruma-skeleton
 Requires:       drm-libiconv
 BuildRequires:  daruma-base-system
+BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-libiconv
-BuildRequires:  /usr/bin/make
-BuildRequires:  /usr/bin/gzip
-BuildRequires:  /usr/bin/tar
+BuildRequires:  %{__make}
+BuildRequires:  %{__gzip}
+BuildRequires:  %{__tar}
 
 Provides:       popt = %{version}-%{release}
 Provides:       libpopt = %{version}-%{release}
@@ -61,19 +62,19 @@ test -d "$SDKROOT/usr/include"
     --includedir="%{_includedir}" \
     --datadir="%{_datadir}" \
     --mandir="%{_mandir}" \
-    --sysconfdir="%{_prefix}/etc" \
+    --sysconfdir="%{_sysconfdir}" \
     --with-libiconv-prefix="%{_prefix}" \
     --enable-shared --disable-static \
     --disable-nls \
     --disable-ld-version-script
 
-/usr/bin/make -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
+%{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-/usr/bin/make install DESTDIR="%{buildroot}"
+%{__make} install DESTDIR="%{buildroot}"
 rm -f "%{buildroot}%{_libdir}/libpopt.la"
 
 /usr/bin/install -d "%{buildroot}%{_defaultdocdir}/packages/%{name}" \
@@ -85,7 +86,7 @@ rm -f "%{buildroot}%{_libdir}/libpopt.la"
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-/usr/bin/make check
+%{__make} check
 
 library="%{buildroot}%{_libdir}/libpopt.dylib"
 test "$(/usr/bin/lipo -archs "$library")" = arm64
