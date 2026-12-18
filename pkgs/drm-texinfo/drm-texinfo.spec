@@ -14,7 +14,7 @@
 
 Name:           drm-texinfo
 Version:        7.3
-Release:        2
+Release:        3
 Summary:        GNU documentation system and Info utilities
 License:        GPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/texinfo/
@@ -88,9 +88,11 @@ rm -f "%{buildroot}%{_datadir}/info/dir"
 /usr/bin/install -m 0644 COPYING \
     "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
-# The Perl XS tree and message catalogs are conditional upstream outputs.
+# Register the required texi2any data tree first so the RPM manifest
+# is nonempty even when the optional Perl XS tree and catalogs are absent.
 # List only the files supplied by this build, not shared locale directories.
-: > texinfo-extra.files
+test -d "%{buildroot}%{_datadir}/texi2any"
+echo "%{_datadir}/texi2any/" > texinfo-extra.files
 if [ -d "%{buildroot}%{_libdir}/texi2any" ]; then
     echo "%{_libdir}/texi2any/" >> texinfo-extra.files
 fi
@@ -132,7 +134,6 @@ test -x "%{buildroot}%{_bindir}/texindex"
 %{_bindir}/texi2dvi
 %{_bindir}/texi2pdf
 %{_bindir}/texindex
-%{_datadir}/texi2any/
 %{_datadir}/texinfo/
 %{_datadir}/info/info*.info*
 %{_datadir}/info/texinfo.info*
