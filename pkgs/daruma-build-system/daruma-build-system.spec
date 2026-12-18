@@ -20,7 +20,6 @@ License:        Apache-2.0
 BuildArch:      noarch
 
 Requires:       daruma-skeleton
-Requires:       daruma-rpm-config
 Requires:       /bin/sh
 
 %description
@@ -225,10 +224,18 @@ cat > %{buildroot}/usr/local/share/doc/packages/daruma-build-system/README.md <<
 # Daruma Build System
 
 The `daruma-build-system` package provides the `dbs` build helper for
-Daruma's RPM build environment on macOS. During the bootstrap, put
-Homebrew's `rpmbuild` on your `PATH`. Each `dbs` invocation searches
-Daruma's bin directory first and then the caller's `PATH`. Once Daruma's
-`rpmbuild` is installed, `dbs` picks it up automatically. It explicitly
+Daruma's RPM build environment on macOS.
+
+For Stage 1, copy the bootstrap `macros.daruma` to
+`/etc/opt/daruma.org.d/macros.d/macros.daruma`. If Homebrew RPM or its
+helpers need to find the file through their default search path, link
+`/opt/homebrew/etc/rpm/macros.daruma` to that file. In Stage 2, the
+`daruma-rpm-config` package takes ownership of the central file.
+
+During the bootstrap, put Homebrew's `rpmbuild` on your `PATH`.
+Each `dbs` invocation searches Daruma's bin directory first and then
+the caller's `PATH`. Once Daruma's `rpmbuild` is installed, `dbs` picks
+it up automatically. It explicitly
 loads the central Daruma macros during the bootstrap. The build PATH
 contains the Daruma and macOS standard binary directories.
 
