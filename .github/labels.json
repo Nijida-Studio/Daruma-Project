@@ -21,6 +21,11 @@
       "description": "Work on the Daruma RPM repository and its metadata"
     },
     {
+      "name": "pull request",
+      "color": "1D76DB",
+      "description": "Identifies pull requests in shared project views."
+    },
+    {
       "color": "D876E3",
       "description": "Further information is requested",
       "name": "question"

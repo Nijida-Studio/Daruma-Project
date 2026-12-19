@@ -1,0 +1,22 @@
+name: Apply ODTS pull request label
+
+on:
+  # Run from the base branch so labeling also works for pull requests from forks.
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apply pull request label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --method POST --silent \
+            "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" \
+            --raw-field 'labels[]=pull request'
