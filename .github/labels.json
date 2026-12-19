@@ -1,12 +1,39 @@
 {
   "labels": [
-    {"name":"help wanted","color":"008672","description":"Extra attention is needed"},
-    {"name":"question","color":"D876E3","description":"Further information is requested"},
-    {"name":"needs review","color":"FBCA04","description":"Additional review is requested"},
-    {"name":"bootstrap","color":"0E8A16","description":"Work on bootstrapping the Daruma environment"},
-    {"name":"blocked","color":"B60205","description":"A dependency or prerequisite prevents progress"},
-    {"name":"migration","color":"1D76DB","description":"Work related to a migration"},
-    {"name":"package repository","color":"E98334","description":"Work on the Daruma RPM repository and its metadata"},
-    {"name":"website","color":"E98334","description":"Work related to the GitHub Pages website"}
+    {
+      "color": "CFD3D7",
+      "description": "This issue or pull request already exists",
+      "name": "duplicate"
+    },
+    {
+      "color": "008672",
+      "description": "Extra attention is needed",
+      "name": "help wanted"
+    },
+    {
+      "color": "E4E669",
+      "description": "This does not seem right",
+      "name": "invalid"
+    },
+    {
+      "name": "package repository",
+      "color": "E98334",
+      "description": "Work on the Daruma RPM repository and its metadata"
+    },
+    {
+      "color": "D876E3",
+      "description": "Further information is requested",
+      "name": "question"
+    },
+    {
+      "color": "E98334",
+      "description": "Work related to the GitHub Pages website",
+      "name": "website"
+    },
+    {
+      "color": "FFFFFF",
+      "description": "This will not be worked on",
+      "name": "wontfix"
+    }
   ]
 }
