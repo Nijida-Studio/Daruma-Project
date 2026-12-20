@@ -1,0 +1,28 @@
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/func-ret-3.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/func-ret-3.c
+@@ -120,7 +120,11 @@
+ FUNC_VAL_CHECK ( 2, struct hfa_dx2_t , hfa_dx2  , D0, flat)
+ 
+ FUNC_VAL_CHECK ( 3, struct hfa_dx4_t , hfa_dx4  , D0, flat)
++#if defined(__APPLE__) && defined(__MACH__)
++FUNC_VAL_CHECK ( 4, struct hfa_ldx3_t, hfa_ldx3 , D0, flat)
++#else
+ FUNC_VAL_CHECK ( 4, struct hfa_ldx3_t, hfa_ldx3 , Q0, flat)
++#endif
+ FUNC_VAL_CHECK ( 5, struct hfa_ffs_t , hfa_ffs  , S0, flat)
+ FUNC_VAL_CHECK ( 6, union hfa_union_t, hfa_union, S0, flat)
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/func-ret-4.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/func-ret-4.c
+@@ -17,7 +17,11 @@
+   /* Complex floating-point types are passed in fp/simd registers.  */
+ FUNC_VAL_CHECK ( 0, _Complex float , 12.3f + 23.4fi, S0, flat)
+ FUNC_VAL_CHECK ( 1, _Complex double, 34.56 + 45.67i, D0, flat)
++#if defined(__APPLE__) && defined(__MACH__)
++FUNC_VAL_CHECK ( 2, _Complex long double, 56789.01234 + 67890.12345i, D0, flat)
++#else
+ FUNC_VAL_CHECK ( 2, _Complex long double, 56789.01234 + 67890.12345i, Q0, flat)
++#endif
+ 
+   /* Complex integral types are passed in general registers or via a pointer in
+      X8.  */
