@@ -1,0 +1,655 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2.c
+@@ -138,7 +138,7 @@
+ }
+ 
+ /*
+-** test_6:
++** test_6: { target { ! *-*-darwin* } }
+ **	stp	x29, x30, \[sp, -16\]!
+ **	mov	x29, sp
+ **	cntb	x13
+@@ -155,6 +155,24 @@
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
++
++/*
++** test_6: { target *-*-darwin* }
++**	stp	x29, x30, \[sp, -16\]!
++**	mov	x29, sp
++**	cntb	x13
++**	...
++**	sub	sp, sp, x13
++**	str	p4, \[sp\]
++**	sub	sp, sp, #?16
++**	...
++**	ptrue	p0\.b, all
++**	addvl	sp, x29, #-1
++**	ldr	p4, \[sp\]
++**	addvl	sp, sp, #1
++**	ldp	x29, x30, \[sp\], 16
++**	ret
++*/
+ svbool_t
+ test_6 (void)
+ {
+@@ -164,7 +182,7 @@
+ }
+ 
+ /*
+-** test_7:
++** test_7: { target { ! *-*-darwin* } }
+ **	cntb	x12
+ **	mov	x13, #?4112
+ **	add	x12, x12, x13
+@@ -179,6 +197,30 @@
+ **	...
+ **	ptrue	p0\.b, all
+ **	add	sp, sp, #?16
++**	ldr	p4, \[sp\]
++**	addvl	sp, sp, #1
++**	ldp	x29, x30, \[sp\]
++**	mov	x12, #?4112
++**	add	sp, sp, x12
++**	ret
++*/
++
++/*
++** test_7: { target *-*-darwin* }
++**	cntb	x12
++**	mov	x13, #?4112
++**	add	x12, x12, x13
++**	mov	x11, sp
++**	...
++**	sub	sp, sp, x12
++**	addvl	x11, sp, #1
++**	stp	x29, x30, \[x11\]
++**	addvl	x29, sp, #1
++**	str	p4, \[sp\]
++**	sub	sp, sp, #?16
++**	...
++**	ptrue	p0\.b, all
++**	addvl	sp, x29, #-1
+ **	ldr	p4, \[sp\]
+ **	addvl	sp, sp, #1
+ **	ldp	x29, x30, \[sp\]
+@@ -196,7 +238,7 @@
+ }
+ 
+ /*
+-** test_8:
++** test_8: { target { ! *-*-darwin* } }
+ **	cntb	x12
+ **	mov	x13, #?4144
+ **	add	x12, x12, x13
+@@ -213,6 +255,34 @@
+ **	...
+ **	ptrue	p0\.b, all
+ **	add	sp, sp, #?16
++**	ldr	p4, \[sp\]
++**	addvl	sp, sp, #1
++**	ldp	x29, x30, \[sp\]
++**	ldp	x24, x25, \[sp, 16\]
++**	ldr	x26, \[sp, 32\]
++**	mov	x12, #?4144
++**	add	sp, sp, x12
++**	ret
++*/
++
++/*
++** test_8: { target *-*-darwin* }
++**	cntb	x12
++**	mov	x13, #?4144
++**	add	x12, x12, x13
++**	mov	x11, sp
++**	...
++**	sub	sp, sp, x12
++**	addvl	x11, sp, #1
++**	stp	x29, x30, \[x11\]
++**	addvl	x29, sp, #1
++**	stp	x24, x25, \[x29, 16\]
++**	str	x26, \[x29, 32\]
++**	str	p4, \[sp\]
++**	sub	sp, sp, #?16
++**	...
++**	ptrue	p0\.b, all
++**	addvl	sp, x29, #-1
+ **	ldr	p4, \[sp\]
+ **	addvl	sp, sp, #1
+ **	ldp	x29, x30, \[sp\]
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2_128.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2_128.c
+@@ -113,7 +113,7 @@
+ }
+ 
+ /*
+-** test_6:
++** test_6: { target { ! *-*-darwin* } }
+ **	stp	x29, x30, \[sp, -16\]!
+ **	mov	x29, sp
+ **	sub	sp, sp, #16
+@@ -126,6 +126,21 @@
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
++
++/*
++** test_6: { target *-*-darwin* }
++**	stp	x29, x30, \[sp, -16\]!
++**	mov	x29, sp
++**	sub	sp, sp, #16
++**	str	p4, \[sp\]
++**	...
++**	ptrue	p0\.b, vl16
++**	sub	sp, x29, #?16
++**	ldr	p4, \[sp\]
++**	add	sp, sp, #?16
++**	ldp	x29, x30, \[sp\], 16
++**	ret
++*/
+ svbool_t
+ test_6 (void)
+ {
+@@ -135,7 +150,7 @@
+ }
+ 
+ /*
+-** test_7:
++** test_7: { target { ! *-*-darwin* } }
+ **	mov	x12, #?4128
+ **	sub	sp, sp, x12
+ **	stp	x29, x30, \[sp, 16\]
+@@ -152,6 +167,25 @@
+ **	add	sp, sp, x12
+ **	ret
+ */
++
++/*
++** test_7: { target *-*-darwin* }
++**	mov	x12, #?4128
++**	sub	sp, sp, x12
++**	stp	x29, x30, \[sp, 16\]
++**	add	x29, sp, #?16
++**	str	p4, \[sp\]
++**	sub	sp, sp, #16
++**	...
++**	ptrue	p0\.b, vl16
++**	sub	sp, x29, #?16
++**	ldr	p4, \[sp\]
++**	add	sp, sp, #?16
++**	ldp	x29, x30, \[sp\]
++**	mov	x12, #?4112
++**	add	sp, sp, x12
++**	ret
++*/
+ svbool_t
+ test_7 (void)
+ {
+@@ -162,7 +196,7 @@
+ }
+ 
+ /*
+-** test_8:
++** test_8: { target { ! *-*-darwin* } }
+ **	mov	x12, #?4160
+ **	sub	sp, sp, x12
+ **	stp	x29, x30, \[sp, 16\]
+@@ -174,6 +208,29 @@
+ **	...
+ **	ptrue	p0\.b, vl16
+ **	add	sp, sp, #?16
++**	ldr	p4, \[sp\]
++**	add	sp, sp, #?16
++**	ldp	x29, x30, \[sp\]
++**	ldp	x24, x25, \[sp, 16\]
++**	ldr	x26, \[sp, 32\]
++**	mov	x12, #?4144
++**	add	sp, sp, x12
++**	ret
++*/
++
++/*
++** test_8: { target *-*-darwin* }
++**	mov	x12, #?4160
++**	sub	sp, sp, x12
++**	stp	x29, x30, \[sp, 16\]
++**	add	x29, sp, #?16
++**	stp	x24, x25, \[sp, 32\]
++**	str	x26, \[sp, 48\]
++**	str	p4, \[sp\]
++**	sub	sp, sp, #16
++**	...
++**	ptrue	p0\.b, vl16
++**	sub	sp, x29, #?16
+ **	ldr	p4, \[sp\]
+ **	add	sp, sp, #?16
+ **	ldp	x29, x30, \[sp\]
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2_256.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2_256.c
+@@ -113,7 +113,7 @@
+ }
+ 
+ /*
+-** test_6:
++** test_6: { target { ! *-*-darwin* } }
+ **	stp	x29, x30, \[sp, -16\]!
+ **	mov	x29, sp
+ **	sub	sp, sp, #32
+@@ -126,6 +126,21 @@
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
++
++/*
++** test_6: { target *-*-darwin* }
++**	stp	x29, x30, \[sp, -16\]!
++**	mov	x29, sp
++**	sub	sp, sp, #32
++**	str	z16, \[sp\]
++**	...
++**	ptrue	p0\.b, vl32
++**	sub	sp, x29, #?32
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?32
++**	ldp	x29, x30, \[sp\], 16
++**	ret
++*/
+ svbool_t
+ test_6 (void)
+ {
+@@ -135,7 +150,7 @@
+ }
+ 
+ /*
+-** test_7:
++** test_7: { target { ! *-*-darwin* } }
+ **	mov	x12, #?4144
+ **	sub	sp, sp, x12
+ **	stp	x29, x30, \[sp, 32\]
+@@ -152,6 +167,25 @@
+ **	add	sp, sp, x12
+ **	ret
+ */
++
++/*
++** test_7: { target *-*-darwin* }
++**	mov	x12, #?4144
++**	sub	sp, sp, x12
++**	stp	x29, x30, \[sp, 32\]
++**	add	x29, sp, #?32
++**	str	z16, \[sp\]
++**	sub	sp, sp, #16
++**	...
++**	ptrue	p0\.b, vl32
++**	sub	sp, x29, #?32
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?32
++**	ldp	x29, x30, \[sp\]
++**	mov	x12, #?4112
++**	add	sp, sp, x12
++**	ret
++*/
+ svbool_t
+ test_7 (void)
+ {
+@@ -162,7 +196,7 @@
+ }
+ 
+ /*
+-** test_8:
++** test_8: { target { ! *-*-darwin* } }
+ **	mov	x12, #?4176
+ **	sub	sp, sp, x12
+ **	stp	x29, x30, \[sp, 32\]
+@@ -174,6 +208,29 @@
+ **	...
+ **	ptrue	p0\.b, vl32
+ **	add	sp, sp, #?16
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?32
++**	ldp	x29, x30, \[sp\]
++**	ldp	x24, x25, \[sp, 16\]
++**	ldr	x26, \[sp, 32\]
++**	mov	x12, #?4144
++**	add	sp, sp, x12
++**	ret
++*/
++
++/*
++** test_8: { target *-*-darwin* }
++**	mov	x12, #?4176
++**	sub	sp, sp, x12
++**	stp	x29, x30, \[sp, 32\]
++**	add	x29, sp, #?32
++**	stp	x24, x25, \[sp, 48\]
++**	str	x26, \[sp, 64\]
++**	str	z16, \[sp\]
++**	sub	sp, sp, #16
++**	...
++**	ptrue	p0\.b, vl32
++**	sub	sp, x29, #?32
+ **	ldr	z16, \[sp\]
+ **	add	sp, sp, #?32
+ **	ldp	x29, x30, \[sp\]
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2_512.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2_512.c
+@@ -113,7 +113,7 @@
+ }
+ 
+ /*
+-** test_6:
++** test_6: { target { ! *-*-darwin* } }
+ **	stp	x29, x30, \[sp, -16\]!
+ **	mov	x29, sp
+ **	sub	sp, sp, #64
+@@ -126,6 +126,21 @@
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
++
++/*
++** test_6: { target *-*-darwin* }
++**	stp	x29, x30, \[sp, -16\]!
++**	mov	x29, sp
++**	sub	sp, sp, #64
++**	str	z16, \[sp\]
++**	...
++**	ptrue	p0\.b, vl64
++**	sub	sp, x29, #?64
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?64
++**	ldp	x29, x30, \[sp\], 16
++**	ret
++*/
+ svbool_t
+ test_6 (void)
+ {
+@@ -135,7 +150,7 @@
+ }
+ 
+ /*
+-** test_7:
++** test_7: { target { ! *-*-darwin* } }
+ **	mov	x12, #?4176
+ **	sub	sp, sp, x12
+ **	stp	x29, x30, \[sp, 64\]
+@@ -152,6 +167,25 @@
+ **	add	sp, sp, x12
+ **	ret
+ */
++
++/*
++** test_7: { target *-*-darwin* }
++**	mov	x12, #?4176
++**	sub	sp, sp, x12
++**	stp	x29, x30, \[sp, 64\]
++**	add	x29, sp, #?64
++**	str	z16, \[sp\]
++**	sub	sp, sp, #16
++**	...
++**	ptrue	p0\.b, vl64
++**	sub	sp, x29, #?64
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?64
++**	ldp	x29, x30, \[sp\]
++**	mov	x12, #?4112
++**	add	sp, sp, x12
++**	ret
++*/
+ svbool_t
+ test_7 (void)
+ {
+@@ -162,7 +196,7 @@
+ }
+ 
+ /*
+-** test_8:
++** test_8: { target { ! *-*-darwin* } }
+ **	mov	x12, #?4208
+ **	sub	sp, sp, x12
+ **	stp	x29, x30, \[sp, 64\]
+@@ -174,6 +208,29 @@
+ **	...
+ **	ptrue	p0\.b, vl64
+ **	add	sp, sp, #?16
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?64
++**	ldp	x29, x30, \[sp\]
++**	ldp	x24, x25, \[sp, 16\]
++**	ldr	x26, \[sp, 32\]
++**	mov	x12, #?4144
++**	add	sp, sp, x12
++**	ret
++*/
++
++/*
++** test_8: { target *-*-darwin* }
++**	mov	x12, #?4208
++**	sub	sp, sp, x12
++**	stp	x29, x30, \[sp, 64\]
++**	add	x29, sp, #?64
++**	stp	x24, x25, \[sp, 80\]
++**	str	x26, \[sp, 96\]
++**	str	z16, \[sp\]
++**	sub	sp, sp, #16
++**	...
++**	ptrue	p0\.b, vl64
++**	sub	sp, x29, #?64
+ **	ldr	z16, \[sp\]
+ **	add	sp, sp, #?64
+ **	ldp	x29, x30, \[sp\]
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2_1024.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2_1024.c
+@@ -113,7 +113,7 @@
+ }
+ 
+ /*
+-** test_6:
++** test_6: { target { ! *-*-darwin* } }
+ **	stp	x29, x30, \[sp, -16\]!
+ **	mov	x29, sp
+ **	sub	sp, sp, #128
+@@ -126,6 +126,21 @@
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
++
++/*
++** test_6: { target *-*-darwin* }
++**	stp	x29, x30, \[sp, -16\]!
++**	mov	x29, sp
++**	sub	sp, sp, #128
++**	str	z16, \[sp\]
++**	...
++**	ptrue	p0\.b, vl128
++**	sub	sp, x29, #?128
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?128
++**	ldp	x29, x30, \[sp\], 16
++**	ret
++*/
+ svbool_t
+ test_6 (void)
+ {
+@@ -135,7 +150,7 @@
+ }
+ 
+ /*
+-** test_7:
++** test_7: { target { ! *-*-darwin* } }
+ **	mov	x12, #?4240
+ **	sub	sp, sp, x12
+ **	stp	x29, x30, \[sp, 128\]
+@@ -152,6 +167,25 @@
+ **	add	sp, sp, x12
+ **	ret
+ */
++
++/*
++** test_7: { target *-*-darwin* }
++**	mov	x12, #?4240
++**	sub	sp, sp, x12
++**	stp	x29, x30, \[sp, 128\]
++**	add	x29, sp, #?128
++**	str	z16, \[sp\]
++**	sub	sp, sp, #16
++**	...
++**	ptrue	p0\.b, vl128
++**	sub	sp, x29, #?128
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?128
++**	ldp	x29, x30, \[sp\]
++**	mov	x12, #?4112
++**	add	sp, sp, x12
++**	ret
++*/
+ svbool_t
+ test_7 (void)
+ {
+@@ -162,7 +196,7 @@
+ }
+ 
+ /*
+-** test_8:
++** test_8: { target { ! *-*-darwin* } }
+ **	mov	x12, #?4272
+ **	sub	sp, sp, x12
+ **	stp	x29, x30, \[sp, 128\]
+@@ -174,6 +208,29 @@
+ **	...
+ **	ptrue	p0\.b, vl128
+ **	add	sp, sp, #?16
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?128
++**	ldp	x29, x30, \[sp\]
++**	ldp	x24, x25, \[sp, 16\]
++**	ldr	x26, \[sp, 32\]
++**	mov	x12, #?4144
++**	add	sp, sp, x12
++**	ret
++*/
++
++/*
++** test_8: { target *-*-darwin* }
++**	mov	x12, #?4272
++**	sub	sp, sp, x12
++**	stp	x29, x30, \[sp, 128\]
++**	add	x29, sp, #?128
++**	stp	x24, x25, \[sp, 144\]
++**	str	x26, \[sp, 160\]
++**	str	z16, \[sp\]
++**	sub	sp, sp, #16
++**	...
++**	ptrue	p0\.b, vl128
++**	sub	sp, x29, #?128
+ **	ldr	z16, \[sp\]
+ **	add	sp, sp, #?128
+ **	ldp	x29, x30, \[sp\]
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2_2048.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/stack_clash_2_2048.c
+@@ -113,7 +113,7 @@
+ }
+ 
+ /*
+-** test_6:
++** test_6: { target { ! *-*-darwin* } }
+ **	stp	x29, x30, \[sp, -16\]!
+ **	mov	x29, sp
+ **	sub	sp, sp, #256
+@@ -126,6 +126,21 @@
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
++
++/*
++** test_6: { target *-*-darwin* }
++**	stp	x29, x30, \[sp, -16\]!
++**	mov	x29, sp
++**	sub	sp, sp, #256
++**	str	z16, \[sp\]
++**	...
++**	ptrue	p0\.b, vl256
++**	sub	sp, x29, #?256
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?256
++**	ldp	x29, x30, \[sp\], 16
++**	ret
++*/
+ svbool_t
+ test_6 (void)
+ {
+@@ -135,7 +150,7 @@
+ }
+ 
+ /*
+-** test_7:
++** test_7: { target { ! *-*-darwin* } }
+ **	mov	x12, #?4368
+ **	sub	sp, sp, x12
+ **	stp	x29, x30, \[sp, 256\]
+@@ -152,6 +167,25 @@
+ **	add	sp, sp, x12
+ **	ret
+ */
++
++/*
++** test_7: { target *-*-darwin* }
++**	mov	x12, #?4368
++**	sub	sp, sp, x12
++**	stp	x29, x30, \[sp, 256\]
++**	add	x29, sp, #?256
++**	str	z16, \[sp\]
++**	sub	sp, sp, #16
++**	...
++**	ptrue	p0\.b, vl256
++**	sub	sp, x29, #?256
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?256
++**	ldp	x29, x30, \[sp\]
++**	mov	x12, #?4112
++**	add	sp, sp, x12
++**	ret
++*/
+ svbool_t
+ test_7 (void)
+ {
+@@ -162,7 +196,7 @@
+ }
+ 
+ /*
+-** test_8:
++** test_8: { target { ! *-*-darwin* } }
+ **	mov	x12, #?4400
+ **	sub	sp, sp, x12
+ **	stp	x29, x30, \[sp, 256\]
+@@ -174,6 +208,29 @@
+ **	...
+ **	ptrue	p0\.b, vl256
+ **	add	sp, sp, #?16
++**	ldr	z16, \[sp\]
++**	add	sp, sp, #?256
++**	ldp	x29, x30, \[sp\]
++**	ldp	x24, x25, \[sp, 16\]
++**	ldr	x26, \[sp, 32\]
++**	mov	x12, #?4144
++**	add	sp, sp, x12
++**	ret
++*/
++
++/*
++** test_8: { target *-*-darwin* }
++**	mov	x12, #?4400
++**	sub	sp, sp, x12
++**	stp	x29, x30, \[sp, 256\]
++**	add	x29, sp, #?256
++**	stp	x24, x25, \[sp, 272\]
++**	str	x26, \[sp, 288\]
++**	str	z16, \[sp\]
++**	sub	sp, sp, #16
++**	...
++**	ptrue	p0\.b, vl256
++**	sub	sp, x29, #?256
+ **	ldr	z16, \[sp\]
+ **	add	sp, sp, #?256
+ **	ldp	x29, x30, \[sp\]
