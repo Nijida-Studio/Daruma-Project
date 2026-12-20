@@ -1,0 +1,96 @@
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/abitest.S
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/abitest.S
+@@ -1,7 +1,15 @@
+-	.global dumpregs
+-	.global myfunc
++#if defined(__APPLE__) && defined(__MACH__)
++#define ASM_SYMBOL(name) _##name
++#else
++#define ASM_SYMBOL(name) name
++#endif
++
++	.globl ASM_SYMBOL(dumpregs)
++	.globl ASM_SYMBOL(myfunc)
++#if !defined(__APPLE__) || !defined(__MACH__)
+ 	.type dumpregs,%function
+ 	.type myfunc,%function
++#endif
+ 
+ #ifdef __LP64__
+ #define PTR_REG(n)      x##n
+@@ -9,8 +17,8 @@
+ #define PTR_REG(n)      w##n
+ #endif
+ 
+-dumpregs:
+-myfunc:
++ASM_SYMBOL(dumpregs):
++ASM_SYMBOL(myfunc):
+       mov	x16, sp
+       mov	x17, sp
+       sub	sp,  sp, 368 // 352 for registers and 16 for old sp and lr
+@@ -50,20 +58,35 @@
+       add	x0, sp,  #16
+       stp	x16, x30, [x17, #-16]!
+ 
++#if defined(__APPLE__) && defined(__MACH__)
++	adrp	x9, _which_kind_of_test@GOTPAGE
++	ldr	x9, [x9, _which_kind_of_test@GOTPAGEOFF]
++#else
+       adrp	x9, which_kind_of_test		// determine the type of test
+       add	x9, x9, :lo12:which_kind_of_test
++#endif
+       ldr	w9, [x9, #0]
+       cmp	w9, #1
+       bgt	LABEL_TEST_FUNC_RETURN
+-      bl	testfunc			// parameter passing test or va_arg code gen test
++      bl	ASM_SYMBOL(testfunc)			// parameter passing test or va_arg code gen test
+       b		LABEL_RET
+ LABEL_TEST_FUNC_RETURN:
++#if defined(__APPLE__) && defined(__MACH__)
++	adrp	x9, _testfunc_ptr@GOTPAGE
++	ldr	x9, [x9, _testfunc_ptr@GOTPAGEOFF]
++#else
+       adrp	x9, testfunc_ptr
+       add	x9, x9, :lo12:testfunc_ptr
++#endif
+       ldr      PTR_REG(9), [x9, #0]
+       blr	x9				// function return value test
++#if defined(__APPLE__) && defined(__MACH__)
++	adrp	x9, _saved_return_address@GOTPAGE
++	ldr	x9, [x9, _saved_return_address@GOTPAGEOFF]
++#else
+       adrp	x9, saved_return_address
+       add	x9, x9, :lo12:saved_return_address
++#endif
+       ldr	x9, [x9, #0]
+       str	x9, [sp, #8]			// Update the copy of LR reg saved on stack
+ LABEL_RET:
+@@ -71,6 +94,13 @@
+       mov	sp, x0
+       ret
+ 
++#if defined(__APPLE__) && defined(__MACH__)
++.weak_reference _testfunc
++.weak_reference _testfunc_ptr
++.weak_reference _saved_return_address
++#else
+ .weak	testfunc
+ .weak	testfunc_ptr
+ .weak	saved_return_address
++
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/abitest-common.h
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/abitest-common.h
+@@ -83,7 +83,11 @@
+ 
+ extern int printf (const char*, ...);
+ extern void abort (void);
++#if defined(__APPLE__) && defined(__MACH__)
++extern void dumpregs () __asm("_myfunc");
++#else
+ extern void dumpregs () __asm("myfunc");
++#endif
+ 
+ #ifndef MYFUNCTYPE
+ #define MYFUNCTYPE void
