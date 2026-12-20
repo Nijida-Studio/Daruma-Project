@@ -1,0 +1,256 @@
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-1.c
+@@ -90,6 +90,35 @@
+ 
+ #include "abitest.h"
+ #else
++#if defined(__APPLE__) && defined(__MACH__)
++
++  ARG(struct y, v1, X0)
++  ARG(struct y, v2, X2)
++  ARG(struct y, v3, X4)
++  ARG(struct y, v4, X6)
++  ARG(struct z, a, D0)
++  ARG(struct z, b, D4)
++  ARG(double, 12.5, STACK)
++  ARG(vf4_t, c, STACK+16)       
++  ARG(double, 17.0, STACK+32)
++  ARG(struct x, w, STACK+48)    
++  ARG(char, ch, STACK+64)       
++  ARG(short, sh, STACK+66)      
++  ARG(int, i, STACK+68)         
++  ARG(long long, ll, STACK+72)
++  ARG(struct s1, s1, STACK+80)  
++  ARG(double, 18.0, STACK+88)
++  ARG(struct s2, s2, STACK+96) 
++  ARG(double, 19.0, STACK+112)
++  ARG(long double, 30.0L, STACK+120)  
++  ARG(double, 31.0, STACK+128)
++  ARG(struct ldx2_t, ldx2, STACK+136) 
++  ARG(double, 32.0, STACK+152)
++  ARG(__int128, 33, STACK+160)  
++  ARG(double, 34.0, STACK+176)
++  ARG(union u_t, u, STACK+184)  
++  LAST_ARG_NONFLAT (int, 35.0, STACK+200, i32in64)
++#else
+ 
+   ARG(struct y, v1, X0)
+   ARG(struct y, v2, X2)
+@@ -124,3 +153,4 @@
+   ARG(union u_t, u, STACK+256)  /* [C.12] 16-byte aligned small composite (union in this case) */
+   LAST_ARG_NONFLAT (int, 35.0, STACK+272, i32in64)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-2.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-2.c
+@@ -33,6 +33,14 @@
+ 
+ #include "abitest.h"
+ #else
++#if defined(__APPLE__) && defined(__MACH__)
++  ARG(int, 0xAB, W0)
++  ARG(struct y, w, X1)
++  ARG(int, 0xCD, W3)
++  ARG(struct x, s, X4)
++  LAST_ARG(int, 0xFF00FF00, W6)
++
++#else
+   ARG(int, 0xAB, W0)
+   ARG(struct y, w, X2)
+   ARG(int, 0xCD, W4)
+@@ -40,3 +48,4 @@
+   LAST_ARG(int, 0xFF00FF00, W7)
+ 
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-3.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-3.c
+@@ -37,6 +37,14 @@
+ 
+ #include "abitest.h"
+ #else
++#if defined(__APPLE__) && defined(__MACH__)
++  ARG(int, gInt[0], W0)
++  ARG(int, gInt[1], W1)
++  ARG(int, gInt[2], W2)
++  ARG(__int128, qword.i, X3)
++  LAST_ARG(int, gInt[3], W5)
++
++#else
+   ARG(int, gInt[0], W0)
+   ARG(int, gInt[1], W1)
+   ARG(int, gInt[2], W2)
+@@ -44,3 +52,4 @@
+   LAST_ARG(int, gInt[3], W6)
+ 
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-4.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-4.c
+@@ -28,6 +28,15 @@
+ 
+ #include "abitest.h"
+ #else
++#if defined(__APPLE__) && defined(__MACH__)
++
++  ARG(struct z1, a, D0)
++  ARG(double, 9.0, D4)
++  ARG(double, 10.0, D5)
++  ARG(struct z2, b, STACK)       
++  ARG(float, 15.5f, STACK+12)    
++  LAST_ARG(struct z2, c, STACK+16)
++#else
+ 
+   ARG(struct z1, a, D0)
+   ARG(double, 9.0, D4)
+@@ -40,3 +49,4 @@
+ #endif
+   LAST_ARG(struct z2, c, STACK+24)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-9.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-9.c
+@@ -31,6 +31,17 @@
+ 
+ #include "abitest.h"
+ #else
++#if defined(__APPLE__) && defined(__MACH__)
++  ARG (int, 3, W0)
++  
++  ARG (underaligned, a, X1)
++  ARG (int, 5, W3)
++  
++  ARG (underaligned, b, X4)
++  ARG (int, 7, W6)
++  
++  LAST_ARG (underaligned, c, STACK)
++#else
+   ARG (int, 3, W0)
+   /* Object alignment is 16, so skip X1.  */
+   ARG (underaligned, a, X2)
+@@ -45,3 +56,4 @@
+   /* Natural alignment should be 16.  */
+   LAST_ARG (underaligned, c, STACK + 16)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-10.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-10.c
+@@ -30,6 +30,15 @@
+ 
+ #include "abitest.h"
+ #else
++#if defined(__APPLE__) && defined(__MACH__)
++  ARG (int, 3, W0)
++  ARG (T, a, X1)
++  ARG (int, 5, W3)
++  ARG (T, b, X4)
++  ARG (int, 7, W6)
++  
++  LAST_ARG (T, c, STACK)
++#else
+   ARG (int, 3, W0)
+   ARG (T, a, X2)
+   ARG (int, 5, W4)
+@@ -42,3 +51,4 @@
+   /* Natural alignment should be 16.  */
+   LAST_ARG (T, c, STACK + 16)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-11.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align-11.c
+@@ -30,6 +30,15 @@
+ 
+ #include "abitest.h"
+ #else
++#if defined(__APPLE__) && defined(__MACH__)
++  ARG (int, 3, W0)
++  ARG (T, a, X1)
++  ARG (int, 5, W3)
++  ARG (T, b, X4)
++  ARG (int, 7, W6)
++  
++  LAST_ARG (T, c, STACK)
++#else
+   ARG (int, 3, W0)
+   ARG (T, a, X2)
+   ARG (int, 5, W4)
+@@ -42,3 +51,4 @@
+   /* Natural alignment should be 16.  */
+   LAST_ARG (T, c, STACK + 16)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align_dfp-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align_dfp-1.c
+@@ -17,7 +17,7 @@
+ /* { dg-do run { target aarch64*-*-* } } */
+ 
+ #ifndef IN_FRAMEWORK
+-#define TESTFILE "test_align-1.c"
++#define TESTFILE "test_align_dfp-1.c"
+ #include "type-def.h"
+ 
+ struct y
+@@ -90,6 +90,35 @@
+ 
+ #include "abitest.h"
+ #else
++#if defined(__APPLE__) && defined(__MACH__)
++
++  ARG(struct y, v1, X0)
++  ARG(struct y, v2, X2)
++  ARG(struct y, v3, X4)
++  ARG(struct y, v4, X6)
++  ARG(struct z, a, D0)
++  ARG(struct z, b, D4)
++  ARG(_Decimal64, 12.5, STACK)
++  ARG(vf4_t, c, STACK+16)       
++  ARG(_Decimal64, 17.0dd, STACK+32)
++  ARG(struct x, w, STACK+48)    
++  ARG(char, ch, STACK+64)       
++  ARG(short, sh, STACK+66)      
++  ARG(int, i, STACK+68)         
++  ARG(long long, ll, STACK+72)
++  ARG(struct s1, s1, STACK+80)  
++  ARG(_Decimal64, 18.0dd, STACK+88)
++  ARG(struct s2, s2, STACK+96) 
++  ARG(_Decimal64, 19.0dd, STACK+112)
++  ARG(_Decimal128, 30.0dl, STACK+128)  
++  ARG(_Decimal64, 31.0dd, STACK+144)
++  ARG(struct ldx2_t, ldx2, STACK+160) 
++  ARG(_Decimal64, 32.0dd, STACK+192)
++  ARG(__int128, 33, STACK+208)  
++  ARG(_Decimal64, 34.0dd, STACK+224)
++  ARG(union u_t, u, STACK+240)  
++  LAST_ARG_NONFLAT (int, 35.0, STACK+256, i32in64)
++#else
+ 
+   ARG(struct y, v1, X0)
+   ARG(struct y, v2, X2)
+@@ -124,3 +153,4 @@
+   ARG(union u_t, u, STACK+256)  /* [C.12] 16-byte aligned small composite (union in this case) */
+   LAST_ARG_NONFLAT (int, 35.0, STACK+272, i32in64)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align_dfp-4.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_align_dfp-4.c
+@@ -28,6 +28,15 @@
+ 
+ #include "abitest.h"
+ #else
++#if defined(__APPLE__) && defined(__MACH__)
++
++  ARG(struct z1, a, D0)
++  ARG(_Decimal64, 9.0dd, D4)
++  ARG(_Decimal64, 10.0dd, D5)
++  ARG(struct z2, b, STACK)       
++  ARG(_Decimal32, 15.5df, STACK+12)    
++  LAST_ARG(struct z2, c, STACK+16)
++#else
+ 
+   ARG(struct z1, a, D0)
+   ARG(_Decimal64, 9.0dd, D4)
+@@ -40,3 +49,4 @@
+ #endif
+   LAST_ARG(struct z2, c, STACK+24)
+ #endif
++#endif
