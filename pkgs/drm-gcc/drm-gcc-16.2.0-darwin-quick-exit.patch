@@ -1,0 +1,26 @@
+--- a/libstdc++-v3/include/c_global/cstdlib
++++ b/libstdc++-v3/include/c_global/cstdlib
+@@ -143,7 +143,10 @@
+ #endif
+   using ::atexit;
+ #if __cplusplus >= 201103L
+-# ifdef _GLIBCXX_HAVE_AT_QUICK_EXIT
++# if defined(_GLIBCXX_HAVE_AT_QUICK_EXIT) \
++     && (!defined(__DARWIN_C_LEVEL) \
++         || __DARWIN_C_LEVEL >= __DARWIN_C_FULL \
++         || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L))
+   using ::at_quick_exit;
+ # endif
+ #endif
+@@ -166,7 +169,10 @@
+ #endif // _GLIBCXX_HAVE_MBSTATE_T
+   using ::qsort;
+ #if __cplusplus >= 201103L
+-# ifdef _GLIBCXX_HAVE_QUICK_EXIT
++# if defined(_GLIBCXX_HAVE_QUICK_EXIT) \
++     && (!defined(__DARWIN_C_LEVEL) \
++         || __DARWIN_C_LEVEL >= __DARWIN_C_FULL \
++         || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L))
+   using ::quick_exit;
+ # endif
+ #endif
