@@ -1,0 +1,74 @@
+--- a/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bf16_get.c
++++ b/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bf16_get.c
+@@ -1,7 +1,7 @@
+ /* { dg-do assemble { target { aarch64*-*-* } } } */
+ /* { dg-require-effective-target arm_v8_2a_bf16_neon_ok } */
+ /* { dg-add-options arm_v8_2a_bf16_neon } */
+-/* { dg-additional-options "-save-temps" } */
++/* { dg-additional-options "-save-temps -ffat-lto-objects" } */
+ /* { dg-final { check-function-bodies "**" "" {-O[^0]} } } */
+ /* { dg-skip-if "" { *-*-* } { "-fno-fat-lto-objects" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/combine.c
++++ b/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/combine.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target { aarch64*-*-* } } } */
++/* { dg-additional-options "-ffat-lto-objects" } */
+ /* { dg-final { check-function-bodies "**" "" {-O[^0]} } } */
+ /* { dg-skip-if "" { *-*-* } { "-fno-fat-lto-objects" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bfcvt-compile.c
++++ b/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bfcvt-compile.c
+@@ -1,7 +1,7 @@
+ /* { dg-do assemble { target { aarch64*-*-* } } } */
+ /* { dg-require-effective-target arm_v8_2a_bf16_neon_ok } */
+ /* { dg-add-options arm_v8_2a_bf16_neon } */
+-/* { dg-additional-options "-save-temps" } */
++/* { dg-additional-options "-save-temps -ffat-lto-objects" } */
+ /* { dg-final { check-function-bodies "**" "" {-O[^0]} } } */
+ /* { dg-skip-if "" { *-*-* } { "-fno-fat-lto-objects" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bfcvtnq2-untied.c
++++ b/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bfcvtnq2-untied.c
+@@ -1,7 +1,7 @@
+ /* { dg-do assemble { target { aarch64*-*-* } } } */
+ /* { dg-require-effective-target arm_v8_2a_bf16_neon_ok } */
+ /* { dg-add-options arm_v8_2a_bf16_neon } */
+-/* { dg-additional-options "-save-temps" } */
++/* { dg-additional-options "-save-temps -ffat-lto-objects" } */
+ /* { dg-final { check-function-bodies "**" "" {-O[^0]} } } */
+ /* { dg-skip-if "" { *-*-* } { "-fno-fat-lto-objects" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bfdot-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bfdot-1.c
+@@ -1,7 +1,7 @@
+ /* { dg-do assemble { target { aarch64*-*-* } } } */
+ /* { dg-require-effective-target arm_v8_2a_bf16_neon_ok } */
+ /* { dg-add-options arm_v8_2a_bf16_neon }  */
+-/* { dg-additional-options "-save-temps" } */
++/* { dg-additional-options "-save-temps -ffat-lto-objects" } */
+ /* { dg-final { check-function-bodies "**" "" {-O[^0]} } } */
+ /* { dg-skip-if "" { *-*-* } { "-fno-fat-lto-objects" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/vdot-3-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/vdot-3-1.c
+@@ -1,7 +1,7 @@
+ /* { dg-do assemble { target { aarch64*-*-* } } } */
+ /* { dg-require-effective-target arm_v8_2a_i8mm_ok } */
+ /* { dg-add-options arm_v8_2a_i8mm }  */
+-/* { dg-additional-options "-save-temps" } */
++/* { dg-additional-options "-save-temps -ffat-lto-objects" } */
+ /* { dg-final { check-function-bodies "**" "" {-O[^0]} } } */
+ /* { dg-skip-if "" { *-*-* } { "-fno-fat-lto-objects" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bfcvt-nosimd.c
++++ b/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bfcvt-nosimd.c
+@@ -1,7 +1,7 @@
+ /* { dg-do assemble { target { aarch64*-*-* } } } */
+ /* { dg-skip-if "" { *-*-* } { "-fno-fat-lto-objects" } } */
+ /* { dg-require-effective-target aarch64_asm_bf16_ok } */
+-/* { dg-additional-options "-save-temps -march=armv8.2-a+bf16+nosimd" } */
++/* { dg-additional-options "-save-temps -ffat-lto-objects -march=armv8.2-a+bf16+nosimd" } */
+ /* { dg-final { check-function-bodies "**" "" {-O[^0]} } } */
+ 
+ #include <arm_neon.h>
