@@ -1,0 +1,81 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pr88847.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pr88847.c
+@@ -1,5 +1,6 @@
+ /* { dg-do assemble { target aarch64_asm_sve_ok } } */
+ /* { dg-additional-options "-O0 -msve-vector-bits=256 -mbig-endian --save-temps" } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ 
+ typedef struct _b {
+   __attribute__((__vector_size__(32))) int a[2];
+--- a/gcc/testsuite/gcc.target/aarch64/sve/revb_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/revb_2.c
+@@ -1,5 +1,6 @@
+ /* { dg-do assemble { target aarch64_asm_sve_ok } } */
+ /* { dg-options "-O -msve-vector-bits=256 --save-temps -mbig-endian" } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ 
+ #include "revb_1.c"
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/revh_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/revh_2.c
+@@ -1,5 +1,6 @@
+ /* { dg-do assemble { target aarch64_asm_sve_ok } } */
+ /* { dg-options "-O -msve-vector-bits=256 --save-temps -mbig-endian" } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ 
+ #include "revh_1.c"
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/revhw_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/revhw_2.c
+@@ -1,5 +1,6 @@
+ /* { dg-do assemble { target aarch64_asm_sve_ok } } */
+ /* { dg-options "-O -msve-vector-bits=2048 -mbig-endian --save-temps" } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+ typedef unsigned char v128qi __attribute__((vector_size(128)));
+--- a/gcc/testsuite/gcc.target/aarch64/sve/revw_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/revw_2.c
+@@ -1,5 +1,6 @@
+ /* { dg-do assemble { target aarch64_asm_sve_ok } } */
+ /* { dg-options "-O -msve-vector-bits=256 --save-temps -mbig-endian" } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ 
+ #include "revw_1.c"
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/struct_move_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/struct_move_1.c
+@@ -1,5 +1,6 @@
+ /* { dg-do assemble { target aarch64_asm_sve_ok } } */
+ /* { dg-options "-O -msve-vector-bits=256 -mbig-endian --save-temps" } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ 
+ typedef char vnx16qi __attribute__((vector_size(32)));
+ typedef struct { vnx16qi a[2]; } vnx32qi;
+--- a/gcc/testsuite/gcc.target/aarch64/sve/struct_move_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/struct_move_2.c
+@@ -1,5 +1,6 @@
+ /* { dg-do assemble { target aarch64_asm_sve_ok } } */
+ /* { dg-options "-O -msve-vector-bits=256 -mbig-endian --save-temps" } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ 
+ typedef char vnx16qi __attribute__((vector_size(32)));
+ typedef struct { vnx16qi a[3]; } vnx48qi;
+--- a/gcc/testsuite/gcc.target/aarch64/sve/struct_move_3.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/struct_move_3.c
+@@ -1,5 +1,6 @@
+ /* { dg-do assemble { target aarch64_asm_sve_ok } } */
+ /* { dg-options "-O -msve-vector-bits=256 -mbig-endian --save-temps" } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ 
+ typedef char vnx16qi __attribute__((vector_size(32)));
+ typedef struct { vnx16qi a[4]; } vnx64qi;
+--- a/gcc/testsuite/gcc.target/aarch64/sve/vec_init_4.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/vec_init_4.c
+@@ -1,5 +1,6 @@
+ /* { dg-do compile } */
+ /* { dg-options "-O2 -mbig-endian" } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+ typedef char v16qi __attribute__ ((vector_size (16)));
