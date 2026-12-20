@@ -1,0 +1,3349 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_1.c
+@@ -6,12 +6,24 @@
+ #include <stdarg.h>
+ 
+ /*
+-** callee_0:
++** callee_0: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(p[0-7]), \[x1\]
+ **	...
+ **	cntp	x0, \1, \1\.b
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x[0-9]+), \[sp, 16\]
++**	ldr	(p[0-7]), \[\1\]
++**	...
++**	add	sp, sp, 16
++**	cntp	x0, \2, \2\.b
+ **	ret
+ */
+ uint64_t __attribute__((noipa))
+@@ -27,7 +39,7 @@
+ }
+ 
+ /*
+-** caller_0:
++** caller_0: { target { ! *-*-darwin* } }
+ **	...
+ **	ptrue	(p[0-9]+)\.d, vl7
+ **	...
+@@ -35,6 +47,20 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	ptrue	(p[0-9]+)\.d, vl7
++**	...
++**	sub	sp, sp, #16
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ uint64_t __attribute__((noipa))
+ caller_0 (int64_t *ptr)
+ {
+@@ -42,12 +68,24 @@
+ }
+ 
+ /*
+-** callee_1:
++** callee_1: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(p[0-7]), \[x2\]
+ **	...
+ **	cntp	x0, \1, \1\.b
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x[0-9]+), \[sp, 24\]
++**	ldr	(p[0-7]), \[\1\]
++**	...
++**	add	sp, sp, 16
++**	cntp	x0, \2, \2\.b
+ **	ret
+ */
+ uint64_t __attribute__((noipa))
+@@ -64,7 +102,7 @@
+ }
+ 
+ /*
+-** caller_1:
++** caller_1: { target { ! *-*-darwin* } }
+ **	...
+ **	ptrue	(p[0-9]+)\.d, vl7
+ **	...
+@@ -72,6 +110,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	ptrue	(p[0-9]+)\.d, vl7
++**	...
++**	sub	sp, sp, #16
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ uint64_t __attribute__((noipa))
+ caller_1 (int64_t *ptr)
+ {
+@@ -79,12 +133,24 @@
+ }
+ 
+ /*
+-** callee_7:
++** callee_7: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(p[0-7]), \[x7\]
+ **	...
+ **	cntp	x0, \1, \1\.b
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x[0-9]+), \[sp, 64\]
++**	ldr	(p[0-7]), \[\1\]
++**	...
++**	add	sp, sp, 16
++**	cntp	x0, \2, \2\.b
+ **	ret
+ */
+ uint64_t __attribute__((noipa))
+@@ -106,7 +172,7 @@
+ }
+ 
+ /*
+-** caller_7:
++** caller_7: { target { ! *-*-darwin* } }
+ **	...
+ **	ptrue	(p[0-9]+)\.d, vl7
+ **	...
+@@ -114,6 +180,32 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	ptrue	(p[0-9]+)\.d, vl7
++**	...
++**	sub	sp, sp, #64
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
++**	...
++**	ret
++*/
+ uint64_t __attribute__((noipa))
+ caller_7 (int64_t *ptr)
+ {
+@@ -122,7 +214,7 @@
+ 
+ /* FIXME: We should be able to get rid of the va_list object.  */
+ /*
+-** callee_8:
++** callee_8: { target { ! *-*-darwin* } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -131,6 +223,18 @@
+ **	...
+ **	cntp	x0, \3, \3\.b
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x[0-9]+), \[sp, 72\]
++**	ldr	(p[0-7]), \[\1\]
++**	...
++**	add	sp, sp, 16
++**	cntp	x0, \2, \2\.b
+ **	ret
+ */
+ uint64_t __attribute__((noipa))
+@@ -153,7 +257,7 @@
+ }
+ 
+ /*
+-** caller_8:
++** caller_8: { target { ! *-*-darwin* } }
+ **	...
+ **	ptrue	(p[0-9]+)\.d, vl7
+ **	...
+@@ -163,6 +267,34 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	ptrue	(p[0-9]+)\.d, vl7
++**	...
++**	sub	sp, sp, #64
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ uint64_t __attribute__((noipa))
+ caller_8 (int64_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_f16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_f16.c
+@@ -15,12 +15,23 @@
+ **	ret
+ */
+ /*
+-** callee_0: {target aarch64_little_endian}
++** callee_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -45,7 +56,7 @@
+ **	ret
+ */
+ /*
+-** caller_0: {target aarch64_little_endian}
++** caller_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.h, #9\.0[^\n]*
+ **	...
+@@ -53,6 +64,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.h, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int16_t *ptr)
+ {
+@@ -69,12 +96,23 @@
+ **	ret
+ */
+ /*
+-** callee_1: {target aarch64_little_endian}
++** callee_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -100,7 +138,7 @@
+ **	ret
+ */
+ /*
+-** caller_1: {target aarch64_little_endian}
++** caller_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.h, #9\.0[^\n]*
+ **	...
+@@ -108,6 +146,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.h, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int16_t *ptr)
+ {
+@@ -124,12 +180,23 @@
+ **	ret
+ */
+ /*
+-** callee_7: {target aarch64_little_endian}
++** callee_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -160,11 +227,39 @@
+ **	ret
+ */
+ /*
+-** caller_7: {target aarch64_little_endian}
++** caller_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.h, #9\.0[^\n]*
+ **	...
+ **	str	\1, \[x7\]
++**	...
++**	ret
++*/
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.h, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
+ **	...
+ **	ret
+ */
+@@ -188,7 +283,7 @@
+ **	ret
+ */
+ /*
+-** callee_8: {target aarch64_little_endian}
++** callee_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -197,6 +292,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -230,7 +336,7 @@
+ **	ret
+ */
+ /*
+-** caller_8: {target aarch64_little_endian}
++** caller_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.h, #9\.0[^\n]*
+ **	...
+@@ -240,6 +346,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.h, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int16_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_f32.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_f32.c
+@@ -15,12 +15,23 @@
+ **	ret
+ */
+ /*
+-** callee_0: {target aarch64_little_endian}
++** callee_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -45,7 +56,7 @@
+ **	ret
+ */
+ /*
+-** caller_0: {target aarch64_little_endian}
++** caller_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.s, #9\.0[^\n]*
+ **	...
+@@ -53,6 +64,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.s, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int32_t *ptr)
+ {
+@@ -69,12 +96,23 @@
+ **	ret
+ */
+ /*
+-** callee_1: {target aarch64_little_endian}
++** callee_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -100,7 +138,7 @@
+ **	ret
+ */
+ /*
+-** caller_1: {target aarch64_little_endian}
++** caller_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.s, #9\.0[^\n]*
+ **	...
+@@ -108,6 +146,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.s, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int32_t *ptr)
+ {
+@@ -124,12 +180,23 @@
+ **	ret
+ */
+ /*
+-** callee_7: {target aarch64_little_endian}
++** callee_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -160,11 +227,39 @@
+ **	ret
+ */
+ /*
+-** caller_7: {target aarch64_little_endian}
++** caller_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.s, #9\.0[^\n]*
+ **	...
+ **	str	\1, \[x7\]
++**	...
++**	ret
++*/
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.s, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
+ **	...
+ **	ret
+ */
+@@ -188,7 +283,7 @@
+ **	ret
+ */
+ /*
+-** callee_8: {target aarch64_little_endian}
++** callee_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -197,6 +292,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -230,7 +336,7 @@
+ **	ret
+ */
+ /*
+-** caller_8: {target aarch64_little_endian}
++** caller_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.s, #9\.0[^\n]*
+ **	...
+@@ -240,6 +346,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.s, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int32_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_f64.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_f64.c
+@@ -15,12 +15,23 @@
+ **	ret
+ */
+ /*
+-** callee_0: {target aarch64_little_endian}
++** callee_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -45,7 +56,7 @@
+ **	ret
+ */
+ /*
+-** caller_0: {target aarch64_little_endian}
++** caller_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.d, #9\.0[^\n]*
+ **	...
+@@ -53,6 +64,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.d, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int64_t *ptr)
+ {
+@@ -69,12 +96,23 @@
+ **	ret
+ */
+ /*
+-** callee_1: {target aarch64_little_endian}
++** callee_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -100,7 +138,7 @@
+ **	ret
+ */
+ /*
+-** caller_1: {target aarch64_little_endian}
++** caller_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.d, #9\.0[^\n]*
+ **	...
+@@ -108,6 +146,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.d, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int64_t *ptr)
+ {
+@@ -124,12 +180,23 @@
+ **	ret
+ */
+ /*
+-** callee_7: {target aarch64_little_endian}
++** callee_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -160,11 +227,39 @@
+ **	ret
+ */
+ /*
+-** caller_7: {target aarch64_little_endian}
++** caller_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.d, #9\.0[^\n]*
+ **	...
+ **	str	\1, \[x7\]
++**	...
++**	ret
++*/
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.d, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
+ **	...
+ **	ret
+ */
+@@ -188,7 +283,7 @@
+ **	ret
+ */
+ /*
+-** callee_8:
++** callee_8: { target { ! *-*-darwin* } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -197,6 +292,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -230,7 +336,7 @@
+ **	ret
+ */
+ /*
+-** caller_8: {target aarch64_little_endian}
++** caller_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	fmov	(z[0-9]+)\.d, #9\.0[^\n]*
+ **	...
+@@ -240,6 +346,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	fmov	(z[0-9]+)\.d, #9\.0[^\n]*
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int64_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_mf8.c
+@@ -6,12 +6,23 @@
+ #include <stdarg.h>
+ 
+ /*
+-** callee_0:
++** callee_0: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -28,7 +39,7 @@
+ 
+ /* FIXME: optimize the umov and mov pair.  */
+ /*
+-** caller_0:
++** caller_0: { target { ! *-*-darwin* } }
+ **	...
+ **	umov	(w[0-9]+), v0.b\[0\]
+ **	...
+@@ -38,6 +49,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, b0
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (mfloat8_t *ptr, mfloat8_t in)
+ {
+@@ -45,12 +72,23 @@
+ }
+ 
+ /*
+-** callee_1:
++** callee_1: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -68,7 +106,7 @@
+ 
+ /* FIXME: optimize the umov and mov pair.  */
+ /*
+-** caller_1:
++** caller_1: { target { ! *-*-darwin* } }
+ **	...
+ **	umov	(w[0-9]+), v0.b\[0\]
+ **	...
+@@ -78,6 +116,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, b0
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (mfloat8_t *ptr, mfloat8_t in)
+ {
+@@ -85,12 +141,23 @@
+ }
+ 
+ /*
+-** callee_7:
++** callee_7: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -113,7 +180,7 @@
+ 
+ /* FIXME: optimize the umov and mov pair.  */
+ /*
+-** caller_7:
++** caller_7: { target { ! *-*-darwin* } }
+ **	...
+ **	umov	(w[0-9]+), v0.b\[0\]
+ **	...
+@@ -123,6 +190,34 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, b0
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_7 (mfloat8_t *ptr, mfloat8_t in)
+ {
+@@ -131,7 +226,7 @@
+ 
+ /* FIXME: We should be able to get rid of the va_list object.  */
+ /*
+-** callee_8:
++** callee_8: { target { ! *-*-darwin* } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -140,6 +235,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -163,7 +269,7 @@
+ 
+ /* FIXME: optimize the umov and mov pair.  */
+ /*
+-** caller_8:
++** caller_8: { target { ! *-*-darwin* } }
+ **	...
+ **	umov	(w[0-9]+), v0.b\[0\]
+ **	...
+@@ -175,6 +281,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, b0
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (mfloat8_t *ptr, mfloat8_t in)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_s8.c
+@@ -6,12 +6,23 @@
+ #include <stdarg.h>
+ 
+ /*
+-** callee_0:
++** callee_0: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -27,7 +38,7 @@
+ }
+ 
+ /*
+-** caller_0:
++** caller_0: { target { ! *-*-darwin* } }
+ **	...
+ **	mov	(z[0-9]+)\.b, #42
+ **	...
+@@ -35,6 +46,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int8_t *ptr)
+ {
+@@ -42,12 +69,23 @@
+ }
+ 
+ /*
+-** callee_1:
++** callee_1: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -64,7 +102,7 @@
+ }
+ 
+ /*
+-** caller_1:
++** caller_1: { target { ! *-*-darwin* } }
+ **	...
+ **	mov	(z[0-9]+)\.b, #42
+ **	...
+@@ -72,6 +110,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int8_t *ptr)
+ {
+@@ -79,12 +135,23 @@
+ }
+ 
+ /*
+-** callee_7:
++** callee_7: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -106,7 +173,7 @@
+ }
+ 
+ /*
+-** caller_7:
++** caller_7: { target { ! *-*-darwin* } }
+ **	...
+ **	mov	(z[0-9]+)\.b, #42
+ **	...
+@@ -114,6 +181,34 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_7 (int8_t *ptr)
+ {
+@@ -122,7 +217,7 @@
+ 
+ /* FIXME: We should be able to get rid of the va_list object.  */
+ /*
+-** callee_8:
++** callee_8: { target { ! *-*-darwin* } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -131,6 +226,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -153,7 +259,7 @@
+ }
+ 
+ /*
+-** caller_8:
++** caller_8: { target { ! *-*-darwin* } }
+ **	...
+ **	mov	(z[0-9]+)\.b, #42
+ **	...
+@@ -163,6 +269,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int8_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_s16.c
+@@ -15,12 +15,23 @@
+ **	ret
+ */
+ /*
+-** callee_0: {target aarch64_little_endian}
++** callee_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -45,7 +56,7 @@
+ **	ret
+ */
+ /*
+-** caller_0: {target aarch64_little_endian}
++** caller_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.h, #42
+ **	...
+@@ -53,6 +64,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.h, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int16_t *ptr)
+ {
+@@ -69,12 +96,23 @@
+ **	ret
+ */
+ /*
+-** callee_1: {target aarch64_little_endian}
++** callee_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -100,7 +138,7 @@
+ **	ret
+ */
+ /*
+-** caller_1: {target aarch64_little_endian}
++** caller_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.h, #42
+ **	...
+@@ -108,6 +146,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.h, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int16_t *ptr)
+ {
+@@ -124,12 +180,23 @@
+ **	ret
+ */
+ /*
+-** callee_7: {target aarch64_little_endian}
++** callee_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -160,11 +227,39 @@
+ **	ret
+ */
+ /*
+-** caller_7: {target aarch64_little_endian}
++** caller_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.h, #42
+ **	...
+ **	str	\1, \[x7\]
++**	...
++**	ret
++*/
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.h, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
+ **	...
+ **	ret
+ */
+@@ -188,7 +283,7 @@
+ **	ret
+ */
+ /*
+-** callee_8: {target aarch64_little_endian}
++** callee_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -197,6 +292,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -230,7 +336,7 @@
+ **	ret
+ */
+ /*
+-** caller_8: {target aarch64_little_endian}
++** caller_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.h, #42
+ **	...
+@@ -240,6 +346,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.h, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int16_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_s32.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_s32.c
+@@ -15,12 +15,23 @@
+ **	ret
+ */
+ /*
+-** callee_0: {target aarch64_little_endian}
++** callee_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -45,7 +56,7 @@
+ **	ret
+ */
+ /*
+-** caller_0: {target aarch64_little_endian}
++** caller_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.s, #42
+ **	...
+@@ -53,6 +64,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.s, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int32_t *ptr)
+ {
+@@ -69,12 +96,23 @@
+ **	ret
+ */
+ /*
+-** callee_1: {target aarch64_little_endian}
++** callee_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -100,7 +138,7 @@
+ **	ret
+ */
+ /*
+-** caller_1: {target aarch64_little_endian}
++** caller_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.s, #42
+ **	...
+@@ -108,6 +146,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.s, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int32_t *ptr)
+ {
+@@ -124,12 +180,23 @@
+ **	ret
+ */
+ /*
+-** callee_7: {target aarch64_little_endian}
++** callee_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -160,11 +227,39 @@
+ **	ret
+ */
+ /*
+-** caller_7: {target aarch64_little_endian}
++** caller_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.s, #42
+ **	...
+ **	str	\1, \[x7\]
++**	...
++**	ret
++*/
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.s, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
+ **	...
+ **	ret
+ */
+@@ -188,7 +283,7 @@
+ **	ret
+ */
+ /*
+-** callee_8: {target aarch64_little_endian}
++** callee_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -197,6 +292,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -230,7 +336,7 @@
+ **	ret
+ */
+ /*
+-** caller_8: {target aarch64_little_endian}
++** caller_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.s, #42
+ **	...
+@@ -240,6 +346,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.s, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int32_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_s64.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_s64.c
+@@ -15,12 +15,23 @@
+ **	ret
+ */
+ /*
+-** callee_0: {target aarch64_little_endian}
++** callee_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -45,7 +56,7 @@
+ **	ret
+ */
+ /*
+-** caller_0: {target aarch64_little_endian}
++** caller_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.d, #42
+ **	...
+@@ -53,6 +64,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.d, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int64_t *ptr)
+ {
+@@ -69,12 +96,23 @@
+ **	ret
+ */
+ /*
+-** callee_1: {target aarch64_little_endian}
++** callee_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -100,7 +138,7 @@
+ **	ret
+ */
+ /*
+-** caller_1: {target aarch64_little_endian}
++** caller_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.d, #42
+ **	...
+@@ -108,6 +146,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.d, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int64_t *ptr)
+ {
+@@ -124,12 +180,23 @@
+ **	ret
+ */
+ /*
+-** callee_7: {target aarch64_little_endian}
++** callee_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -160,11 +227,39 @@
+ **	ret
+ */
+ /*
+-** caller_7: {target aarch64_little_endian}
++** caller_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.d, #42
+ **	...
+ **	str	\1, \[x7\]
++**	...
++**	ret
++*/
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.d, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
+ **	...
+ **	ret
+ */
+@@ -188,7 +283,7 @@
+ **	ret
+ */
+ /*
+-** callee_8: {target aarch64_little_endian}
++** callee_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -197,6 +292,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -230,7 +336,7 @@
+ **	ret
+ */
+ /*
+-** caller_8: {target aarch64_little_endian}
++** caller_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.d, #42
+ **	...
+@@ -240,6 +346,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.d, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int64_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_u8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_u8.c
+@@ -6,12 +6,23 @@
+ #include <stdarg.h>
+ 
+ /*
+-** callee_0:
++** callee_0: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -27,7 +38,7 @@
+ }
+ 
+ /*
+-** caller_0:
++** caller_0: { target { ! *-*-darwin* } }
+ **	...
+ **	mov	(z[0-9]+)\.b, #42
+ **	...
+@@ -35,6 +46,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int8_t *ptr)
+ {
+@@ -42,12 +69,23 @@
+ }
+ 
+ /*
+-** callee_1:
++** callee_1: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -64,7 +102,7 @@
+ }
+ 
+ /*
+-** caller_1:
++** caller_1: { target { ! *-*-darwin* } }
+ **	...
+ **	mov	(z[0-9]+)\.b, #42
+ **	...
+@@ -72,6 +110,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int8_t *ptr)
+ {
+@@ -79,12 +135,23 @@
+ }
+ 
+ /*
+-** callee_7:
++** callee_7: { target { ! *-*-darwin* } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -106,7 +173,7 @@
+ }
+ 
+ /*
+-** caller_7:
++** caller_7: { target { ! *-*-darwin* } }
+ **	...
+ **	mov	(z[0-9]+)\.b, #42
+ **	...
+@@ -114,6 +181,34 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_7 (int8_t *ptr)
+ {
+@@ -122,7 +217,7 @@
+ 
+ /* FIXME: We should be able to get rid of the va_list object.  */
+ /*
+-** callee_8:
++** callee_8: { target { ! *-*-darwin* } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -131,6 +226,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -153,7 +259,7 @@
+ }
+ 
+ /*
+-** caller_8:
++** caller_8: { target { ! *-*-darwin* } }
+ **	...
+ **	mov	(z[0-9]+)\.b, #42
+ **	...
+@@ -163,6 +269,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.b, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int8_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_u16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_u16.c
+@@ -15,12 +15,23 @@
+ **	ret
+ */
+ /*
+-** callee_0: {target aarch64_little_endian}
++** callee_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -45,7 +56,7 @@
+ **	ret
+ */
+ /*
+-** caller_0: {target aarch64_little_endian}
++** caller_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.h, #42
+ **	...
+@@ -53,6 +64,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.h, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int16_t *ptr)
+ {
+@@ -69,12 +96,23 @@
+ **	ret
+ */
+ /*
+-** callee_1: {target aarch64_little_endian}
++** callee_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -100,7 +138,7 @@
+ **	ret
+ */
+ /*
+-** caller_1: {target aarch64_little_endian}
++** caller_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.h, #42
+ **	...
+@@ -108,6 +146,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.h, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int16_t *ptr)
+ {
+@@ -124,12 +180,23 @@
+ **	ret
+ */
+ /*
+-** callee_7: {target aarch64_little_endian}
++** callee_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -160,11 +227,39 @@
+ **	ret
+ */
+ /*
+-** caller_7: {target aarch64_little_endian}
++** caller_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.h, #42
+ **	...
+ **	str	\1, \[x7\]
++**	...
++**	ret
++*/
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.h, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
+ **	...
+ **	ret
+ */
+@@ -188,7 +283,7 @@
+ **	ret
+ */
+ /*
+-** callee_8: {target aarch64_little_endian}	
++** callee_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -197,6 +292,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -230,7 +336,7 @@
+ **	ret
+ */
+ /*
+-** caller_8: {target aarch64_little_endian}
++** caller_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.h, #42
+ **	...
+@@ -240,6 +346,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.h, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int16_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_u32.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_u32.c
+@@ -15,12 +15,23 @@
+ **	ret
+ */
+ /*
+-** callee_0: {target aarch64_little_endian}
++** callee_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -45,7 +56,7 @@
+ **	ret
+ */
+ /*
+-** caller_0: {target aarch64_little_endian}
++** caller_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.s, #42
+ **	...
+@@ -53,6 +64,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.s, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int32_t *ptr)
+ {
+@@ -69,12 +96,23 @@
+ **	ret
+ */
+ /*
+-** callee_1: {target aarch64_little_endian}
++** callee_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -100,7 +138,7 @@
+ **	ret
+ */
+ /*
+-** caller_1: {target aarch64_little_endian}
++** caller_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.s, #42
+ **	...
+@@ -108,6 +146,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.s, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int32_t *ptr)
+ {
+@@ -124,12 +180,23 @@
+ **	ret
+ */
+ /*
+-** callee_7: {target aarch64_little_endian}
++** callee_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -160,11 +227,39 @@
+ **	ret
+ */
+ /*
+-** caller_7: {target aarch64_little_endian}
++** caller_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.s, #42
+ **	...
+ **	str	\1, \[x7\]
++**	...
++**	ret
++*/
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.s, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
+ **	...
+ **	ret
+ */
+@@ -188,7 +283,7 @@
+ **	ret
+ */
+ /*
+-** callee_8: {target aarch64_little_endian}
++** callee_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -197,6 +292,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -230,7 +336,7 @@
+ **	ret
+ */
+ /*
+-** caller_8: {target aarch64_little_endian}
++** caller_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.s, #42
+ **	...
+@@ -240,6 +346,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.s, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int32_t *ptr)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_u64.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/varargs_2_u64.c
+@@ -15,12 +15,23 @@
+ **	ret
+ */
+ /*
+-** callee_0: {target aarch64_little_endian}
++** callee_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x1\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_0: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 16\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -45,7 +56,7 @@
+ **	ret
+ */
+ /*
+-** caller_0: {target aarch64_little_endian}
++** caller_0: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.d, #42
+ **	...
+@@ -53,6 +64,22 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_0: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.d, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp\]
++**	bl	callee_0
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_0 (int64_t *ptr)
+ {
+@@ -69,12 +96,23 @@
+ **	ret
+ */
+ /*
+-** callee_1: {target aarch64_little_endian}
++** callee_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x2\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_1: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 24\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -100,7 +138,7 @@
+ **	ret
+ */
+ /*
+-** caller_1: {target aarch64_little_endian}
++** caller_1: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.d, #42
+ **	...
+@@ -108,6 +146,24 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_1: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.d, #42
++**	...
++**	sub	sp, sp, #16
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 8\]
++**	mov	(w[0-9]+), 1
++**	str	\3, \[sp\]
++**	bl	callee_1
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_1 (int64_t *ptr)
+ {
+@@ -124,12 +180,23 @@
+ **	ret
+ */
+ /*
+-** callee_7: {target aarch64_little_endian}
++** callee_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	ldr	(z[0-9]+), \[x7\]
+ **	...
+ **	str	\1, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_7: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 64\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -160,11 +227,39 @@
+ **	ret
+ */
+ /*
+-** caller_7: {target aarch64_little_endian}
++** caller_7: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.d, #42
+ **	...
+ **	str	\1, \[x7\]
++**	...
++**	ret
++*/
++
++/*
++** caller_7: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.d, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 48\]
++**	mov	(w[0-9]+), 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_7
+ **	...
+ **	ret
+ */
+@@ -188,7 +283,7 @@
+ **	ret
+ */
+ /*
+-** callee_8: {target aarch64_little_endian}
++** callee_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	sub	sp, sp, #([0-9]+)
+ **	...
+ **	ldr	(x[0-9]+), \[sp, \1\]
+@@ -197,6 +292,17 @@
+ **	...
+ **	str	\3, \[x0\]
+ **	...
++**	ret
++*/
++
++/*
++** callee_8: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	...
++**	ldr	(x(?:[1-9]|[12][0-9]|30)), \[sp, 72\]
++**	ldr	(z[0-9]+), \[\1\]
++**	str	\2, \[x0\]
++**	add	sp, sp, 16
+ **	ret
+ */
+ void __attribute__((noipa))
+@@ -230,7 +336,7 @@
+ **	ret
+ */
+ /*
+-** caller_8: {target aarch64_little_endian}
++** caller_8: { target { aarch64_little_endian && { ! *-*-darwin* } } }
+ **	...
+ **	mov	(z[0-9]+)\.d, #42
+ **	...
+@@ -240,6 +346,36 @@
+ **	...
+ **	ret
+ */
++
++/*
++** caller_8: { target *-*-darwin* }
++**	...
++**	mov	(z[0-9]+)\.d, #42
++**	...
++**	sub	sp, sp, #64
++**	...
++**	addvl	sp, sp, #-1
++**	...
++**	str	\1, \[(x[0-9]+)\]
++**	str	\2, \[sp, 56\]
++**	mov	(w[0-9]+), 7
++**	str	\3, \[sp, 48\]
++**	mov	\3, 6
++**	str	\3, \[sp, 40\]
++**	mov	\3, 5
++**	str	\3, \[sp, 32\]
++**	mov	\3, 4
++**	str	\3, \[sp, 24\]
++**	mov	\3, 3
++**	str	\3, \[sp, 16\]
++**	mov	\3, 2
++**	str	\3, \[sp, 8\]
++**	mov	\3, 1
++**	str	\3, \[sp\]
++**	bl	callee_8
++**	...
++**	ret
++*/
+ void __attribute__((noipa))
+ caller_8 (int64_t *ptr)
+ {
