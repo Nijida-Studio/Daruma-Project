@@ -1,0 +1,34 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/peel_ind_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/peel_ind_1.c
+@@ -21,7 +21,8 @@
+ }
+ 
+ /* We should operate on aligned vectors.  */
+-/* { dg-final { scan-assembler {\t(adrp|adr)\tx[0-9]+, (x|\.LANCHOR0)\n} } } */
++/* { dg-final { scan-assembler {\t(adrp|adr)\tx[0-9]+, (x|\.LANCHOR0)\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tadrp\t(x[0-9]+), _x@PAGE\n.*\tadd\t\1, \1, _x@PAGEOFF;?\n} { target *-*-darwin* } } } */
+ /* We should use an induction that starts at -5, with only the last
+    7 elements of the first iteration being active.  */
+ /* { dg-final { scan-assembler {\tindex\tz[0-9]+\.s, #-5, #5\n} } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sve/peel_ind_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/peel_ind_2.c
+@@ -17,7 +17,8 @@
+ }
+ 
+ /* We should operate on aligned vectors.  */
+-/* { dg-final { scan-assembler {\t(adrp|adr)\tx[0-9]+, (x|\.LANCHOR0)\n} } } */
++/* { dg-final { scan-assembler {\t(adrp|adr)\tx[0-9]+, (x|\.LANCHOR0)\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tadrp\t(x[0-9]+), _x@PAGE\n.*\tadd\t\1, \1, _x@PAGEOFF;?\n} { target *-*-darwin* } } } */
+ /* We should unroll the loop three times.  */
+ /* { dg-final { scan-assembler-times "\tst1w\t" 3 { target aarch64_big_endian } } } */
+ /* { dg-final { scan-assembler-times "\tst1w\t" 2 { target aarch64_little_endian } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sve/peel_ind_3.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/peel_ind_3.c
+@@ -17,5 +17,6 @@
+ }
+ 
+ /* We should operate on aligned vectors.  */
+-/* { dg-final { scan-assembler {\t(adrp|adr)\tx[0-9]+, (x|\.LANCHOR0)\n} } } */
++/* { dg-final { scan-assembler {\t(adrp|adr)\tx[0-9]+, (x|\.LANCHOR0)\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tadrp\t(x[0-9]+), _x@PAGE\n.*\tadd\t\1, \1, _x@PAGEOFF;?\n} { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler {\tubfx\t} } } */
