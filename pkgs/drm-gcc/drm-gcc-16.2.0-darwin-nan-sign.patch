@@ -1,0 +1,26 @@
+--- a/libstdc++-v3/include/bits/locale_facets.tcc
++++ b/libstdc++-v3/include/bits/locale_facets.tcc
+@@ -1064,6 +1064,23 @@
+ 				      __prec, __v);
+ #endif
+ 
++#if defined(__APPLE__) && defined(__MACH__)
++	// Darwin's printf can omit the sign of a NaN.
++	if (__len > 0 && (__cs[0] == 'n' || __cs[0] == 'N'))
++	  {
++	    const bool __negative = __builtin_signbit(__v);
++	    if (__negative || (__io.flags() & ios_base::showpos))
++	      {
++		char* __signed_cs
++		  = static_cast<char*>(__builtin_alloca(__len + 2));
++		__signed_cs[0] = __negative ? '-' : '+';
++		__builtin_memcpy(__signed_cs + 1, __cs, __len + 1);
++		__cs = __signed_cs;
++		++__len;
++	      }
++	  }
++#endif
++
+ 	// [22.2.2.2.2] Stage 2, convert to char_type, using correct
+ 	// numpunct.decimal_point() values for '.' and adding grouping.
+ 	const ctype<_CharT>& __ctype = use_facet<ctype<_CharT> >(__loc);
