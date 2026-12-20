@@ -1,0 +1,390 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_s8.c
+@@ -33,8 +33,16 @@
+ 		z0 = svclasta (p0, z1, z2))
+ 
+ /*
+-** clasta_x0_s8:
++** clasta_x0_s8: { target { ! *-*-darwin* } }
+ **	clasta	w0, p0, w0, z0\.b
++**	ret
++*/
++
++/*
++** clasta_x0_s8: { target *-*-darwin* }
++**	dup	v([0-9]+)\.8b, w0
++**	clasta	b\1, p0, b\1, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x0_s8, int8_t, svint8_t,
+@@ -42,9 +50,17 @@
+ 		  x0 = svclasta (p0, x0, z0))
+ 
+ /*
+-** clasta_x1_s8:
++** clasta_x1_s8: { target { ! *-*-darwin* } }
+ **	mov	w0, w1
+ **	clasta	w0, p0, w0, z0\.b
++**	ret
++*/
++
++/*
++** clasta_x1_s8: { target *-*-darwin* }
++**	dup	v([0-9]+)\.8b, w1
++**	clasta	b\1, p0, b\1, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x1_s8, int8_t, svint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_s16.c
+@@ -33,8 +33,16 @@
+ 		z0 = svclasta (p0, z1, z2))
+ 
+ /*
+-** clasta_x0_s16:
++** clasta_x0_s16: { target { ! *-*-darwin* } }
+ **	clasta	w0, p0, w0, z0\.h
++**	ret
++*/
++
++/*
++** clasta_x0_s16: { target *-*-darwin* }
++**	dup	v([0-9]+)\.4h, w0
++**	clasta	h\1, p0, h\1, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x0_s16, int16_t, svint16_t,
+@@ -42,9 +50,17 @@
+ 		  x0 = svclasta (p0, x0, z0))
+ 
+ /*
+-** clasta_x1_s16:
++** clasta_x1_s16: { target { ! *-*-darwin* } }
+ **	mov	w0, w1
+ **	clasta	w0, p0, w0, z0\.h
++**	ret
++*/
++
++/*
++** clasta_x1_s16: { target *-*-darwin* }
++**	dup	v([0-9]+)\.4h, w1
++**	clasta	h\1, p0, h\1, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x1_s16, int16_t, svint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_u8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_u8.c
+@@ -33,8 +33,16 @@
+ 		z0 = svclasta (p0, z1, z2))
+ 
+ /*
+-** clasta_x0_u8:
++** clasta_x0_u8: { target { ! *-*-darwin* } }
+ **	clasta	w0, p0, w0, z0\.b
++**	ret
++*/
++
++/*
++** clasta_x0_u8: { target *-*-darwin* }
++**	dup	v([0-9]+)\.8b, w0
++**	clasta	b\1, p0, b\1, z0\.b
++**	umov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x0_u8, uint8_t, svuint8_t,
+@@ -42,9 +50,17 @@
+ 		  x0 = svclasta (p0, x0, z0))
+ 
+ /*
+-** clasta_x1_u8:
++** clasta_x1_u8: { target { ! *-*-darwin* } }
+ **	mov	w0, w1
+ **	clasta	w0, p0, w0, z0\.b
++**	ret
++*/
++
++/*
++** clasta_x1_u8: { target *-*-darwin* }
++**	dup	v([0-9]+)\.8b, w1
++**	clasta	b\1, p0, b\1, z0\.b
++**	umov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x1_u8, uint8_t, svuint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_u16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_u16.c
+@@ -33,8 +33,16 @@
+ 		z0 = svclasta (p0, z1, z2))
+ 
+ /*
+-** clasta_x0_u16:
++** clasta_x0_u16: { target { ! *-*-darwin* } }
+ **	clasta	w0, p0, w0, z0\.h
++**	ret
++*/
++
++/*
++** clasta_x0_u16: { target *-*-darwin* }
++**	dup	v([0-9]+)\.4h, w0
++**	clasta	h\1, p0, h\1, z0\.h
++**	umov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x0_u16, uint16_t, svuint16_t,
+@@ -42,9 +50,17 @@
+ 		  x0 = svclasta (p0, x0, z0))
+ 
+ /*
+-** clasta_x1_u16:
++** clasta_x1_u16: { target { ! *-*-darwin* } }
+ **	mov	w0, w1
+ **	clasta	w0, p0, w0, z0\.h
++**	ret
++*/
++
++/*
++** clasta_x1_u16: { target *-*-darwin* }
++**	dup	v([0-9]+)\.4h, w1
++**	clasta	h\1, p0, h\1, z0\.h
++**	umov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x1_u16, uint16_t, svuint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_mf8.c
+@@ -33,8 +33,16 @@
+ 		z0 = svclasta (p0, z1, z2))
+ 
+ /*
+-** clasta_x0_mf8:
++** clasta_x0_mf8: { target { ! *-*-darwin* } }
+ **	clasta	b0, p0, b0, z2\.b
++**	ret
++*/
++
++/*
++** clasta_x0_mf8: { target *-*-darwin* }
++**	clasta	b0, p0, b0, z2\.b
++**	umov	w0, v0\.b\[0\]
++**	fmov	s0, w0
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x0_mf8, mfloat8_t, svmfloat8_t,
+@@ -42,9 +50,17 @@
+ 		  x0 = svclasta (p0, x0, z0))
+ 
+ /*
+-** clasta_x1_mf8:
++** clasta_x1_mf8: { target { ! *-*-darwin* } }
+ **	clasta	b1, p0, b1, z2\.b
+ **	dup	b0, v1.b\[0\]
++**	ret
++*/
++
++/*
++** clasta_x1_mf8: { target *-*-darwin* }
++**	clasta	b1, p0, b1, z2\.b
++**	umov	w0, v1\.b\[0\]
++**	fmov	s0, w0
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x1_mf8, mfloat8_t, svmfloat8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_s8.c
+@@ -33,8 +33,16 @@
+ 		z0 = svclastb (p0, z1, z2))
+ 
+ /*
+-** clastb_x0_s8:
++** clastb_x0_s8: { target { ! *-*-darwin* } }
+ **	clastb	w0, p0, w0, z0\.b
++**	ret
++*/
++
++/*
++** clastb_x0_s8: { target *-*-darwin* }
++**	dup	v([0-9]+)\.8b, w0
++**	clastb	b\1, p0, b\1, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x0_s8, int8_t, svint8_t,
+@@ -42,9 +50,17 @@
+ 		  x0 = svclastb (p0, x0, z0))
+ 
+ /*
+-** clastb_x1_s8:
++** clastb_x1_s8: { target { ! *-*-darwin* } }
+ **	mov	w0, w1
+ **	clastb	w0, p0, w0, z0\.b
++**	ret
++*/
++
++/*
++** clastb_x1_s8: { target *-*-darwin* }
++**	dup	v([0-9]+)\.8b, w1
++**	clastb	b\1, p0, b\1, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x1_s8, int8_t, svint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_s16.c
+@@ -33,8 +33,16 @@
+ 		z0 = svclastb (p0, z1, z2))
+ 
+ /*
+-** clastb_x0_s16:
++** clastb_x0_s16: { target { ! *-*-darwin* } }
+ **	clastb	w0, p0, w0, z0\.h
++**	ret
++*/
++
++/*
++** clastb_x0_s16: { target *-*-darwin* }
++**	dup	v([0-9]+)\.4h, w0
++**	clastb	h\1, p0, h\1, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x0_s16, int16_t, svint16_t,
+@@ -42,9 +50,17 @@
+ 		  x0 = svclastb (p0, x0, z0))
+ 
+ /*
+-** clastb_x1_s16:
++** clastb_x1_s16: { target { ! *-*-darwin* } }
+ **	mov	w0, w1
+ **	clastb	w0, p0, w0, z0\.h
++**	ret
++*/
++
++/*
++** clastb_x1_s16: { target *-*-darwin* }
++**	dup	v([0-9]+)\.4h, w1
++**	clastb	h\1, p0, h\1, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x1_s16, int16_t, svint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_u8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_u8.c
+@@ -33,8 +33,16 @@
+ 		z0 = svclastb (p0, z1, z2))
+ 
+ /*
+-** clastb_x0_u8:
++** clastb_x0_u8: { target { ! *-*-darwin* } }
+ **	clastb	w0, p0, w0, z0\.b
++**	ret
++*/
++
++/*
++** clastb_x0_u8: { target *-*-darwin* }
++**	dup	v([0-9]+)\.8b, w0
++**	clastb	b\1, p0, b\1, z0\.b
++**	umov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x0_u8, uint8_t, svuint8_t,
+@@ -42,9 +50,17 @@
+ 		  x0 = svclastb (p0, x0, z0))
+ 
+ /*
+-** clastb_x1_u8:
++** clastb_x1_u8: { target { ! *-*-darwin* } }
+ **	mov	w0, w1
+ **	clastb	w0, p0, w0, z0\.b
++**	ret
++*/
++
++/*
++** clastb_x1_u8: { target *-*-darwin* }
++**	dup	v([0-9]+)\.8b, w1
++**	clastb	b\1, p0, b\1, z0\.b
++**	umov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x1_u8, uint8_t, svuint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_u16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_u16.c
+@@ -33,8 +33,16 @@
+ 		z0 = svclastb (p0, z1, z2))
+ 
+ /*
+-** clastb_x0_u16:
++** clastb_x0_u16: { target { ! *-*-darwin* } }
+ **	clastb	w0, p0, w0, z0\.h
++**	ret
++*/
++
++/*
++** clastb_x0_u16: { target *-*-darwin* }
++**	dup	v([0-9]+)\.4h, w0
++**	clastb	h\1, p0, h\1, z0\.h
++**	umov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x0_u16, uint16_t, svuint16_t,
+@@ -42,9 +50,17 @@
+ 		  x0 = svclastb (p0, x0, z0))
+ 
+ /*
+-** clastb_x1_u16:
++** clastb_x1_u16: { target { ! *-*-darwin* } }
+ **	mov	w0, w1
+ **	clastb	w0, p0, w0, z0\.h
++**	ret
++*/
++
++/*
++** clastb_x1_u16: { target *-*-darwin* }
++**	dup	v([0-9]+)\.4h, w1
++**	clastb	h\1, p0, h\1, z0\.h
++**	umov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x1_u16, uint16_t, svuint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_mf8.c
+@@ -33,8 +33,16 @@
+ 		z0 = svclastb (p0, z1, z2))
+ 
+ /*
+-** clastb_x0_mf8:
++** clastb_x0_mf8: { target { ! *-*-darwin* } }
+ **	clastb	b0, p0, b0, z2\.b
++**	ret
++*/
++
++/*
++** clastb_x0_mf8: { target *-*-darwin* }
++**	clastb	b0, p0, b0, z2\.b
++**	umov	w0, v0\.b\[0\]
++**	fmov	s0, w0
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x0_mf8, mfloat8_t, svmfloat8_t,
+@@ -42,9 +50,17 @@
+ 		  x0 = svclastb (p0, x0, z0))
+ 
+ /*
+-** clastb_x1_mf8:
++** clastb_x1_mf8: { target { ! *-*-darwin* } }
+ **	clastb	b1, p0, b1, z2\.b
+ **	dup	b0, v1.b\[0\]
++**	ret
++*/
++
++/*
++** clastb_x1_mf8: { target *-*-darwin* }
++**	clastb	b1, p0, b1, z2\.b
++**	umov	w0, v1\.b\[0\]
++**	fmov	s0, w0
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x1_mf8, mfloat8_t, svmfloat8_t,
