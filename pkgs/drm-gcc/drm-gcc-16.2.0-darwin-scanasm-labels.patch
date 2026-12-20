@@ -1,0 +1,10 @@
+--- a/gcc/testsuite/lib/scanasm.exp
++++ b/gcc/testsuite/lib/scanasm.exp
+@@ -1000,6 +1000,7 @@
+         # numeric assembler labels.
+ 	set up_config(verbatim_regex_cases) {
+ 	    {^\\?\.?L\[?[0-9].*:$}
++	    {^\\?\.?L\\[1-9].*:$}
+ 	    {^[0-9]+:.*$}
+ 	}
+     } else {
