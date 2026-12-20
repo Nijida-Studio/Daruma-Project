@@ -1,0 +1,185 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_4_le.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_4_le.c
+@@ -5,7 +5,7 @@
+ void standard_callee (__SVInt8_t *);
+ 
+ /*
+-** calls_standard:
++** calls_standard: { target { ! *-*-darwin* } }
+ **	addvl	sp, sp, #-1
+ ** (
+ **	stp	x29, x30, \[sp, -16\]!
+@@ -85,4 +85,85 @@
+ ** )
+ **	ret
+ */
++
++/*
++** calls_standard: { target *-*-darwin* }
++**	addvl	sp, sp, #-1
++** (
++**	stp	x29, x30, \[sp, -16\]!
++** |
++**	sub	sp, sp, #?16
++**	stp	x29, x30, \[sp\]
++** )
++**	mov	x29, sp
++**	addvl	sp, sp, #-18
++**	str	p4, \[sp\]
++**	str	p5, \[sp, #1, mul vl\]
++**	str	p6, \[sp, #2, mul vl\]
++**	str	p7, \[sp, #3, mul vl\]
++**	str	p8, \[sp, #4, mul vl\]
++**	str	p9, \[sp, #5, mul vl\]
++**	str	p10, \[sp, #6, mul vl\]
++**	str	p11, \[sp, #7, mul vl\]
++**	str	p12, \[sp, #8, mul vl\]
++**	str	p13, \[sp, #9, mul vl\]
++**	str	p14, \[sp, #10, mul vl\]
++**	str	p15, \[sp, #11, mul vl\]
++**	str	z8, \[sp, #2, mul vl\]
++**	str	z9, \[sp, #3, mul vl\]
++**	str	z10, \[sp, #4, mul vl\]
++**	str	z11, \[sp, #5, mul vl\]
++**	str	z12, \[sp, #6, mul vl\]
++**	str	z13, \[sp, #7, mul vl\]
++**	str	z14, \[sp, #8, mul vl\]
++**	str	z15, \[sp, #9, mul vl\]
++**	str	z16, \[sp, #10, mul vl\]
++**	str	z17, \[sp, #11, mul vl\]
++**	str	z18, \[sp, #12, mul vl\]
++**	str	z19, \[sp, #13, mul vl\]
++**	str	z20, \[sp, #14, mul vl\]
++**	str	z21, \[sp, #15, mul vl\]
++**	str	z22, \[sp, #16, mul vl\]
++**	str	z23, \[sp, #17, mul vl\]
++**	add	x0, x29, #?16
++**	bl	standard_callee
++**	ldr	z8, \[sp, #2, mul vl\]
++**	ldr	z9, \[sp, #3, mul vl\]
++**	ldr	z10, \[sp, #4, mul vl\]
++**	ldr	z11, \[sp, #5, mul vl\]
++**	ldr	z12, \[sp, #6, mul vl\]
++**	ldr	z13, \[sp, #7, mul vl\]
++**	ldr	z14, \[sp, #8, mul vl\]
++**	ldr	z15, \[sp, #9, mul vl\]
++**	ldr	z16, \[sp, #10, mul vl\]
++**	ldr	z17, \[sp, #11, mul vl\]
++**	ldr	z18, \[sp, #12, mul vl\]
++**	ldr	z19, \[sp, #13, mul vl\]
++**	ldr	z20, \[sp, #14, mul vl\]
++**	ldr	z21, \[sp, #15, mul vl\]
++**	ldr	z22, \[sp, #16, mul vl\]
++**	ldr	z23, \[sp, #17, mul vl\]
++**	ldr	p4, \[sp\]
++**	ldr	p5, \[sp, #1, mul vl\]
++**	ldr	p6, \[sp, #2, mul vl\]
++**	ldr	p7, \[sp, #3, mul vl\]
++**	ldr	p8, \[sp, #4, mul vl\]
++**	ldr	p9, \[sp, #5, mul vl\]
++**	ldr	p10, \[sp, #6, mul vl\]
++**	ldr	p11, \[sp, #7, mul vl\]
++**	ldr	p12, \[sp, #8, mul vl\]
++**	ldr	p13, \[sp, #9, mul vl\]
++**	ldr	p14, \[sp, #10, mul vl\]
++**	ldr	p15, \[sp, #11, mul vl\]
++**	addvl	sp, sp, #18
++** (
++**	ldp	x29, x30, \[sp\], 16
++**	addvl	sp, sp, #1
++** |
++**	ldp	x29, x30, \[sp\]
++**	addvl	sp, sp, #1
++**	add	sp, sp, #?16
++** )
++**	ret
++*/
+ void calls_standard (__SVInt8_t x) { __SVInt8_t tmp; standard_callee (&tmp); }
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_5_le.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_5_le.c
+@@ -5,7 +5,7 @@
+ void standard_callee (void);
+ 
+ /*
+-** calls_standard:
++** calls_standard: { target { ! *-*-darwin* } }
+ **	stp	x29, x30, \[sp, -16\]!
+ **	mov	x29, sp
+ **	addvl	sp, sp, #-18
+@@ -73,6 +73,76 @@
+ **	ldr	p15, \[sp, #11, mul vl\]
+ **	b	\.L[0-9]+
+ */
++
++/*
++** calls_standard: { target *-*-darwin* }
++**	stp	x29, x30, \[sp, -16\]!
++**	mov	x29, sp
++**	addvl	sp, sp, #-18
++**	str	z8, \[sp, #2, mul vl\]
++**	cbnz	w0, \.L([0-9]+)\n\.L([0-9]+):
++**	ldr	z8, \[sp, #2, mul vl\]
++**	addvl	sp, sp, #18
++**	ldp	x29, x30, \[sp\], 16
++**	ret
++** \.L\1:
++**	str	z9, \[x29, #-15, mul vl\]
++**	str	z10, \[x29, #-14, mul vl\]
++**	str	z11, \[x29, #-13, mul vl\]
++**	str	z12, \[x29, #-12, mul vl\]
++**	str	z13, \[x29, #-11, mul vl\]
++**	str	z14, \[x29, #-10, mul vl\]
++**	str	z15, \[x29, #-9, mul vl\]
++**	str	z16, \[x29, #-8, mul vl\]
++**	str	z17, \[x29, #-7, mul vl\]
++**	str	z18, \[x29, #-6, mul vl\]
++**	str	z19, \[x29, #-5, mul vl\]
++**	str	z20, \[x29, #-4, mul vl\]
++**	str	z21, \[x29, #-3, mul vl\]
++**	str	z22, \[x29, #-2, mul vl\]
++**	str	z23, \[x29, #-1, mul vl\]
++**	str	p4, \[x29, #-144, mul vl\]
++**	str	p5, \[x29, #-143, mul vl\]
++**	str	p6, \[x29, #-142, mul vl\]
++**	str	p7, \[x29, #-141, mul vl\]
++**	str	p8, \[x29, #-140, mul vl\]
++**	str	p9, \[x29, #-139, mul vl\]
++**	str	p10, \[x29, #-138, mul vl\]
++**	str	p11, \[x29, #-137, mul vl\]
++**	str	p12, \[x29, #-136, mul vl\]
++**	str	p13, \[x29, #-135, mul vl\]
++**	str	p14, \[x29, #-134, mul vl\]
++**	str	p15, \[x29, #-133, mul vl\]
++**	bl	standard_callee
++**	ldr	z9, \[x29, #-15, mul vl\]
++**	ldr	z10, \[x29, #-14, mul vl\]
++**	ldr	z11, \[x29, #-13, mul vl\]
++**	ldr	z12, \[x29, #-12, mul vl\]
++**	ldr	z13, \[x29, #-11, mul vl\]
++**	ldr	z14, \[x29, #-10, mul vl\]
++**	ldr	z15, \[x29, #-9, mul vl\]
++**	ldr	z16, \[x29, #-8, mul vl\]
++**	ldr	z17, \[x29, #-7, mul vl\]
++**	ldr	z18, \[x29, #-6, mul vl\]
++**	ldr	z19, \[x29, #-5, mul vl\]
++**	ldr	z20, \[x29, #-4, mul vl\]
++**	ldr	z21, \[x29, #-3, mul vl\]
++**	ldr	z22, \[x29, #-2, mul vl\]
++**	ldr	z23, \[x29, #-1, mul vl\]
++**	ldr	p4, \[x29, #-144, mul vl\]
++**	ldr	p5, \[x29, #-143, mul vl\]
++**	ldr	p6, \[x29, #-142, mul vl\]
++**	ldr	p7, \[x29, #-141, mul vl\]
++**	ldr	p8, \[x29, #-140, mul vl\]
++**	ldr	p9, \[x29, #-139, mul vl\]
++**	ldr	p10, \[x29, #-138, mul vl\]
++**	ldr	p11, \[x29, #-137, mul vl\]
++**	ldr	p12, \[x29, #-136, mul vl\]
++**	ldr	p13, \[x29, #-135, mul vl\]
++**	ldr	p14, \[x29, #-134, mul vl\]
++**	ldr	p15, \[x29, #-133, mul vl\]
++**	b	\.L\2
++*/
+ void
+ calls_standard (__SVInt8_t x, int y)
+ {
