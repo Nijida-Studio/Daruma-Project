@@ -1,0 +1,32 @@
+--- a/gcc/testsuite/lib/target-supports.exp
++++ b/gcc/testsuite/lib/target-supports.exp
+@@ -5033,6 +5033,21 @@
+         #error target does not support big-endian AArch64
+         #endif
+     } "-mbig-endian"]
++}
++
++# Return 1 if the AArch64 compiler supports selecting the ILP32 data model.
++# Unlike ilp32, this does not depend on the default ABI.
++proc check_effective_target_aarch64_ilp32_ok { } {
++    if { ![istarget aarch64*-*-*] } {
++        return 0
++    }
++
++    return [check_no_compiler_messages aarch64_ilp32_ok assembly {
++        #if !defined(__aarch64__) || __SIZEOF_POINTER__ != 4 \
++            || __SIZEOF_LONG__ != 4 || __SIZEOF_INT__ != 4
++        #error target does not support AArch64 ILP32
++        #endif
++    } "-mabi=ilp32"]
+ }
+ 
+ # Return 1 if this is a AArch64 target supporting big endian
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pr108603.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pr108603.c
+@@ -1,4 +1,5 @@
+ /* { dg-options "-O2 -mabi=ilp32 -Wno-deprecated -fdata-sections" } */
++/* { dg-require-effective-target aarch64_ilp32_ok } */
+ 
+ int a[128];
+ long long *p;
