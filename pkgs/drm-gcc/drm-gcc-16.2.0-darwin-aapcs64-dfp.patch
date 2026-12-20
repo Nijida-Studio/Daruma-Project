@@ -1,0 +1,93 @@
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_dfp_10.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_dfp_10.c
+@@ -19,8 +19,15 @@
+ 
+   ARG(int, 7, W0)
+   DOTS
++#if defined(__APPLE__) && defined(__MACH__)
++  ANON(struct z, a, STACK)
++  ANON(struct z, b, STACK+32)
++  ANON(_Decimal64, 0.5dd, STACK+64)
++  LAST_ANON(_Decimal64, 1.5dd, STACK+72)
++#else
+   ANON(struct z, a, D0)
+   ANON(struct z, b, D4)
+   ANON(_Decimal64, 0.5dd, STACK)
+   LAST_ANON(_Decimal64, 1.5dd, STACK+8)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_dfp_11.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_dfp_11.c
+@@ -28,7 +28,13 @@
+ #else
+   ARG(_Decimal64, 11.0dd, D0)
+   DOTS
++#if defined(__APPLE__) && defined(__MACH__)
++  ANON(struct z, a, STACK)
++  ANON(struct z, b, STACK+32)
++  LAST_ANON(_Decimal64, 0.5dd, STACK+64)
++#else
+   ANON(struct z, a, D1)
+   ANON(struct z, b, STACK)
+   LAST_ANON(_Decimal64, 0.5dd, STACK+32)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_dfp_16.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_dfp_16.c
+@@ -24,7 +24,11 @@
+   ARG(_Decimal32, 8.0df, S7)
+ #ifndef __AAPCS64_BIG_ENDIAN__
+   ARG(_Decimal32, 9.0df, STACK)
++#if defined(__APPLE__) && defined(__MACH__)
++  LAST_ARG(_Decimal32, 10.0df, STACK+4)
++#else
+   LAST_ARG(_Decimal32, 10.0df, STACK+8)
++#endif
+ #else
+   ARG(_Decimal32, 9.0df, STACK+4)
+   LAST_ARG(_Decimal32, 10.0df, STACK+12)
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_dfp_17.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_dfp_17.c
+@@ -29,6 +29,17 @@
+ #else
+   ARG(_Decimal64, 11.0dd, D0)
+   DOTS
++#if defined(__APPLE__) && defined(__MACH__)
++  ANON(struct z, a, STACK)
++  ANON(struct z, b, STACK+32)
++  ANON(int , 5, STACK+64)
++#ifndef __AAPCS64_BIG_ENDIAN__
++  ANON(_Decimal32, f1, STACK+72) /* Note: no promotion to _Decimal64.  */
++#else
++  ANON(_Decimal32, f1, STACK+36) /* Note: no promotion to _Decimal64.  */
++#endif
++  LAST_ANON(_Decimal64, 0.5dd, STACK+80)
++#else
+   ANON(struct z, a, D1)
+   ANON(struct z, b, STACK)
+   ANON(int , 5, W0)
+@@ -39,3 +50,4 @@
+ #endif
+   LAST_ANON(_Decimal64, 0.5dd, STACK+40)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_dfp_19.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_dfp_19.c
+@@ -27,9 +27,17 @@
+ #else
+   ARG(int, 7, W0)
+   DOTS
++#if defined(__APPLE__) && defined(__MACH__)
++  ANON(_Decimal64, 4.0dd, STACK)
++  ANON(struct z, a, STACK+8)
++  ANON(struct z, b, STACK+40)
++  PTR_ANON(struct y, v, STACK+72)
++  LAST_ANON(int, 10, STACK+80)
++#else
+   ANON(_Decimal64, 4.0dd, D0)
+   ANON(struct z, a, D1)
+   ANON(struct z, b, STACK)
+   PTR_ANON(struct y, v, X1)
+   LAST_ANON(int, 10, W2)
+ #endif
++#endif
