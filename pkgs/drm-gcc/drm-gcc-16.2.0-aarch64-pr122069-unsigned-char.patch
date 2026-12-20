@@ -1,0 +1,27 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pr122069_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pr122069_1.c
+@@ -1,5 +1,5 @@
+ /* { dg-do compile } */
+-/* { dg-options "-O3 -march=armv8-a+sve -mautovec-preference=sve-only --param vect-epilogues-nomask=0 -fno-schedule-insns -fno-reorder-blocks -fno-schedule-insns2 -fdump-tree-vect-details" }*/
++/* { dg-options "-O3 -funsigned-char -march=armv8-a+sve -mautovec-preference=sve-only --param vect-epilogues-nomask=0 -fno-schedule-insns -fno-reorder-blocks -fno-schedule-insns2 -fdump-tree-vect-details" }*/
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+ inline char char_abs(char i) {
+--- a/gcc/testsuite/gcc.target/aarch64/sve2/pr122069_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve2/pr122069_1.c
+@@ -1,5 +1,5 @@
+ /* { dg-do compile } */
+-/* { dg-options "-O3 -march=armv8-a+sve2 -mautovec-preference=sve-only --param vect-epilogues-nomask=0 -fno-schedule-insns -fno-reorder-blocks -fno-schedule-insns2 -fdump-tree-vect-details" }*/
++/* { dg-options "-O3 -funsigned-char -march=armv8-a+sve2 -mautovec-preference=sve-only --param vect-epilogues-nomask=0 -fno-schedule-insns -fno-reorder-blocks -fno-schedule-insns2 -fdump-tree-vect-details" }*/
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+ inline char char_abs(char i) {
+--- a/gcc/testsuite/gcc.target/aarch64/sve2/pr122069_3.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve2/pr122069_3.c
+@@ -1,5 +1,5 @@
+ /* { dg-do compile } */
+-/* { dg-options "-O3 -march=armv8-a+sve2p1 -mautovec-preference=sve-only --param vect-epilogues-nomask=0 -fno-schedule-insns -fno-reorder-blocks -fno-schedule-insns2 -fdump-tree-vect-details" }*/
++/* { dg-options "-O3 -funsigned-char -march=armv8-a+sve2p1 -mautovec-preference=sve-only --param vect-epilogues-nomask=0 -fno-schedule-insns -fno-reorder-blocks -fno-schedule-insns2 -fdump-tree-vect-details" }*/
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+ inline char char_abs(char i) {
