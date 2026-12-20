@@ -1,0 +1,276 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/andv_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/andv_s8.c
+@@ -3,9 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** andv_x0_s8:
++** andv_x0_s8: { target { ! *-*-darwin* } }
+ **	andv	b([0-9]+), p0, z0\.b
+ **	umov	w0, v\1\.b\[0\]
++**	ret
++*/
++
++/*
++** andv_x0_s8: { target *-*-darwin* }
++**	andv	b([0-9]+), p0, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (andv_x0_s8, int8_t, svint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/andv_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/andv_s16.c
+@@ -3,9 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** andv_x0_s16:
++** andv_x0_s16: { target { ! *-*-darwin* } }
+ **	andv	h([0-9]+), p0, z0\.h
+ **	umov	w0, v\1\.h\[0\]
++**	ret
++*/
++
++/*
++** andv_x0_s16: { target *-*-darwin* }
++**	andv	h([0-9]+), p0, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (andv_x0_s16, int16_t, svint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/eorv_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/eorv_s8.c
+@@ -3,9 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** eorv_x0_s8:
++** eorv_x0_s8: { target { ! *-*-darwin* } }
+ **	eorv	b([0-9]+), p0, z0\.b
+ **	umov	w0, v\1\.b\[0\]
++**	ret
++*/
++
++/*
++** eorv_x0_s8: { target *-*-darwin* }
++**	eorv	b([0-9]+), p0, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (eorv_x0_s8, int8_t, svint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/eorv_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/eorv_s16.c
+@@ -3,9 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** eorv_x0_s16:
++** eorv_x0_s16: { target { ! *-*-darwin* } }
+ **	eorv	h([0-9]+), p0, z0\.h
+ **	umov	w0, v\1\.h\[0\]
++**	ret
++*/
++
++/*
++** eorv_x0_s16: { target *-*-darwin* }
++**	eorv	h([0-9]+), p0, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (eorv_x0_s16, int16_t, svint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_s8.c
+@@ -3,8 +3,15 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lasta_x0_s8:
++** lasta_x0_s8: { target { ! *-*-darwin* } }
+ **	lasta	w0, p0, z0\.b
++**	ret
++*/
++
++/*
++** lasta_x0_s8: { target *-*-darwin* }
++**	lasta	b([0-9]+), p0, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (lasta_x0_s8, int8_t, svint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_s16.c
+@@ -3,8 +3,15 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lasta_x0_s16:
++** lasta_x0_s16: { target { ! *-*-darwin* } }
+ **	lasta	w0, p0, z0\.h
++**	ret
++*/
++
++/*
++** lasta_x0_s16: { target *-*-darwin* }
++**	lasta	h([0-9]+), p0, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (lasta_x0_s16, int16_t, svint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_s8.c
+@@ -3,8 +3,15 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lastb_x0_s8:
++** lastb_x0_s8: { target { ! *-*-darwin* } }
+ **	lastb	w0, p0, z0\.b
++**	ret
++*/
++
++/*
++** lastb_x0_s8: { target *-*-darwin* }
++**	lastb	b([0-9]+), p0, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (lastb_x0_s8, int8_t, svint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_s16.c
+@@ -3,8 +3,15 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lastb_x0_s16:
++** lastb_x0_s16: { target { ! *-*-darwin* } }
+ **	lastb	w0, p0, z0\.h
++**	ret
++*/
++
++/*
++** lastb_x0_s16: { target *-*-darwin* }
++**	lastb	h([0-9]+), p0, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (lastb_x0_s16, int16_t, svint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/maxv_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/maxv_s8.c
+@@ -3,9 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** maxv_x0_s8:
++** maxv_x0_s8: { target { ! *-*-darwin* } }
+ **	smaxv	b([0-9]+), p0, z0\.b
+ **	umov	w0, v\1\.b\[0\]
++**	ret
++*/
++
++/*
++** maxv_x0_s8: { target *-*-darwin* }
++**	smaxv	b([0-9]+), p0, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (maxv_x0_s8, int8_t, svint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/maxv_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/maxv_s16.c
+@@ -3,9 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** maxv_x0_s16:
++** maxv_x0_s16: { target { ! *-*-darwin* } }
+ **	smaxv	h([0-9]+), p0, z0\.h
+ **	umov	w0, v\1\.h\[0\]
++**	ret
++*/
++
++/*
++** maxv_x0_s16: { target *-*-darwin* }
++**	smaxv	h([0-9]+), p0, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (maxv_x0_s16, int16_t, svint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/minv_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/minv_s8.c
+@@ -3,9 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** minv_x0_s8:
++** minv_x0_s8: { target { ! *-*-darwin* } }
+ **	sminv	b([0-9]+), p0, z0\.b
+ **	umov	w0, v\1\.b\[0\]
++**	ret
++*/
++
++/*
++** minv_x0_s8: { target *-*-darwin* }
++**	sminv	b([0-9]+), p0, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (minv_x0_s8, int8_t, svint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/minv_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/minv_s16.c
+@@ -3,9 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** minv_x0_s16:
++** minv_x0_s16: { target { ! *-*-darwin* } }
+ **	sminv	h([0-9]+), p0, z0\.h
+ **	umov	w0, v\1\.h\[0\]
++**	ret
++*/
++
++/*
++** minv_x0_s16: { target *-*-darwin* }
++**	sminv	h([0-9]+), p0, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (minv_x0_s16, int16_t, svint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/orv_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/orv_s8.c
+@@ -3,9 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** orv_x0_s8:
++** orv_x0_s8: { target { ! *-*-darwin* } }
+ **	orv	b([0-9]+), p0, z0\.b
+ **	umov	w0, v\1\.b\[0\]
++**	ret
++*/
++
++/*
++** orv_x0_s8: { target *-*-darwin* }
++**	orv	b([0-9]+), p0, z0\.b
++**	smov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (orv_x0_s8, int8_t, svint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/orv_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/orv_s16.c
+@@ -3,9 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** orv_x0_s16:
++** orv_x0_s16: { target { ! *-*-darwin* } }
+ **	orv	h([0-9]+), p0, z0\.h
+ **	umov	w0, v\1\.h\[0\]
++**	ret
++*/
++
++/*
++** orv_x0_s16: { target *-*-darwin* }
++**	orv	h([0-9]+), p0, z0\.h
++**	smov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (orv_x0_s16, int16_t, svint16_t,
