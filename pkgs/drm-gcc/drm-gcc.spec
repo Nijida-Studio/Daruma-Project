@@ -11,6 +11,8 @@
 # ODTS Project Information:
 # ODTS Task: #24
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/24
+# ODTS Task: #25
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/25
 
 # Stage 3: native three-stage compiler bootstrap on Apple Silicon.
 %global gcc_major 16
@@ -28,7 +30,7 @@
 
 Name:           drm-gcc
 Version:        16.2.0
-Release:        2
+Release:        3
 Summary:        GNU Compiler Collection for Apple Silicon macOS
 License:        GPL-3.0-or-later AND GPL-3.0-or-later WITH GCC-exception-3.1 AND GFDL-1.3-no-invariants-or-later
 URL:            https://gcc.gnu.org/
@@ -37,6 +39,8 @@ Source0:        https://ftp.gnu.org/gnu/gcc/gcc-%{version}/gcc-%{version}.tar.xz
 # Darwin compatibility patch, pinned to the exact reviewed source.
 Patch0:         https://raw.githubusercontent.com/Homebrew/homebrew-core/bf73162a6193d2cb19689d57b1bfa04ff71f15cd/Patches/gcc/gcc-16.2.0.diff
 # Patch0 SHA256: 578a78ae0bc62a02f260b6a20c7f23e71deee16ed644e9cb5619247be4df5a71
+Patch1:         drm-gcc-16.2.0-optimization-node-identity.patch
+# Patch1 SHA256: 0fbfeb0ee0b38883dba3a6602f6d8ae1a4843cccbca1062caa0280800f5ef40a
 
 Requires:       daruma-skeleton
 Requires:       daruma-base-system
@@ -81,6 +85,7 @@ subsequent Daruma stages.
 %prep
 %setup -q -n gcc-%{version}
 %patch -P 0 -p1
+%patch -P 1 -p1
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"

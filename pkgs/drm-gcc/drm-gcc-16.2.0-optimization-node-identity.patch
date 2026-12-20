@@ -1,0 +1,159 @@
+--- a/gcc/optc-save-gen.awk
++++ b/gcc/optc-save-gen.awk
+@@ -1325,23 +1325,29 @@
+ print "";
+ print "/* Hash optimization options  */";
+ print "hashval_t";
+-print "cl_optimization_hash (struct cl_optimization const *ptr ATTRIBUTE_UNUSED)";
++print "cl_optimization_hash (struct cl_optimization const *ptr ATTRIBUTE_UNUSED, bool full)";
+ print "{";
+ print "  inchash::hash hstate;";
+ for (i = 0; i < n_opt_val; i++) {
+-	if (!var_opt_hash[i])
+-		continue;
++	indent = "  ";
++	if (!var_opt_hash[i]) {
++		print "  if (full)";
++		print "    {";
++		indent = "      ";
++	}
+ 	name = var_opt_val[i]
+ 	otype = var_opt_val_type[i];
+ 	if (otype ~ "^const char \\**$")
+ 	{
+-		print "  if (ptr->" name")";
+-		print "    hstate.add (ptr->" name", strlen (ptr->" name"));";
+-		print "  else";
+-		print "    hstate.add_int (0);";
++		print indent "if (ptr->" name")";
++		print indent "  hstate.add (ptr->" name", strlen (ptr->" name"));";
++		print indent "else";
++		print indent "  hstate.add_int (0);";
+ 	}
+ 	else
+-		print "  hstate.add_hwi (ptr->" name");";
++		print indent "hstate.add_hwi (ptr->" name");";
++	if (!var_opt_hash[i])
++		print "    }";
+ }
+ print "  for (size_t i = 0; i < ARRAY_SIZE (ptr->explicit_mask); i++)";
+ print "    hstate.add_hwi (ptr->explicit_mask[i]);";
+@@ -1352,25 +1358,31 @@
+ print "/* Compare two optimization options  */";
+ print "bool";
+ print "cl_optimization_option_eq (cl_optimization const *ptr1,";
+-print "                           cl_optimization const *ptr2)";
++print "                           cl_optimization const *ptr2, bool full)";
+ print "{";
+ for (i = 0; i < n_opt_val; i++) {
+-	if (!var_opt_hash[i])
+-		continue;
++	indent = "  ";
++	if (!var_opt_hash[i]) {
++		print "  if (full)";
++		print "    {";
++		indent = "      ";
++	}
+ 	name = var_opt_val[i]
+ 	otype = var_opt_val_type[i];
+ 	if (otype ~ "^const char \\**$")
+ 	{
+-		print "  if (ptr1->" name" != ptr2->" name;
+-		print "      && (!ptr1->" name" || !ptr2->" name
+-		print "          || strcmp (ptr1->" name", ptr2->" name ")))";
+-		print "    return false;";
++		print indent "if (ptr1->" name" != ptr2->" name;
++		print indent "    && (!ptr1->" name" || !ptr2->" name
++		print indent "        || strcmp (ptr1->" name", ptr2->" name ")))";
++		print indent "  return false;";
+ 	}
+ 	else
+ 	{
+-		print "  if (ptr1->" name" != ptr2->" name ")";
+-		print "    return false;";
+-	}
++		print indent "if (ptr1->" name" != ptr2->" name ")";
++		print indent "  return false;";
++	}
++	if (!var_opt_hash[i])
++		print "    }";
+ }
+ print "  for (size_t i = 0; i < ARRAY_SIZE (ptr1->explicit_mask); i++)";
+ print "    if (ptr1->explicit_mask[i] != ptr2->explicit_mask[i])";
+--- a/gcc/opth-gen.awk
++++ b/gcc/opth-gen.awk
+@@ -337,10 +337,10 @@
+ print "extern hashval_t cl_target_option_hash (const struct cl_target_option *);";
+ print "";
+ print "/* Hash optimization from a structure.  */";
+-print "extern hashval_t cl_optimization_hash (const struct cl_optimization *);";
++print "extern hashval_t cl_optimization_hash (const struct cl_optimization *, bool);";
+ print "";
+ print "/* Compare two optimization options.  */";
+-print "extern bool cl_optimization_option_eq (cl_optimization const *ptr1, cl_optimization const *ptr2);"
++print "extern bool cl_optimization_option_eq (cl_optimization const *ptr1, cl_optimization const *ptr2, bool);"
+ print "";
+ print "/* Free heap memory used by optimization options.  */";
+ print "extern void cl_optimization_option_free (cl_optimization *ptr1);"
+--- a/gcc/tree.cc
++++ b/gcc/tree.cc
+@@ -12238,7 +12238,7 @@
+   const_tree const t = x;
+ 
+   if (TREE_CODE (t) == OPTIMIZATION_NODE)
+-    return cl_optimization_hash (TREE_OPTIMIZATION (t));
++    return cl_optimization_hash (TREE_OPTIMIZATION (t), true);
+   else if (TREE_CODE (t) == TARGET_OPTION_NODE)
+     return cl_target_option_hash (TREE_TARGET_OPTION (t));
+   else
+@@ -12260,7 +12260,7 @@
+ 
+   if (TREE_CODE (xt) == OPTIMIZATION_NODE)
+     return cl_optimization_option_eq (TREE_OPTIMIZATION (xt),
+-				      TREE_OPTIMIZATION (yt));
++				      TREE_OPTIMIZATION (yt), true);
+   else if (TREE_CODE (xt) == TARGET_OPTION_NODE)
+     return cl_target_option_eq (TREE_TARGET_OPTION (xt),
+ 				TREE_TARGET_OPTION (yt));
+--- a/gcc/lto-streamer-out.cc
++++ b/gcc/lto-streamer-out.cc
+@@ -1413,7 +1413,7 @@
+     hstate.add_hwi (cl_target_option_hash (TREE_TARGET_OPTION (t)));
+ 
+   if (CODE_CONTAINS_STRUCT (code, TS_OPTIMIZATION))
+-    hstate.add_hwi (cl_optimization_hash (TREE_OPTIMIZATION (t)));
++    hstate.add_hwi (cl_optimization_hash (TREE_OPTIMIZATION (t), true));
+ 
+   if (CODE_CONTAINS_STRUCT (code, TS_IDENTIFIER))
+     hstate.merge_hash (IDENTIFIER_HASH_VALUE (t));
+--- a/gcc/lto/lto-common.cc
++++ b/gcc/lto/lto-common.cc
+@@ -1314,7 +1314,7 @@
+ 
+   if (CODE_CONTAINS_STRUCT (code, TS_OPTIMIZATION))
+     if (!cl_optimization_option_eq (TREE_OPTIMIZATION (t1),
+-				    TREE_OPTIMIZATION (t2)))
++				    TREE_OPTIMIZATION (t2), true))
+       return false;
+ 
+   if (CODE_CONTAINS_STRUCT (code, TS_BINFO))
+--- a/gcc/ipa-icf.cc
++++ b/gcc/ipa-icf.cc
+@@ -291,7 +291,7 @@
+       if (DECL_FUNCTION_SPECIFIC_OPTIMIZATION (decl))
+ 	hstate.add_hwi
+ 	 (cl_optimization_hash
+-	   (TREE_OPTIMIZATION (DECL_FUNCTION_SPECIFIC_OPTIMIZATION (decl))));
++	   (TREE_OPTIMIZATION (DECL_FUNCTION_SPECIFIC_OPTIMIZATION (decl)), false));
+       hstate.add_flag (DECL_CXX_CONSTRUCTOR_P (decl));
+       hstate.add_flag (DECL_CXX_DESTRUCTOR_P (decl));
+       hstate.add_flag (DECL_STATIC_CHAIN (decl));
+@@ -606,7 +606,7 @@
+   cl_optimization *opt1 = opts_for_fn (decl);
+   cl_optimization *opt2 = opts_for_fn (item->decl);
+ 
+-  if (opt1 != opt2 && !cl_optimization_option_eq (opt1, opt2))
++  if (opt1 != opt2 && !cl_optimization_option_eq (opt1, opt2, false))
+     {
+       if (dump_file && (dump_flags & TDF_DETAILS))
+ 	{
