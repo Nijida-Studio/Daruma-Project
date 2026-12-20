@@ -1,0 +1,12 @@
+--- a/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/vector-complex.c
++++ b/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/vector-complex.c
+@@ -2,6 +2,9 @@
+ /* { dg-require-effective-target arm_v8_3a_complex_neon_ok } */
+ /* { dg-add-options arm_v8_3a_complex_neon }  */
+ /* { dg-additional-options "-O2 -save-temps" } */
++/* The AdvSIMD driver can select Armv8.2-A + FP16 after the default
++   target has passed the complex arithmetic feature probe.  */
++/* { dg-additional-options "-march=armv8.3-a+fp16" { target aarch64*-*-darwin* } } */
+ 
+ #include <arm_neon.h>
+ 
