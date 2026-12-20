@@ -1,0 +1,136 @@
+--- a/gcc/testsuite/gcc.dg/rtl/aarch64/big-endian-cse-1.c
++++ b/gcc/testsuite/gcc.dg/rtl/aarch64/big-endian-cse-1.c
+@@ -1,5 +1,6 @@
+ /* { dg-do compile { target aarch64*-*-* } } */
+ /* { dg-require-effective-target lp64 } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O3 -mbig-endian" } */
+ 
+ void __RTL (startwith ("vregs")) foo (void *ptr1, void *ptr2)
+--- a/gcc/testsuite/gcc.target/aarch64/and-be.c
++++ b/gcc/testsuite/gcc.target/aarch64/and-be.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian" } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/fmov-1-be.c
++++ b/gcc/testsuite/gcc.target/aarch64/fmov-1-be.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian" } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/fmov-2-be.c
++++ b/gcc/testsuite/gcc.target/aarch64/fmov-2-be.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian" } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/fmov-3-be.c
++++ b/gcc/testsuite/gcc.target/aarch64/fmov-3-be.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian" } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/fmov-4-be.c
++++ b/gcc/testsuite/gcc.target/aarch64/fmov-4-be.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian" } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/fmov-5-be.c
++++ b/gcc/testsuite/gcc.target/aarch64/fmov-5-be.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian" } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/ins_bitfield_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/ins_bitfield_2.c
+@@ -1,4 +1,5 @@
+ /* { dg-do assemble } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian --save-temps" } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/ins_bitfield_4.c
++++ b/gcc/testsuite/gcc.target/aarch64/ins_bitfield_4.c
+@@ -1,4 +1,5 @@
+ /* { dg-do assemble } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian --save-temps" } */
+ /* { dg-final { check-function-bodies "**" "" "" { target lp64 } } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/ins_bitfield_6.c
++++ b/gcc/testsuite/gcc.target/aarch64/ins_bitfield_6.c
+@@ -1,4 +1,5 @@
+ /* { dg-do assemble } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian --save-temps" } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/pr124078-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr124078-1.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O1 -mbig-endian" } */
+ 
+ /* PR rtl-optimization/124078 */
+--- a/gcc/testsuite/gcc.target/aarch64/pr62308.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr62308.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-mbig-endian" } */
+ 
+ typedef int __attribute__((vector_size(16))) v4si;
+--- a/gcc/testsuite/gcc.target/aarch64/pr87305.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr87305.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-fpermissive -Ofast -mbig-endian -w" } */
+ 
+ int cc;
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/general/dupq_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/general/dupq_2.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian" } */
+ 
+ /* To avoid needing big-endian header files.  */
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/general/dupq_4.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/general/dupq_4.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian" } */
+ 
+ /* To avoid needing big-endian header files.  */
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/general/dupq_6.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/general/dupq_6.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian" } */
+ 
+ /* To avoid needing big-endian header files.  */
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/general/dupq_lane_9.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/general/dupq_lane_9.c
+@@ -1,3 +1,4 @@
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O2 -mbig-endian" } */
+ 
+ #pragma GCC aarch64 "arm_sve.h"
