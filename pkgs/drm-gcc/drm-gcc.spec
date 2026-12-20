@@ -81,6 +81,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/58
 # ODTS Task: #59
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/59
+# ODTS Task: #60
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/60
 
 # Stage 3: native three-stage compiler bootstrap on Apple Silicon.
 %global gcc_major 16
@@ -177,6 +179,8 @@ Patch34:        drm-gcc-16.2.0-darwin-advsimd-complex.patch
 # Patch34 SHA256: bc2c8dd430541255d17ef6975fe779ec4ced91540ff2c98727c8ed2d0327f39b
 Patch35:        drm-gcc-16.2.0-aarch64-advsimd-lto.patch
 # Patch35 SHA256: 4621ba4ab632aeb283fbcf25acdaed58fb368b3885d082b50aaf2460458c44b4
+Patch36:        drm-gcc-16.2.0-aarch64-bfcvt-nosimd.patch
+# Patch36 SHA256: f7c6f5fc650e4b186475a4a4e6b7f63e66e98e398f698c2cbd029882197968f7
 
 Requires:       daruma-skeleton
 Requires:       daruma-base-system
@@ -256,6 +260,7 @@ subsequent Daruma stages.
 %patch -P 33 -p1
 %patch -P 34 -p1
 %patch -P 35 -p1
+%patch -P 36 -p1
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"

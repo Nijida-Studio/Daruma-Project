@@ -1,0 +1,30 @@
+--- a/gcc/testsuite/lib/target-supports.exp
++++ b/gcc/testsuite/lib/target-supports.exp
+@@ -12928,6 +12928,16 @@
+     }]
+ }
+ 
++# Check whether the assembler accepts scalar BFCVT with SIMD disabled.
++proc check_effective_target_aarch64_asm_bf16_nosimd_ok { } {
++    if { ![istarget aarch64*-*-*] } {
++        return 0
++    }
++    return [check_no_compiler_messages aarch64_bfcvt_nosimd object {
++        __asm__ ("bfcvt h0, s0");
++    } "-march=armv8.2-a+bf16+nosimd -fno-lto"]
++}
++
+ proc check_effective_target_aarch64_sysreg_guarding_ok { } {
+     if { [istarget aarch64*-*-*] && [check_effective_target_elf] } {
+ 	return [check_no_compiler_messages aarch64_assembler object {
+--- a/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bfcvt-nosimd.c
++++ b/gcc/testsuite/gcc.target/aarch64/advsimd-intrinsics/bfcvt-nosimd.c
+@@ -1,4 +1,7 @@
+-/* { dg-do assemble { target { aarch64*-*-* } } } */
++/* Keep checking the generated code if the assembler requires SIMD
++   for scalar BFCVT.  */
++/* { dg-do assemble { target { aarch64*-*-* && aarch64_asm_bf16_nosimd_ok } } } */
++/* { dg-do compile { target { aarch64*-*-* && { ! aarch64_asm_bf16_nosimd_ok } } } } */
+ /* { dg-skip-if "" { *-*-* } { "-fno-fat-lto-objects" } } */
+ /* { dg-require-effective-target aarch64_asm_bf16_ok } */
+ /* { dg-additional-options "-save-temps -ffat-lto-objects -march=armv8.2-a+bf16+nosimd" } */
