@@ -1,0 +1,88 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/extract_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/extract_1.c
+@@ -75,7 +75,8 @@
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.s, z[0-9]+\.s\[7\]\n} 2 } } */
+ 
+ /* Also used to move the result of a non-Advanced SIMD extract.  */
+-/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 3 } } */
++/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 3 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsmov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 3 { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[1\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[7\]\n} 1 } } */
+ /* { dg-final { scan-assembler-not {\tdup\th[0-9]+, v[0-9]+\.h\[0\]\n} } } */
+@@ -85,7 +86,8 @@
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.h, z[0-9]+\.h\[15\]\n} 2 } } */
+ 
+ /* Also used to move the result of a non-Advanced SIMD extract.  */
+-/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 3 } } */
++/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 3 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsmov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 3 { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[1\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[15\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.b, z[0-9]+\.b\[16\]\n} 1 } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sve/extract_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/extract_2.c
+@@ -75,7 +75,8 @@
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.s, z[0-9]+\.s\[15\]\n} 2 } } */
+ 
+ /* Also used to move the result of a non-Advanced SIMD extract.  */
+-/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 3 } } */
++/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 3 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsmov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 3 { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[1\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[7\]\n} 1 } } */
+ /* { dg-final { scan-assembler-not {\tdup\th[0-9]+, v[0-9]+\.h\[0\]\n} } } */
+@@ -85,7 +86,8 @@
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.h, z[0-9]+\.h\[31\]\n} 2 } } */
+ 
+ /* Also used to move the result of a non-Advanced SIMD extract.  */
+-/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 3 } } */
++/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 3 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsmov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 3 { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[1\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[15\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.b, z[0-9]+\.b\[16\]\n} 1 } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sve/extract_3.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/extract_3.c
+@@ -96,7 +96,8 @@
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.s, z[0-9]+\.s\[15\]\n} 2 } } */
+ 
+ /* Also used to move the result of a non-Advanced SIMD extract.  */
+-/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 6 } } */
++/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 6 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsmov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 6 { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[1\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[7\]\n} 1 } } */
+ /* { dg-final { scan-assembler-not {\tdup\th[0-9]+, v[0-9]+\.h\[0\]\n} } } */
+@@ -106,7 +107,8 @@
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.h, z[0-9]+\.h\[31\]\n} 2 } } */
+ 
+ /* Also used to move the result of a non-Advanced SIMD extract.  */
+-/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 6 } } */
++/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 6 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsmov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 6 { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[1\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[15\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.b, z[0-9]+\.b\[16\]\n} 1 } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sve/extract_4.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/extract_4.c
+@@ -103,7 +103,8 @@
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.s, z[0-9]+\.s\[15\]\n} 2 } } */
+ 
+ /* Also used to move the result of a non-Advanced SIMD extract.  */
+-/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 7 } } */
++/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 7 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsmov\tw[0-9]+, v[0-9]+\.h\[0\]\n} 7 { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[1\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.h\[7\]\n} 1 } } */
+ /* { dg-final { scan-assembler-not {\tdup\th[0-9]+, v[0-9]+\.h\[0\]\n} } } */
+@@ -113,7 +114,8 @@
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.h, z[0-9]+\.h\[31\]\n} 2 } } */
+ 
+ /* Also used to move the result of a non-Advanced SIMD extract.  */
+-/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 7 } } */
++/* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 7 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsmov\tw[0-9]+, v[0-9]+\.b\[0\]\n} 7 { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[1\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tumov\tw[0-9]+, v[0-9]+\.b\[15\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tdup\tz[0-9]+\.b, z[0-9]+\.b\[16\]\n} 1 } } */
