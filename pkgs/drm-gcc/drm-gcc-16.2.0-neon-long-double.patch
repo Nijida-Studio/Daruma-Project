@@ -1,0 +1,24 @@
+--- a/libstdc++-v3/include/experimental/bits/simd.h
++++ b/libstdc++-v3/include/experimental/bits/simd.h
+@@ -2509,6 +2509,21 @@
+ #endif
+   };
+ 
++// AArch64 targets with binary64 long double can use the
++// existing double-precision NEON intrinsic types.
++#if _GLIBCXX_SIMD_HAVE_NEON_A64 \
++    && __SIZEOF_LONG_DOUBLE__ == __SIZEOF_DOUBLE__ \
++    && __LDBL_MANT_DIG__ == __DBL_MANT_DIG__ \
++    && __LDBL_MAX_EXP__ == __DBL_MAX_EXP__
++template <>
++  struct __intrinsic_type<long double, 8, void>
++  : __intrinsic_type<double, 8, void> {};
++
++template <>
++  struct __intrinsic_type<long double, 16, void>
++  : __intrinsic_type<double, 16, void> {};
++#endif
++
+ #define _GLIBCXX_SIMD_ARM_INTRIN(_Bits, _Np)                                   \
+ template <>                                                                    \
+   struct __intrinsic_type<__int_with_sizeof_t<_Bits / 8>,                      \
