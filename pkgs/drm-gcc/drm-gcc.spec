@@ -1,0 +1,289 @@
+# SPEC file for drm-gcc
+# Daruma — a Nijida Studio project
+#
+# Copyright (c) 2026 Nijida Studio
+# SPDX-License-Identifier: Apache-2.0
+#
+# Website: https://daruma.nijida.de/
+# Contact: projects@nijida.de
+#
+# -----------------------------------------------------------------------------
+# ODTS Project Information:
+# ODTS Task: #24
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/24
+
+# Stage 3: native three-stage compiler bootstrap on Apple Silicon.
+%global gcc_major 16
+%global gcc_runtime_dir %{_libdir}/gcc/%{gcc_major}
+%global gcc_libexec_dir %{_prefix}/libexec
+%global gcc_docdir %{_defaultdocdir}/packages/%{name}
+# Preserve compiler and runtime symbols; debug packages are Stage 6.
+%global __strip /usr/bin/true
+%global __brp_strip %{nil}
+%global __brp_strip_static_archive %{nil}
+%global __brp_strip_comment_note %{nil}
+# RPM 4.20's upstream helper invokes GNU rm --force. Perform the same
+# cleanup with portable commands in the install section on macOS.
+%global __brp_remove_la_files %{nil}
+
+Name:           drm-gcc
+Version:        16.2.0
+Release:        2
+Summary:        GNU Compiler Collection for Apple Silicon macOS
+License:        GPL-3.0-or-later AND GPL-3.0-or-later WITH GCC-exception-3.1 AND GFDL-1.3-no-invariants-or-later
+URL:            https://gcc.gnu.org/
+Source0:        https://ftp.gnu.org/gnu/gcc/gcc-%{version}/gcc-%{version}.tar.xz
+# Source0 SHA256: e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e
+# Darwin compatibility patch, pinned to the exact reviewed source.
+Patch0:         https://raw.githubusercontent.com/Homebrew/homebrew-core/bf73162a6193d2cb19689d57b1bfa04ff71f15cd/Patches/gcc/gcc-16.2.0.diff
+# Patch0 SHA256: 578a78ae0bc62a02f260b6a20c7f23e71deee16ed644e9cb5619247be4df5a71
+
+Requires:       daruma-skeleton
+Requires:       daruma-base-system
+Requires:       drm-gmp
+Requires:       drm-mpfr
+Requires:       drm-mpc
+Requires:       drm-isl
+Requires:       drm-zlib
+Requires:       drm-zstd
+Requires:       drm-libiconv
+BuildRequires:  daruma-base-system
+BuildRequires:  drm-gmp
+BuildRequires:  drm-mpfr
+BuildRequires:  drm-mpc
+BuildRequires:  drm-isl
+BuildRequires:  drm-zlib
+BuildRequires:  drm-zstd
+BuildRequires:  drm-libiconv
+BuildRequires:  drm-m4
+BuildRequires:  drm-bison
+BuildRequires:  drm-texinfo
+BuildRequires:  drm-dejagnu
+BuildRequires:  %{__make}
+BuildRequires:  %{__xz}
+BuildRequires:  %{__tar}
+Provides:       gcc = %{version}-%{release}
+Provides:       gcc-c++ = %{version}-%{release}
+Provides:       gcc-fortran = %{version}-%{release}
+
+%description
+Native GNU C, C++, Objective-C, Objective-C++ and Fortran compilers
+for Apple Silicon. Versioned commands coexist with Apple Clang and
+the system linker, assembler, SDK, and libSystem.
+
+The Stage 3 package uses a full three-stage native compiler bootstrap,
+starting with Apple Clang and comparing the resulting GCC stages. Daruma
+supplies the numerical and compression libraries, GNU Make, M4, Bison,
+Texinfo and DejaGnu. Apple Flex, Expect and Tcl are temporary host tools.
+Native language support and clean build validation are deferred to
+subsequent Daruma stages.
+
+%prep
+%setup -q -n gcc-%{version}
+%patch -P 0 -p1
+
+%build
+export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
+unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
+unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
+unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
+unset LD MACOSX_DEPLOYMENT_TARGET
+export CC=/usr/bin/clang
+export CXX=/usr/bin/clang++
+export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
+export CFLAGS="-O2 -g0"
+export CXXFLAGS="-O2 -g0"
+export CPPFLAGS="-I%{_includedir}"
+export LDFLAGS="-L%{_libdir} -Wl,-headerpad_max_install_names"
+export CFLAGS_FOR_TARGET="-O2 -g0"
+export CXXFLAGS_FOR_TARGET="-O2 -g0"
+export FFLAGS_FOR_TARGET="-O2 -g0"
+export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
+export MAKEINFO="%{_bindir}/makeinfo"
+export M4="%{_bindir}/m4"
+export BISON="%{_bindir}/bison"
+export FLEX=/usr/bin/flex
+
+test "$(/usr/bin/uname -m)" = arm64
+test -d "$SDKROOT"
+test -x "$MAKEINFO"
+test -x "$FLEX"
+
+darwin_major="$(/usr/bin/uname -r | cut -d. -f1)"
+target="aarch64-apple-darwin$darwin_major"
+
+# GCC recommends a separate object tree, outside the source tree.
+srcdir="$(pwd -P)"
+mkdir -p ../gcc-obj
+cd ../gcc-obj
+%if 0%{?daruma_resume_gcc}
+# Local recovery only: requires --noprep and an already verified full bootstrap.
+# The build must have reached stage 3 and passed GCC's stage comparison.
+test -f Makefile
+test -f config.status
+test "$(cat stage_last)" = stage3
+test -f compare
+test ! -e .bad_compare
+for program in xgcc cc1 cc1plus f951; do
+    test -x "gcc/$program"
+done
+echo "Resuming the completed GCC bootstrap; install and tests still run."
+%else
+"$srcdir/configure" \
+    --build="$target" \
+    --host="$target" \
+    --target="$target" \
+    --prefix="%{_prefix}" \
+    --bindir="%{_bindir}" \
+    --libdir="%{gcc_runtime_dir}" \
+    --libexecdir="%{gcc_libexec_dir}" \
+    --mandir="%{_mandir}" \
+    --infodir="%{_datadir}/info" \
+    --with-sysroot="$SDKROOT" \
+    --with-gmp="%{_prefix}" \
+    --with-mpfr="%{_prefix}" \
+    --with-mpc="%{_prefix}" \
+    --with-isl="%{_prefix}" \
+    --with-zstd="%{_prefix}" \
+    --with-system-zlib \
+    --with-libiconv-prefix="%{_prefix}" \
+    --with-gcc-major-version-only \
+    --program-suffix=-%{gcc_major} \
+    --with-pkgversion="Daruma GCC %{version}-%{release}" \
+    --enable-languages=c,c++,objc,obj-c++,fortran \
+    --enable-checking=release \
+    --disable-multilib \
+    --enable-bootstrap \
+    --disable-nls
+
+# A conservative job count protects the local 24 GiB host from memory pressure.
+%{__make} -j4 bootstrap \
+    BOOT_CFLAGS="-O2 -g0" \
+    BOOT_LDFLAGS="-Wl,-headerpad_max_install_names" \
+    LDFLAGS_FOR_TARGET="-Wl,-headerpad_max_install_names"
+%endif
+
+%install
+export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
+export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
+export MAKEINFO="%{_bindir}/makeinfo"
+srcdir="$(pwd -P)"
+cd ../gcc-obj
+%{__make} install DESTDIR="%{buildroot}" \
+    BOOT_CFLAGS="-O2 -g0" \
+    BOOT_LDFLAGS="-Wl,-headerpad_max_install_names" \
+    LDFLAGS_FOR_TARGET="-Wl,-headerpad_max_install_names"
+
+rm -f "%{buildroot}%{_datadir}/info/dir"
+test -x "%{buildroot}%{_bindir}/gcc-%{gcc_major}"
+test -x "%{buildroot}%{_bindir}/g++-%{gcc_major}"
+test -x "%{buildroot}%{_bindir}/gfortran-%{gcc_major}"
+# Do not install unversioned gcc, cc, c++, g++ or cpp.
+for cmd in gcc cc c++ g++ cpp; do
+    test ! -e "%{buildroot}%{_bindir}/$cmd"
+    test ! -L "%{buildroot}%{_bindir}/$cmd"
+done
+
+# gfortran is unambiguous: macOS supplies no native Fortran driver.
+if [ ! -e "%{buildroot}%{_bindir}/gfortran" ] && [ ! -L "%{buildroot}%{_bindir}/gfortran" ]; then
+    ln -s "gfortran-%{gcc_major}" "%{buildroot}%{_bindir}/gfortran"
+fi
+
+/usr/bin/install -d "%{buildroot}%{gcc_docdir}" \
+    "%{buildroot}%{_defaultlicensedir}/%{name}"
+/usr/bin/install -m 0644 "$srcdir"/README* \
+    "%{buildroot}%{gcc_docdir}/"
+/usr/bin/install -m 0644 "$srcdir"/COPYING* \
+    "%{buildroot}%{_defaultlicensedir}/%{name}/"
+
+cd "$srcdir"
+
+# Match RPM's Libtool archive removal policy using BSD-compatible options.
+# Remove symlinks before regular files; never touch static .a archives.
+for filetype in l f; do
+    find "%{buildroot}" -type "$filetype" -name '*.la' \
+        -exec /usr/bin/grep -Fq '.la - a libtool library file' {} \; \
+        -exec /bin/rm -f {} \;
+done
+
+# A resumed build must not reuse a manifest from an earlier install.
+rm -f gcc.files gcc-staged.paths
+
+%check
+export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
+export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
+unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
+export EXPECT=/usr/bin/expect
+export TCLSH=/usr/bin/tclsh
+
+# Generate the manifest after RPM post-processing (e.g. man/info compression).
+# Capture GCC's target-dependent payload without owning shared FHS parents.
+# Stage 6 will replace this monolithic manifest with ABI-specific subpackages.
+find "%{buildroot}" ! -type d -print | LC_ALL=C sort > gcc-staged.paths
+: > gcc.files
+while IFS= read -r staged; do
+    path="${staged#%{buildroot}}"
+    case "$path" in
+        "%{gcc_docdir}/"*|"%{_defaultlicensedir}/%{name}/"*) continue ;;
+        "%{_bindir}/"*|"%{_libdir}/gcc/"*|"%{gcc_libexec_dir}/gcc/"*|"%{_includedir}/"*|"%{_datadir}/info/"*|"%{_mandir}/"*|"%{_datadir}/gcc/"*|"%{_datadir}/gcc-%{gcc_major}/"*|"%{_datadir}/gcc-%{version}/"*) ;;
+        *) echo "Unexpected GCC payload: $path" >&2; exit 1 ;;
+    esac
+    printf '%%s\n' "$path" >> gcc.files
+done < gcc-staged.paths
+test -s gcc.files
+# Register package-private directories, leaving shared FHS parents alone.
+for subtree in "%{gcc_runtime_dir}" "%{gcc_libexec_dir}/gcc" \
+    "%{_includedir}/c++/%{gcc_major}" "%{_datadir}/gcc-%{gcc_major}" "%{_datadir}/gcc-%{version}"; do
+    if [ -d "%{buildroot}$subtree" ]; then
+        find "%{buildroot}$subtree" -type d | LC_ALL=C sort | while IFS= read -r dir; do
+            printf '%%s %%s\n' '%%dir' "${dir#%{buildroot}}"
+        done >> gcc.files
+    fi
+done
+
+cd ../gcc-obj
+
+# Run the complete supported native suite. Do not silently hide failures.
+test_status=0
+%{__make} -k -j4 check RUNTEST="%{_bindir}/runtest" \
+    BOOT_CFLAGS="-O2 -g0" \
+    BOOT_LDFLAGS="-Wl,-headerpad_max_install_names" \
+    LDFLAGS_FOR_TARGET="-Wl,-headerpad_max_install_names" || test_status=$?
+find . -name '*.sum' -type f | LC_ALL=C sort > daruma-test-files
+test -s daruma-test-files
+summary="%{buildroot}%{gcc_docdir}/testsuite-summary.txt"
+: > "$summary"
+while IFS= read -r testfile; do
+    echo "$testfile" >> "$summary"
+    /usr/bin/grep -E '^# of |^(FAIL|UNRESOLVED|ERROR):' "$testfile" >> "$summary" || :
+done < daruma-test-files
+cat "$summary"
+test "$test_status" -eq 0
+if /usr/bin/grep -Eq '^# of (unexpected failures|unresolved testcases|unexpected successes)[[:space:]]+[1-9][0-9]*|^(FAIL|UNRESOLVED|ERROR):' "$summary"; then
+    echo "GCC test results need review before this RPM is accepted." >&2
+    exit 1
+fi
+
+# Inspect the staged native tools and dynamic libraries, including rpaths.
+for program in gcc g++ gfortran; do
+    test "$(/usr/bin/lipo -archs "%{buildroot}%{_bindir}/$program-%{gcc_major}")" = arm64
+done
+find "%{buildroot}%{_prefix}" -type f \( -name '*.dylib' -o -perm -111 \) -print > daruma-macho-candidates
+while IFS= read -r binary; do
+    if /usr/bin/otool -L "$binary" > daruma-linkage 2>/dev/null; then
+        # otool's heading contains the staged filename, not a dependency.
+        /usr/bin/sed '1d' daruma-linkage > daruma-dependencies
+        /usr/bin/otool -l "$binary" | /usr/bin/grep -E '^[[:space:]]*path ' >> daruma-dependencies || :
+        if /usr/bin/grep -Eq '/opt/homebrew/|/rpm/build/BUILD/' daruma-dependencies; then
+            echo "Unexpected dependency or rpath in $binary" >&2
+            cat daruma-dependencies >&2
+            exit 1
+        fi
+    fi
+done < daruma-macho-candidates
+
+%files -f gcc.files
+%defattr(-,root,wheel,-)
+%doc %{gcc_docdir}/
+%dir %{_defaultlicensedir}/%{name}
+%license %{_defaultlicensedir}/%{name}/COPYING*
