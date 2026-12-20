@@ -1,0 +1,28 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/dwarf-bit-stride.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/dwarf-bit-stride.c
+@@ -1,8 +1,8 @@
+ /* { dg-do compile } */
+ // { dg-options "-g -dA" }
+-// { dg-final { scan-assembler-times "DW_AT_name: \"__SVBool_t\"" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_stride" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_size" 1 } }
++// { dg-final { scan-assembler-times {DW_AT_name: "__SVBool_t"|\.ascii[ \t]+"__SVBool_t\\0"[ \t]+;[ \t]+DW_AT_name} 1 } }
++// { dg-final { scan-assembler-times {\.byte[ \t]+0x1[ \t]+(?://|;)[ \t]+DW_AT_bit_stride} 1 } }
++// { dg-final { scan-assembler-times {\.byte[ \t]+0x1[ \t]+(?://|;)[ \t]+DW_AT_bit_size} 1 } }
+ 
+ #include <arm_sve.h>
+ 
+--- a/gcc/testsuite/g++.target/aarch64/sve/dwarf-bit-stride.C
++++ b/gcc/testsuite/g++.target/aarch64/sve/dwarf-bit-stride.C
+@@ -1,8 +1,8 @@
+ /* { dg-do compile } */
+ // { dg-options "-g -dA" }
+-// { dg-final { scan-assembler-times "DW_AT_name: \"svbool_t\"" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_stride" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_size" 1 } }
++// { dg-final { scan-assembler-times {DW_AT_name: "svbool_t"|\.ascii[ \t]+"svbool_t\\0"[ \t]+;[ \t]+DW_AT_name} 1 } }
++// { dg-final { scan-assembler-times {\.byte[ \t]+0x1[ \t]+(?://|;)[ \t]+DW_AT_bit_stride} 1 } }
++// { dg-final { scan-assembler-times {\.byte[ \t]+0x1[ \t]+(?://|;)[ \t]+DW_AT_bit_size} 1 } }
+ 
+ #include <arm_sve.h>
+ 
