@@ -1,0 +1,116 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_u8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_u8.c
+@@ -3,8 +3,15 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lasta_x0_u8:
++** lasta_x0_u8: { target { ! *-*-darwin* } }
+ **	lasta	w0, p0, z0\.b
++**	ret
++*/
++
++/*
++** lasta_x0_u8: { target *-*-darwin* }
++**	lasta	b([0-9]+), p0, z0\.b
++**	umov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (lasta_x0_u8, uint8_t, svuint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_u16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_u16.c
+@@ -3,8 +3,15 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lasta_x0_u16:
++** lasta_x0_u16: { target { ! *-*-darwin* } }
+ **	lasta	w0, p0, z0\.h
++**	ret
++*/
++
++/*
++** lasta_x0_u16: { target *-*-darwin* }
++**	lasta	h([0-9]+), p0, z0\.h
++**	umov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (lasta_x0_u16, uint16_t, svuint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_mf8.c
+@@ -3,8 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lasta_x0_mf8:
++** lasta_x0_mf8: { target { ! *-*-darwin* } }
+ **	lasta	b0, p0, z0\.b
++**	ret
++*/
++
++/*
++** lasta_x0_mf8: { target *-*-darwin* }
++**	lasta	b([0-9]+), p0, z0\.b
++**	umov	w0, v\1\.b\[0\]
++**	fmov	s0, w0
+ **	ret
+ */
+ TEST_REDUCTION_X (lasta_x0_mf8, mfloat8_t, svmfloat8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_u8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_u8.c
+@@ -3,8 +3,15 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lastb_x0_u8:
++** lastb_x0_u8: { target { ! *-*-darwin* } }
+ **	lastb	w0, p0, z0\.b
++**	ret
++*/
++
++/*
++** lastb_x0_u8: { target *-*-darwin* }
++**	lastb	b([0-9]+), p0, z0\.b
++**	umov	w0, v\1\.b\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (lastb_x0_u8, uint8_t, svuint8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_u16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_u16.c
+@@ -3,8 +3,15 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lastb_x0_u16:
++** lastb_x0_u16: { target { ! *-*-darwin* } }
+ **	lastb	w0, p0, z0\.h
++**	ret
++*/
++
++/*
++** lastb_x0_u16: { target *-*-darwin* }
++**	lastb	h([0-9]+), p0, z0\.h
++**	umov	w0, v\1\.h\[0\]
+ **	ret
+ */
+ TEST_REDUCTION_X (lastb_x0_u16, uint16_t, svuint16_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_mf8.c
+@@ -3,8 +3,16 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lastb_x0_mf8:
++** lastb_x0_mf8: { target { ! *-*-darwin* } }
+ **	lastb	b0, p0, z0\.b
++**	ret
++*/
++
++/*
++** lastb_x0_mf8: { target *-*-darwin* }
++**	lastb	b([0-9]+), p0, z0\.b
++**	umov	w0, v\1\.b\[0\]
++**	fmov	s0, w0
+ **	ret
+ */
+ TEST_REDUCTION_X (lastb_x0_mf8, mfloat8_t, svmfloat8_t,
