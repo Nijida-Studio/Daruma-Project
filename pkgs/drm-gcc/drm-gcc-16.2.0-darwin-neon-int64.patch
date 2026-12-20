@@ -1,0 +1,61 @@
+--- a/gcc/config/aarch64/aarch64-builtins.cc
++++ b/gcc/config/aarch64/aarch64-builtins.cc
+@@ -1134,6 +1134,9 @@
+     case E_SImode:
+       return QUAL_TYPE (SI);
+     case E_DImode:
++      if (TARGET_MACHO)
++	return get_typenode_from_name ((qualifiers & qualifier_unsigned)
++				       ? UINT64_TYPE : INT64_TYPE);
+       return QUAL_TYPE (DI);
+     case E_TImode:
+       return QUAL_TYPE (TI);
+@@ -1224,16 +1227,20 @@
+   aarch64_simd_types_trees[Int16x8_t].eltype = intHI_type_node;
+   aarch64_simd_types_trees[Int32x2_t].eltype = intSI_type_node;
+   aarch64_simd_types_trees[Int32x4_t].eltype = intSI_type_node;
+-  aarch64_simd_types_trees[Int64x1_t].eltype = intDI_type_node;
+-  aarch64_simd_types_trees[Int64x2_t].eltype = intDI_type_node;
++  aarch64_simd_types_trees[Int64x1_t].eltype
++    = aarch64_int_or_fp_type (DImode, qualifier_none);
++  aarch64_simd_types_trees[Int64x2_t].eltype
++    = aarch64_int_or_fp_type (DImode, qualifier_none);
+   aarch64_simd_types_trees[Uint8x8_t].eltype = unsigned_intQI_type_node;
+   aarch64_simd_types_trees[Uint8x16_t].eltype = unsigned_intQI_type_node;
+   aarch64_simd_types_trees[Uint16x4_t].eltype = unsigned_intHI_type_node;
+   aarch64_simd_types_trees[Uint16x8_t].eltype = unsigned_intHI_type_node;
+   aarch64_simd_types_trees[Uint32x2_t].eltype = unsigned_intSI_type_node;
+   aarch64_simd_types_trees[Uint32x4_t].eltype = unsigned_intSI_type_node;
+-  aarch64_simd_types_trees[Uint64x1_t].eltype = unsigned_intDI_type_node;
+-  aarch64_simd_types_trees[Uint64x2_t].eltype = unsigned_intDI_type_node;
++  aarch64_simd_types_trees[Uint64x1_t].eltype
++    = aarch64_int_or_fp_type (DImode, qualifier_unsigned);
++  aarch64_simd_types_trees[Uint64x2_t].eltype
++    = aarch64_int_or_fp_type (DImode, qualifier_unsigned);
+ 
+   /* Poly types are a world of their own.  */
+   aarch64_simd_types_trees[Poly8_t].eltype
+@@ -1338,8 +1345,9 @@
+ 					     "__builtin_aarch64_simd_si");
+   (*lang_hooks.types.register_builtin_type) (float_type_node,
+ 					     "__builtin_aarch64_simd_sf");
+-  (*lang_hooks.types.register_builtin_type) (intDI_type_node,
+-					     "__builtin_aarch64_simd_di");
++  (*lang_hooks.types.register_builtin_type)
++    (aarch64_int_or_fp_type (DImode, qualifier_none),
++     "__builtin_aarch64_simd_di");
+   (*lang_hooks.types.register_builtin_type) (double_type_node,
+ 					     "__builtin_aarch64_simd_df");
+   (*lang_hooks.types.register_builtin_type) (unsigned_intQI_type_node,
+@@ -1361,8 +1369,9 @@
+ 					     "__builtin_aarch64_simd_uhi");
+   (*lang_hooks.types.register_builtin_type) (unsigned_intSI_type_node,
+ 					     "__builtin_aarch64_simd_usi");
+-  (*lang_hooks.types.register_builtin_type) (unsigned_intDI_type_node,
+-					     "__builtin_aarch64_simd_udi");
++  (*lang_hooks.types.register_builtin_type)
++    (aarch64_int_or_fp_type (DImode, qualifier_unsigned),
++     "__builtin_aarch64_simd_udi");
+ }
+ 
+ /* If MODE is a single Advanced SIMD vector, return the number of lanes in the
