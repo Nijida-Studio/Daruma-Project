@@ -1,0 +1,15 @@
+--- a/gcc/testsuite/lib/scanasm.exp
++++ b/gcc/testsuite/lib/scanasm.exp
+@@ -1022,6 +1022,12 @@
+ 	    { {\\?\.LC} {[lL]C} }
+ 	    { {\\?\.L} "L" }
+ 	}
++        if { [istarget aarch64*-*-darwin*] } {
++            lappend up_config(regex_substitutions) {
++                {((?:\\t|\t)bl[ \t]+)([a-z][a-zA-Z0-9_]*)(\n)} {\1_\2\3}
++            }
++        }
++
+     }
+ 
+ }
