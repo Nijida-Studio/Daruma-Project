@@ -1,0 +1,279 @@
+--- a/gcc/testsuite/lib/target-supports.exp
++++ b/gcc/testsuite/lib/target-supports.exp
+@@ -5019,6 +5019,20 @@
+ 	      && [check_effective_target_avx512f])
+ 	     || [istarget amdgcn-*-*]
+ 	     || [istarget aarch64*-*-*] }}]
++}
++
++# Return 1 if the AArch64 compiler supports selecting big-endian mode.
++# Unlike aarch64_big_endian, this does not depend on the default byte order.
++proc check_effective_target_aarch64_big_endian_ok { } {
++    if { ![istarget aarch64*-*-*] } {
++        return 0
++    }
++
++    return [check_no_compiler_messages aarch64_big_endian_ok assembly {
++        #if !defined(__aarch64__) || !defined(__AARCH64EB__)
++        #error target does not support big-endian AArch64
++        #endif
++    } "-mbig-endian"]
+ }
+ 
+ # Return 1 if this is a AArch64 target supporting big endian
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_bf16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_bf16.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_f16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_f16.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_f32.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_f32.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_f64.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_f64.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_mf8.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_s16.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_s32.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_s32.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_s64.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_s64.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_s8.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_u16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_u16.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_u32.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_u32.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_u64.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_u64.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_u8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_5_be_u8.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_bf16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_bf16.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_f16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_f16.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_f32.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_f32.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_f64.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_f64.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_mf8.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_s16.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_s32.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_s32.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_s64.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_s64.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_s8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_s8.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_u16.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_u16.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_u32.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_u32.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_u64.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_u64.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_u8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/args_6_be_u8.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile { target lp64 } } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -fno-cprop-registers -fdisable-rtl-combine -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_1_be_nowrap.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_1_be_nowrap.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-shrink-wrap -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_1_be_wrap.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_1_be_wrap.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fshrink-wrap -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_2_be_nowrap.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_2_be_nowrap.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-shrink-wrap -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" "" { target lp64 } } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_2_be_wrap.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_2_be_wrap.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fshrink-wrap -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" "" { target lp64 } } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_4_be.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_4_be.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" "" { target lp64 } } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_5_be.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/saves_5_be.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_big_endian_ok } */
+ /* { dg-options "-O -mbig-endian -fno-stack-clash-protection -g" } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
