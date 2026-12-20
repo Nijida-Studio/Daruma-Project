@@ -1,0 +1,22 @@
+--- a/libstdc++-v3/libsupc++/nested_exception.h
++++ b/libstdc++-v3/libsupc++/nested_exception.h
+@@ -62,6 +62,9 @@
+ 
+   public:
+     /// The default constructor stores the current exception (if any).
++#if defined(__APPLE__) && defined(__MACH__)
++    __attribute__((__visibility__("hidden")))
++#endif
+     nested_exception() noexcept : _M_ptr(current_exception()) { }
+ 
+     nested_exception(const nested_exception&) noexcept = default;
+@@ -72,6 +75,9 @@
+ 
+     /// Rethrow the stored exception, or terminate if none was stored.
+     [[noreturn]]
++#if defined(__APPLE__) && defined(__MACH__)
++    __attribute__((__visibility__("hidden")))
++#endif
+     void
+     rethrow_nested() const
+     {
