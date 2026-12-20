@@ -1,0 +1,152 @@
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_10.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_10.c
+@@ -19,8 +19,15 @@
+ 
+   ARG(int, 7, W0)
+   DOTS
++#if defined(__APPLE__) && defined(__MACH__)
++  ANON(struct z, a, STACK)
++  ANON(struct z, b, STACK+32)
++  ANON(double, 0.5, STACK+64)
++  LAST_ANON(double, 1.5, STACK+72)
++#else
+   ANON(struct z, a, D0)
+   ANON(struct z, b, D4)
+   ANON(double, 0.5, STACK)
+   LAST_ANON(double, 1.5, STACK+8)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_11.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_11.c
+@@ -28,7 +28,13 @@
+ #else
+   ARG(double, 11.0, D0)
+   DOTS
++#if defined(__APPLE__) && defined(__MACH__)
++  ANON(struct z, a, STACK)
++  ANON(struct z, b, STACK+32)
++  LAST_ANON(double, 0.5, STACK+64)
++#else
+   ANON(struct z, a, D1)
+   ANON(struct z, b, STACK)
+   LAST_ANON(double, 0.5, STACK+32)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_16.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_16.c
+@@ -24,7 +24,11 @@
+   ARG(float, 8.0, S7)
+ #ifndef __AAPCS64_BIG_ENDIAN__
+   ARG(float, 9.0, STACK)
++#if defined(__APPLE__) && defined(__MACH__)
++  LAST_ARG(float, 10.0, STACK+4)
++#else
+   LAST_ARG(float, 10.0, STACK+8)
++#endif
+ #else
+   ARG(float, 9.0, STACK+4)
+   LAST_ARG(float, 10.0, STACK+12)
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_17.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_17.c
+@@ -29,9 +29,17 @@
+ #else
+   ARG(double, 11.0, D0)
+   DOTS
++#if defined(__APPLE__) && defined(__MACH__)
++  ANON(struct z, a, STACK)
++  ANON(struct z, b, STACK+32)
++  ANON(int , 5, STACK+64)
++  ANON(double, f1, STACK+72)
++  LAST_ANON(double, 0.5, STACK+80)
++#else
+   ANON(struct z, a, D1)
+   ANON(struct z, b, STACK)
+   ANON(int , 5, W0)
+   ANON(double, f1, STACK+32)
+   LAST_ANON(double, 0.5, STACK+40)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_19.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_19.c
+@@ -27,9 +27,17 @@
+ #else
+   ARG(int, 7, W0)
+   DOTS
++#if defined(__APPLE__) && defined(__MACH__)
++  ANON(double, 4.0, STACK)
++  ANON(struct z, a, STACK+8)
++  ANON(struct z, b, STACK+40)
++  PTR_ANON(struct y, v, STACK+72)
++  LAST_ANON(int, 10, STACK+80)
++#else
+   ANON(double, 4.0, D0)
+   ANON(struct z, a, D1)
+   ANON(struct z, b, STACK)
+   PTR_ANON(struct y, v, X1)
+   LAST_ANON(int, 10, W2)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_24.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_24.c
+@@ -8,6 +8,18 @@
+ typedef long double TFtype;
+ 
+ #include "abitest.h"
++#else
++#if defined(__APPLE__) && defined(__MACH__)
++  ARG(TFtype, 1.0, D0)
++  ARG(TFtype, 2.0, D1)
++  ARG(TFtype, 3.0, D2)
++  ARG(TFtype, 4.0, D3)
++  ARG(TFtype, 5.0, D4)
++  ARG(TFtype, 6.0, D5)
++  ARG(TFtype, 7.0, D6)
++  ARG(TFtype, 8.0, D7)
++  ARG(double, 9.0, STACK)
++  LAST_ARG(TFtype, 10.0, STACK+8)
+ #else
+   ARG(TFtype, 1.0, Q0)
+   ARG(TFtype, 2.0, Q1)
+@@ -20,3 +32,4 @@
+   ARG(double, 9.0, STACK)
+   LAST_ARG(TFtype, 10.0, STACK+16)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_quad_double.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_quad_double.c
+@@ -18,9 +18,17 @@
+ 
+ #include "abitest.h"
+ #else
++#if defined(__APPLE__) && defined(__MACH__)
++  ARG       ( TFtype,  x, D0)
++  ARG       (CTFtype, cx, D1)
++  DOTS
++  ANON      (CTFtype, cy, STACK)
++  LAST_ANON ( TFtype,  y, STACK+16)
++#else
+   ARG       ( TFtype,  x, Q0)
+   ARG       (CTFtype, cx, Q1)
+   DOTS
+   ANON      (CTFtype, cy, Q3)
+   LAST_ANON ( TFtype,  y, Q5)
+ #endif
++#endif
+--- a/gcc/testsuite/gcc.target/aarch64/aapcs64/test_quad_double_dfp.c
++++ b/gcc/testsuite/gcc.target/aarch64/aapcs64/test_quad_double_dfp.c
+@@ -19,8 +19,15 @@
+ #include "abitest.h"
+ #else
+   ARG       ( TDtype,  x, Q0)
++#if defined(__APPLE__) && defined(__MACH__)
++  ARG       (CTFtype, cx, D1)
++  DOTS
++  ANON      (CTFtype, cy, STACK)
++  LAST_ANON ( TDtype,  y, STACK+16)
++#else
+   ARG       (CTFtype, cx, Q1)
+   DOTS
+   ANON      (CTFtype, cy, Q3)
+   LAST_ANON ( TDtype,  y, Q5)
+ #endif
++#endif
