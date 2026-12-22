@@ -1,4 +1,4 @@
-#include "drm_pthread.h"
+#include "daruma_pthread.h"
 #include <assert.h>
 #include <errno.h>
 #include <stdio.h>
@@ -13,7 +13,7 @@ static void *worker(void *unused)
     (void)unused;
     assert(!pthread_mutex_lock(&m));
     ready = 1;
-    assert(!(reverse ? plugin_wait(&cv,&m) : drm_cond_wait(&cv,&m)));
+    assert(!(reverse ? plugin_wait(&cv,&m) : daruma_cond_wait(&cv,&m)));
     assert(!pthread_mutex_unlock(&m));
     return NULL;
 }
@@ -24,7 +24,7 @@ int main(void)
     assert(!pthread_condattr_init(&a));
     assert(!pthread_condattr_setpshared(&a,PTHREAD_PROCESS_SHARED));
     pthread_cond_t other;
-    assert(drm_cond_init(&other,&a) == ENOTSUP);
+    assert(daruma_cond_init(&other,&a) == ENOTSUP);
     assert(!pthread_condattr_destroy(&a));
     for (int i=0; i<10000; ++i) {
         ready=0; reverse=i%2;
@@ -36,13 +36,13 @@ int main(void)
             assert(!pthread_mutex_unlock(&m));
             sched_yield();
         }
-        assert(drm_cond_destroy(&cv)==EBUSY);
-        assert(!(reverse ? drm_cond_signal(&cv) : plugin_signal(&cv)));
-        assert(!drm_cond_destroy(&cv));
-        assert(!drm_cond_init(&cv,NULL));
+        assert(daruma_cond_destroy(&cv)==EBUSY);
+        assert(!(reverse ? daruma_cond_signal(&cv) : plugin_signal(&cv)));
+        assert(!daruma_cond_destroy(&cv));
+        assert(!daruma_cond_init(&cv,NULL));
         assert(!pthread_mutex_unlock(&m));
         assert(!pthread_join(t,NULL));
     }
-    assert(!drm_cond_destroy(&cv));
+    assert(!daruma_cond_destroy(&cv));
     puts("10000 cross-dylib handoffs with immediate reuse passed");
 }

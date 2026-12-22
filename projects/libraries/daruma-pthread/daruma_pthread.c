@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include "drm_pthread.h"
+#include "daruma_pthread.h"
 #include <errno.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -35,7 +35,7 @@ static bucket *lookup(const pthread_cond_t *key)
     return &table[((uintptr_t)key >> 3) % (sizeof table / sizeof *table)];
 }
 
-int drm_cond_init(pthread_cond_t *key, const pthread_condattr_t *attr)
+int daruma_cond_init(pthread_cond_t *key, const pthread_condattr_t *attr)
 {
     if (attr) {
         int scope;
@@ -46,7 +46,7 @@ int drm_cond_init(pthread_cond_t *key, const pthread_condattr_t *attr)
     return pthread_cond_init(key, attr);
 }
 
-int drm_cond_destroy(pthread_cond_t *key)
+int daruma_cond_destroy(pthread_cond_t *key)
 {
     bucket *b = lookup(key);
     pthread_mutex_lock(&b->gate);
@@ -90,8 +90,8 @@ static int notify(pthread_cond_t *key, int all)
     return rc;
 }
 
-int drm_cond_signal(pthread_cond_t *key) { return notify(key, 0); }
-int drm_cond_broadcast(pthread_cond_t *key) { return notify(key, 1); }
+int daruma_cond_signal(pthread_cond_t *key) { return notify(key, 0); }
+int daruma_cond_broadcast(pthread_cond_t *key) { return notify(key, 1); }
 
 typedef struct {
     bucket *b;
@@ -143,10 +143,10 @@ static int wait_impl(pthread_cond_t *key, pthread_mutex_t *mutex,
     return rc;
 }
 
-int drm_cond_wait(pthread_cond_t *key, pthread_mutex_t *mutex)
+int daruma_cond_wait(pthread_cond_t *key, pthread_mutex_t *mutex)
 { return wait_impl(key, mutex, NULL); }
 
-int drm_cond_timedwait(pthread_cond_t *key, pthread_mutex_t *mutex,
+int daruma_cond_timedwait(pthread_cond_t *key, pthread_mutex_t *mutex,
                        const struct timespec *deadline)
 {
     if (!deadline || deadline->tv_nsec < 0 || deadline->tv_nsec >= 1000000000L)

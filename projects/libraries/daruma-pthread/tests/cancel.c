@@ -1,4 +1,4 @@
-#include "drm_pthread.h"
+#include "daruma_pthread.h"
 #include <assert.h>
 #include <unistd.h>
 static pthread_mutex_t mx = PTHREAD_MUTEX_INITIALIZER;
@@ -11,7 +11,7 @@ static void *worker(void *unused)
     assert(!pthread_mutex_lock(&mx));
     pthread_cleanup_push(unlock, &mx);
     ++entered;
-    assert(!drm_cond_wait(&cv, &mx));
+    assert(!daruma_cond_wait(&cv, &mx));
     pthread_cleanup_pop(1);
     return NULL;
 }
@@ -34,11 +34,11 @@ int main(void)
         void *result;
         assert(!pthread_join(a,&result) && result==PTHREAD_CANCELED);
         assert(!pthread_mutex_lock(&mx));
-        assert(!drm_cond_broadcast(&cv));
-        assert(!drm_cond_destroy(&cv));
-        assert(!drm_cond_init(&cv,NULL));
+        assert(!daruma_cond_broadcast(&cv));
+        assert(!daruma_cond_destroy(&cv));
+        assert(!daruma_cond_init(&cv,NULL));
         assert(!pthread_mutex_unlock(&mx));
         assert(!pthread_join(b,NULL));
     }
-    assert(!drm_cond_destroy(&cv));
+    assert(!daruma_cond_destroy(&cv));
 }

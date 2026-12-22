@@ -1,4 +1,4 @@
-# drm-pthread 0.1.0 — experimental Darwin condition variables
+# daruma-pthread 0.1.0 — experimental Darwin condition variables
 
 Daruma #95 under #89. This is a cooperative runtime for macOS arm64.
 The ABI is provisional. No system libraries are replaced.
@@ -13,25 +13,25 @@ consumer test (the following commands run from this directory).
 ```sh
 prefix=$(mktemp -d)
 make install PREFIX="$prefix"
-clang -I"$prefix/include" -dynamiclib tests/plugin.c -L"$prefix/lib" -ldrm_pthread \
+clang -I"$prefix/include" -dynamiclib tests/plugin.c -L"$prefix/lib" -ldaruma_pthread \
   -install_name @rpath/plugin.dylib -o "$prefix/lib/plugin.dylib"
 clang -I"$prefix/include" tests/check.c "$prefix/lib/plugin.dylib" \
-  -L"$prefix/lib" -ldrm_pthread -Wl,-rpath,"$prefix/lib" -o "$prefix/check"
+  -L"$prefix/lib" -ldaruma_pthread -Wl,-rpath,"$prefix/lib" -o "$prefix/check"
 "$prefix/check"
 ```
 
-For RPM builds, archive Makefile, drm_pthread.c, drm_pthread.h, tests/*.c
-and the repository LICENSE under drm-pthread-0.1.0/ in a gzip tarball.
-Use pkgs/drm-pthread/drm-pthread.spec. The developer package supplies
+For RPM builds, archive Makefile, daruma_pthread.c, daruma_pthread.h, tests/*.c
+and the repository LICENSE under daruma-pthread-0.1.0/ in a gzip tarball.
+Use pkgs/daruma-pthread/daruma-pthread.spec. The developer package supplies
 the header and link symlink. Consumers must set an appropriate run path.
 
 ## Contract
 
-Use PTHREAD_COND_INITIALIZER or drm_cond_init, a normal process-private
-pthread mutex and a predicate loop. Call drm_cond_wait or drm_cond_timedwait
+Use PTHREAD_COND_INITIALIZER or daruma_cond_init, a normal process-private
+pthread mutex and a predicate loop. Call daruma_cond_wait or daruma_cond_timedwait
 with that mutex locked. Deadlines are absolute CLOCK_REALTIME values.
-Notify via drm_cond_signal or drm_cond_broadcast. Prevent new waits before
-drm_cond_destroy. It returns EBUSY if unselected waiters remain. Never copy
+Notify via daruma_cond_signal or daruma_cond_broadcast. Prevent new waits before
+daruma_cond_destroy. It returns EBUSY if unselected waiters remain. Never copy
 a live object. Only deferred cancellation is in scope.
 
 The address identifies a queue in one shared runtime. Each waiter owns a

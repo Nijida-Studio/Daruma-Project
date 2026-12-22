@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Daruma #95 / #89, experimental
-Name: drm-pthread
+Name: daruma-pthread
 Version: 0.1.0
 Release: 1
 Summary: Cooperative condition variables for Darwin
@@ -15,11 +15,11 @@ Requires: daruma-skeleton
 Experimental process-private condition variables for cooperating clients.
 
 %package devel
-Summary: Headers and linker symlink for drm-pthread
+Summary: Headers and linker symlink for daruma-pthread
 Requires: %{name} = %{version}-%{release}
 
 %description devel
-C interface for clients sharing a single drm-pthread runtime.
+C interface for clients sharing a single daruma-pthread runtime.
 
 %prep
 %autosetup
@@ -35,8 +35,8 @@ C interface for clients sharing a single drm-pthread runtime.
 
 %files
 %license LICENSE
-%{_libdir}/libdrm_pthread.0.dylib
+%{_libdir}/libdaruma_pthread.0.dylib
 
 %files devel
-%{_includedir}/drm_pthread.h
-%{_libdir}/libdrm_pthread.dylib
+%{_includedir}/daruma_pthread.h
+%{_libdir}/libdaruma_pthread.dylib
