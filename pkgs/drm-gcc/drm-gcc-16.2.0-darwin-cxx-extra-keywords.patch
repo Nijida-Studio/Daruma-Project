@@ -1,0 +1,27 @@
+--- a/gcc/testsuite/g++.dg/cpp0x/keywords1.C
++++ b/gcc/testsuite/g++.dg/cpp0x/keywords1.C
+@@ -13,3 +13,6 @@
+ int _Alignas;
+ int _Alignof;
+ int _Thread_local;
++
++// Darwin enables C keywords in C++ by default.
++// { dg-additional-options "-fno-allow-extra-keywords" { target *-*-darwin* } }
+--- a/gcc/testsuite/g++.dg/cpp0x/keywords2.C
++++ b/gcc/testsuite/g++.dg/cpp0x/keywords2.C
+@@ -14,3 +14,6 @@
+ int _Alignas;
+ int _Alignof;
+ int _Thread_local;
++
++// Darwin enables C keywords in C++ by default.
++// { dg-additional-options "-fno-allow-extra-keywords" { target *-*-darwin* } }
+--- a/gcc/testsuite/c-c++-common/missing-close-symbol.c
++++ b/gcc/testsuite/c-c++-common/missing-close-symbol.c
+@@ -33,3 +33,6 @@
+                  ^
+      { dg-end-multiline-output "" } */
+ }
++
++/* Exercise the ordinary C++ identifier path on Darwin as elsewhere.  */
++/* { dg-additional-options "-fno-allow-extra-keywords" { target { c++ && *-*-darwin* } } } */

@@ -1,0 +1,30 @@
+--- a/gcc/testsuite/gcc.target/aarch64/memtag/value-init.c
++++ b/gcc/testsuite/gcc.target/aarch64/memtag/value-init.c
+@@ -10,5 +10,7 @@
+ }
+ 
+ /* { dg-final { scan-assembler-times {\tirg\t} 1 } } */
+-/* { dg-final { scan-assembler-times {stg\t...?, \[sp, 16\]\n} 2 } } */
++/* { dg-final { scan-assembler-times {stg\t...?, \[sp, 16\]\n} 2 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tmov\tx29, sp\n} 1 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {stg\t...?, \[x29, 16\]\n} 2 { target *-*-darwin* } } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/memtag/zero-init.c
++++ b/gcc/testsuite/gcc.target/aarch64/memtag/zero-init.c
+@@ -10,5 +10,7 @@
+ }
+ 
+ /* { dg-final { scan-assembler-times {\tirg\t} 1 } } */
+-/* { dg-final { scan-assembler-times {stg\t...?, \[sp, 16\]\n} 2 } } */
++/* { dg-final { scan-assembler-times {stg\t...?, \[sp, 16\]\n} 2 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tmov\tx29, sp\n} 1 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {stg\t...?, \[x29, 16\]\n} 2 { target *-*-darwin* } } } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/memtag/cfi-mte-memtag-frame-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/memtag/cfi-mte-memtag-frame-1.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ 
+ int use (int *x);
+ 

@@ -1,0 +1,253 @@
+--- a/gcc/testsuite/gcc.target/aarch64/bitfield-abi-warning-align32-O2-extra.c
++++ b/gcc/testsuite/gcc.target/aarch64/bitfield-abi-warning-align32-O2-extra.c
+@@ -8,20 +8,20 @@
+ 
+ 
+ /* In f1, f2, f4, f8, f16 (and stdarg versions):  */
+-/* { dg-final { scan-assembler-times "ldr\tx0, \\\[x1\\\]" 10 } } */
++/* { dg-final { scan-assembler-times "ldr\tx0, \\\[x1\\\]" 10 { target { ! *-*-darwin* } } } } */
+ 
+ /* In fp, f1p, f2p, f4p, f8p (and stdarg versions):  */
+-/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 10 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 10 { target { ! *-*-darwin* } } } } */
+ 
+ /* In f16p (and stdarg version):  */
+-/* { dg-final { scan-assembler-times "and\tw0, w2, 1" 2 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w2, 1" 2 { target { ! *-*-darwin* } } } } */
+ 
+ /* In f1_stack, f2_stack, f4_stack, f8_stack, f16_stack, fp_stack,
+    f1p_stack, f2p_stack, f4p_stack, f8p_stack:  */
+ /* { dg-final { scan-assembler-times "ldr\tx\[0-9\]+, \\\[sp, 8\\\]" 10 } } */
+ 
+ /* In f16p_stack:  */
+-/* { dg-final { scan-assembler-times "ldr\tx\[0-9\]+, \\\[sp, 16\\\]" 1 } } */
++/* { dg-final { scan-assembler-times "ldr\tx\[0-9\]+, \\\[sp, 16\\\]" 1 { target { ! *-*-darwin* } } } } */
+ 
+ /* Bitfield parameter in registers.  */
+ /* No change in parameter passing in GCC 9.1 nor GCC 13.1 for lines 47-51 (f1,
+@@ -33,7 +33,7 @@
+    underlying type was 32 bytes (above the maximum expected of 16).  */
+ 
+ /* Changed again in GCC 13.1.  */
+-/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target *-*-* } 58 } f16p */
++/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 58 } f16p */
+ 
+ 
+ /* Bitfield call argument in registers.  */
+@@ -45,7 +45,7 @@
+    g1p, g2p, g4p, g8p), no warning expected.  */
+ 
+ /* Changed again in GCC 13.1.  */
+-/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target *-*-* } 71 } g16p */
++/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 71 } g16p */
+ 
+ 
+ /* Bitfield parameter in stack.  */
+@@ -53,11 +53,11 @@
+    (f1_stack, f2_stack, f4_stack, f8_stack, f16_stack) because the overall
+    alignment is > 16.  No warning expected.  */
+ 
+-/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}  "" { target *-*-* } 80 } fp_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1} "" { target *-*-* } 81 } f1p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1} "" { target *-*-* } 82 } f2p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1} "" { target *-*-* } 83 } f4p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1} "" { target *-*-* } 84 } f8p_stack */
++/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 80 } fp_stack */
++/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 81 } f1p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 82 } f2p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 83 } f4p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 84 } f8p_stack */
+ 
+ /* No change in parameter passing in GCC 9.1 nor GCC 13.1 for line 85
+    (f16p_stack).  No warning expected.  */
+@@ -68,11 +68,11 @@
+    (g1_stack, g2_stack, g4_stack, g8_stack, g16_stack) because the overall
+    alignment is > 16.  No warning expected.  */
+ 
+-/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}  "" { target *-*-* } 93 } gp_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1} "" { target *-*-* } 94 } g1p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1} "" { target *-*-* } 95 } g2p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1} "" { target *-*-* } 96 } g4p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1} "" { target *-*-* } 97 } g8p_stack */
++/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 93 } gp_stack */
++/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 94 } g1p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 95 } g2p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 96 } g4p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 97 } g8p_stack */
+ 
+ 
+ /* No change in parameter passing in GCC 9.1 nor GCC 13.1 for line 98
+@@ -84,11 +84,11 @@
+    (f1_stdarg, f2_stdarg, f4_stdarg, f8_stdarg, f16_stdarg) because the overall
+    alignment is > 16.  No warning expected.  */
+ 
+-/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}   "" { target *-*-* } 107 } fp_stdarg */
+-/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1}  "" { target *-*-* } 108 } f1p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1}  "" { target *-*-* } 109 } f2p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1}  "" { target *-*-* } 110 } f4p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1}  "" { target *-*-* } 111 } f8p_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}   "" { target { ! *-*-darwin* } } 107 } fp_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 108 } f1p_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 109 } f2p_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 110 } f4p_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 111 } f8p_stdarg */
+ 
+ /* No change in parameter passing in GCC 9.1 nor GCC 13.1 for line 112 (f16p_stdarg).
+    No warning expected.  */
+@@ -103,4 +103,17 @@
+    expected.  */
+ 
+ /* Changed again in GCC 13.1.  */
+-/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target *-*-* } 125 } g16p_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 125 } g16p_stdarg */
++
++/* Darwin passes anonymous arguments on the stack and permits x1
++   for a named 16-byte aligned argument following an int.  */
++/* { dg-final { scan-assembler-times {and\tw0, w1, 1} 6 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {and\tw0, w0, 1} 27 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-not {and\tw0, w2, 1} { target *-*-darwin* } } } */
++/* Five named structures arrive indirectly through x1.  Their
++   stack and variadic counterparts load the pointer into x0.  */
++/* { dg-final { scan-assembler-times {ldr\tx0, \[x1\]} 5 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {ldr\tx0, \[x0\]} 10 { target *-*-darwin* } } } */
++/* Match f16p_stack separately from loads in variadic frames.  */
++/* { dg-final { scan-assembler-times {_f16p_stack:\n(?:LFB[0-9]+:\n)?\tldr\tx0, \[sp, 16\]} 1 { target *-*-darwin* } } } */
++/* { dg-bogus "parameter passing for argument of type .* changed in GCC" "" { target *-*-darwin* } 0 } */
+--- a/gcc/testsuite/gcc.target/aarch64/bitfield-abi-warning-align32-O2.c
++++ b/gcc/testsuite/gcc.target/aarch64/bitfield-abi-warning-align32-O2.c
+@@ -7,13 +7,13 @@
+ #include "bitfield-abi-warning.h"
+ 
+ /* In f1, f2, f4, f8, f16 (and stdarg versions):  */
+-/* { dg-final { scan-assembler-times "ldr\tx0, \\\[x1\\\]" 10 } } */
++/* { dg-final { scan-assembler-times "ldr\tx0, \\\[x1\\\]" 10 { target { ! *-*-darwin* } } } } */
+ 
+ /* In fp, f1p, f2p, f4p, f8p (and stdarg versions):  */
+-/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 10 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 10 { target { ! *-*-darwin* } } } } */
+ 
+ /* In f16p (and stdarg version):  */
+-/* { dg-final { scan-assembler-times "and\tw0, w2, 1" 2 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w2, 1" 2 { target { ! *-*-darwin* } } } } */
+ 
+ /* In f1_stack, f2_stack, f4_stack, f8_stack, f16_stack, f8p_stack:  */
+ /* { dg-final { scan-assembler-times "ldr\tx\[0-9\]+, \\\[sp, 8\\\]" 6 } } */
+@@ -28,7 +28,7 @@
+ /* { dg-final { scan-assembler-times "ldr\tw0, \\\[sp, 8\\\]" 1 } } */
+ 
+ /* In f16p_stack:  */
+-/* { dg-final { scan-assembler-times "ldr\tx0, \\\[sp, 16\\\]" 1 } } */
++/* { dg-final { scan-assembler-times "ldr\tx0, \\\[sp, 16\\\]" 1 { target { ! *-*-darwin* } } } } */
+ 
+ /* Bitfield parameter in registers.  */
+ /* No change in parameter passing in GCC 9.1 nor GCC 13.1 for lines 47-51 (f1,
+@@ -40,7 +40,7 @@
+    No warning expected.  */
+ 
+ /* Changes in GCC 13.1, we restore the same codegen as before GCC 9.1 .  */
+-/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target *-*-* } 58 } f16p */
++/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 58 } f16p */
+ 
+ 
+ /* Bitfield call argument in registers.  */
+@@ -52,7 +52,7 @@
+    g1p, g2p, g4p, g8p), no warning expected.  */
+ 
+ /* Changed in GCC 13.1.  */
+-/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target *-*-* } 71 } g16p */
++/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 71 } g16p */
+ 
+ 
+ /* Bitfield parameter in stack.  */
+@@ -61,11 +61,11 @@
+    alignment is > 16.  No warning expected.  */
+ 
+ /* Changed in GCC 13.1.  */
+-/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}  "" { target *-*-* } 80 } fp_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1} "" { target *-*-* } 81 } f1p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1} "" { target *-*-* } 82 } f2p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1} "" { target *-*-* } 83 } f4p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1} "" { target *-*-* } 84 } f8p_stack */
++/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 80 } fp_stack */
++/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 81 } f1p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 82 } f2p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 83 } f4p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 84 } f8p_stack */
+ 
+ /* No change in parameter passing in GCC 9.1 nor GCC 13.1 for line 85
+    (f16p_stack).  No warning expected.  */
+@@ -75,11 +75,11 @@
+    (g1_stack, g2_stack, g4_stack, g8_stack, g16_stack) because the overall
+    alignment is > 16.  No warning expected.  */
+ 
+-/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}  "" { target *-*-* } 93 } gp_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1} "" { target *-*-* } 94 } g1p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1} "" { target *-*-* } 95 } g2p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1} "" { target *-*-* } 96 } g4p_stack */
+-/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1} "" { target *-*-* } 97 } g8p_stack */
++/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 93 } gp_stack */
++/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 94 } g1p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 95 } g2p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 96 } g4p_stack */
++/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 97 } g8p_stack */
+ 
+ 
+ /* No change in parameter passing in GCC 9.1 nor GCC 13.1 for line 98
+@@ -92,11 +92,11 @@
+    alignment is > 16.  No warning expected.  */
+ 
+ /* Changed in GCC 13.1.  */
+-/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}   "" { target *-*-* } 107 } fp_stdarg */
+-/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1}  "" { target *-*-* } 108 } f1p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1}  "" { target *-*-* } 109 } f2p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1}  "" { target *-*-* } 110 } f4p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1}  "" { target *-*-* } 111 } f8p_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct Sp' changed in GCC 13.1}   "" { target { ! *-*-darwin* } } 107 } fp_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct S1p' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 108 } f1p_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct S2p' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 109 } f2p_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct S4p' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 110 } f4p_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct S8p' changed in GCC 13.1}  "" { target { ! *-*-darwin* } } 111 } f8p_stdarg */
+ 
+ /* No change for line 112 (f16p_stdarg), no warning.  */
+ 
+@@ -110,4 +110,17 @@
+    expected.  */
+ 
+ /* Changed in GCC 13.1.  */
+-/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target *-*-* } 125 } g16p_stdarg */
++/* { dg-note {parameter passing for argument of type 'struct S16p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 125 } g16p_stdarg */
++
++/* Darwin passes anonymous arguments on the stack and permits x1
++   for a named 16-byte aligned argument following an int.  */
++/* { dg-final { scan-assembler-times {and\tw0, w1, 1} 6 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {and\tw0, w0, 1} 27 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-not {and\tw0, w2, 1} { target *-*-darwin* } } } */
++/* Five named structures arrive indirectly through x1.  Their
++   stack and variadic counterparts load the pointer into x0.  */
++/* { dg-final { scan-assembler-times {ldr\tx0, \[x1\]} 5 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {ldr\tx0, \[x0\]} 10 { target *-*-darwin* } } } */
++/* Match f16p_stack separately from loads in variadic frames.  */
++/* { dg-final { scan-assembler-times {_f16p_stack:\n(?:LFB[0-9]+:\n)?\tldr\tx0, \[sp, 16\]} 1 { target *-*-darwin* } } } */
++/* { dg-bogus "parameter passing for argument of type .* changed in GCC" "" { target *-*-darwin* } 0 } */
+--- a/gcc/testsuite/gcc.target/aarch64/bitfield-abi-warning-align8-O2.c
++++ b/gcc/testsuite/gcc.target/aarch64/bitfield-abi-warning-align8-O2.c
+@@ -7,10 +7,16 @@
+ #include "bitfield-abi-warning.h"
+ 
+ /* In f1, f2, f4, f8, fp, f1p, f2p, f4p, f8p (and stdarg versions):  */
+-/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 18 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 18 { target { ! *-*-darwin* } } } } */
+ 
+ /* In f16, f16p (and stdarg versions):  */
+-/* { dg-final { scan-assembler-times "and\tw0, w2, 1" 4 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w2, 1" 4 { target { ! *-*-darwin* } } } } */
+ 
+ /* In f1, f2, f4, f8, f16, fp, f1p, f2p, f4p, f8p, f16p stack versions:  */
+-/* { dg-final { scan-assembler-times "and\tw0, w0, 1" 11 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w0, 1" 11 { target { ! *-*-darwin* } } } } */
++
++/* Darwin passes anonymous arguments on the stack and permits x1
++   for a named 16-byte aligned argument following an int.  */
++/* { dg-final { scan-assembler-times {and\tw0, w1, 1} 11 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {and\tw0, w0, 1} 22 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-not {and\tw0, w2, 1} { target *-*-darwin* } } } */

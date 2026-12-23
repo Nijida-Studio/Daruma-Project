@@ -1,0 +1,10 @@
+--- a/gcc/testsuite/g++.dg/ipa/pr67056.C
++++ b/gcc/testsuite/g++.dg/ipa/pr67056.C
+@@ -36,4 +36,6 @@
+     return 0;
+ }
+ 
+-/* { dg-final { scan-ipa-dump "Speculative outer type:struct CompositeClass" "cp"  } } */
++/* { dg-final { scan-ipa-dump "Speculative outer type:struct CompositeClass" "cp" { target { ! aarch64*-*-darwin* } } } } */
++/* The Darwin call site already has the dynamic type at offset zero.  */
++/* { dg-final { scan-ipa-dump {Context:\s+Outer type \(dynamic\):struct CompositeClass offset 0} "cp" { target aarch64*-*-darwin* } } } */

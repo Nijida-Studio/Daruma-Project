@@ -1,0 +1,22 @@
+--- a/gcc/testsuite/gcc.dg/ubsan/pointer-counted-by-bounds-124230-struct.c
++++ b/gcc/testsuite/gcc.dg/ubsan/pointer-counted-by-bounds-124230-struct.c
+@@ -30,14 +30,17 @@
+ 
+ void __attribute__((__noinline__)) setup (int annotated_count)
+ {
++  /* Keep the two intentional counted_by violations inside the backing
++     storage so the recovering sanitizer cannot corrupt the heap.  */
++  int capacity = annotated_count + 2;
+   p_array_annotated
+     = (struct annotated *) malloc (sizeof (struct annotated));
+-  p_array_annotated->c = (PTR_TYPE *) malloc (annotated_count * sizeof (PTR_TYPE));
++  p_array_annotated->c = (PTR_TYPE *) malloc (capacity * sizeof (PTR_TYPE));
+   p_array_annotated->b = annotated_count;
+ 
+   p_array_nested_annotated
+     = (struct nested_annotated *) malloc (sizeof (struct nested_annotated));
+-  p_array_nested_annotated->c = (PTR_TYPE *) malloc (sizeof (PTR_TYPE) * annotated_count);
++  p_array_nested_annotated->c = (PTR_TYPE *) malloc (sizeof (PTR_TYPE) * capacity);
+   p_array_nested_annotated->b = annotated_count;
+ 
+   return;

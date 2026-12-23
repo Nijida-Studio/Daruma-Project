@@ -1,0 +1,13 @@
+--- a/gcc/testsuite/gcc.dg/cwsc1.c
++++ b/gcc/testsuite/gcc.dg/cwsc1.c
+@@ -6,7 +6,9 @@
+ #elif defined(__i386__)
+ # define CHAIN  "%ecx"
+ #elif defined(__aarch64__)
+-# if defined __vxworks
++# if defined __APPLE__
++#  define CHAIN "x16"
++# elif defined __vxworks
+ #  define CHAIN "x9"
+ # else
+ #  define CHAIN  "x18"

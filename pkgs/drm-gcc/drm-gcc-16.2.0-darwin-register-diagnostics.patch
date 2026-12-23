@@ -1,0 +1,26 @@
+--- a/gcc/testsuite/gcc.dg/asm-hard-reg-error-2.c
++++ b/gcc/testsuite/gcc.dg/asm-hard-reg-error-2.c
+@@ -17,7 +17,9 @@
+ test (void)
+ {
+   __asm__ ("" :: GPR1 ((__int128) 42));
+-  __asm__ ("" :: GPR2 ((__int128) 42)); /* { dg-error "register .* for operand 0 isn't suitable for data type" } */
++  __asm__ ("" :: GPR2 ((__int128) 42)); /* { dg-error "register .* for operand 0 isn't suitable for data type" "" { target { ! *-*-darwin* } } } */
++  /* Darwin permits odd register pairs.  */
++  /* { dg-bogus "isn.t suitable for data type" "" { target *-*-darwin* } .-2 } */
+   __asm__ ("" :: GPR1 ((__int128) 42), GPR2 (42)); /* { dg-error "multiple inputs to hard register" } */
+ 
+   __int128 x;
+--- a/gcc/testsuite/gcc.target/aarch64/mgeneral-regs_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/mgeneral-regs_2.c
+@@ -10,6 +10,9 @@
+   va_list argp;
+   va_start (argp, i);
+   int32x2_t x = (int32x2_t) {0, 1};
+-  x += va_arg (argp, int32x2_t); /* { dg-error "'-mgeneral-regs-only' is incompatible with the use of vector types" } */
++  x += va_arg (argp, int32x2_t); /* { dg-error "'-mgeneral-regs-only' is incompatible with the use of vector types" "" { target { ! *-*-darwin* } } } */
+   return x[0] + x[1];
+ }
++
++/* Darwin passes anonymous arguments on the stack.  */
++/* { dg-final { scan-assembler-not {\t[^\n]*[ \t,][vqds][0-9]+[., \n]} { target *-*-darwin* } } } */

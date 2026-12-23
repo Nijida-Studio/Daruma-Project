@@ -1,0 +1,19 @@
+--- a/gcc/testsuite/gcc.dg/sarif-output/bad-pragma.py
++++ b/gcc/testsuite/gcc.dg/sarif-output/bad-pragma.py
+@@ -24,7 +24,7 @@
+     assert result['ruleId'] == '-Wpragmas'
+     assert result['level'] == 'warning'
+     assert result['message']['text'] \
+-        == "unknown option after '[#pragma GCC diagnostic](https://gcc.gnu.org/onlinedocs/gcc/Diagnostic-Pragmas.html)' kind"
++        == "unknown option after '[#pragma GCC diagnostic](https://gcc.gnu.org/onlinedocs/gcc-16.2.0/gcc/Diagnostic-Pragmas.html)' kind"
+     # Note how we expect an embedded link in the above for the docs for #pragma GCC diagnostic
+     
+     # We expect one related location, for the note.
+@@ -33,6 +33,6 @@
+ 
+     rel_loc = relatedLocations[0]
+     assert rel_loc['message']['text'] \
+-        == "did you mean '[-Wmisleading-indentation](https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html#index-Wmisleading-indentation)'?"
++        == "did you mean '[-Wmisleading-indentation](https://gcc.gnu.org/onlinedocs/gcc-16.2.0/gcc/Warning-Options.html#index-Wmisleading-indentation)'?"
+     # Again, we expect an embedded link in the above, this time to the
+     # docs for the suggested option

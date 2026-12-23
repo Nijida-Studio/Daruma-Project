@@ -1,0 +1,128 @@
+--- a/gcc/testsuite/gcc.target/aarch64/extend.c
++++ b/gcc/testsuite/gcc.target/aarch64/extend.c
+@@ -1,5 +1,15 @@
+ /* { dg-do compile } */
+ /* { dg-options "-O2" } */
++
++/* Darwin callers extend narrow arguments to 32 bits.  Narrow an
++   incoming int here so the callee still has to perform the extension.  */
++#ifdef __APPLE__
++#define SHORT_ARG(T) int input
++#define SHORT_LOCAL(T) T i = (T) input;
++#else
++#define SHORT_ARG(T) T i
++#define SHORT_LOCAL(T)
++#endif
+ 
+ int
+ ldr_uxtw (int *arr, unsigned int i)
+@@ -86,85 +96,97 @@
+ }
+ 
+ unsigned long long
+-subdi_uxth (unsigned long long a, unsigned short i)
++subdi_uxth (unsigned long long a, SHORT_ARG(unsigned short))
+ {
++  SHORT_LOCAL(unsigned short)
+   /* { dg-final { scan-assembler "sub\tx\[0-9\]+,.*uxth #?1" } } */
+   return a - ((unsigned long long)i << 1);
+ }
+ 
+ unsigned long long
+-subdi_uxth0 (unsigned long long a, unsigned short i)
++subdi_uxth0 (unsigned long long a, SHORT_ARG(unsigned short))
+ {
++  SHORT_LOCAL(unsigned short)
+   /* { dg-final { scan-assembler "sub\tx\[0-9\]+,.*uxth\n" } } */
+   return a - i;
+ }
+ 
+ long long
+-subdi_sxth (long long a, short i)
++subdi_sxth (long long a, SHORT_ARG(short))
+ {
++  SHORT_LOCAL(short)
+   /* { dg-final { scan-assembler "sub\tx\[0-9\]+,.*sxth #?1" } } */
+   return a - ((long long)i << 1);
+ }
+ 
+ long long
+-subdi_sxth0 (long long a, short i)
++subdi_sxth0 (long long a, SHORT_ARG(short))
+ {
++  SHORT_LOCAL(short)
+   /* { dg-final { scan-assembler "sub\tx\[0-9\]+,.*sxth\n" } } */
+   return a - (long long)i;
+ }
+ 
+ unsigned int
+-subsi_uxth (unsigned int a, unsigned short i)
++subsi_uxth (unsigned int a, SHORT_ARG(unsigned short))
+ {
++  SHORT_LOCAL(unsigned short)
+   /* { dg-final { scan-assembler "sub\tw\[0-9\]+,.*uxth #?1" } } */
+   return a - ((unsigned int)i << 1);
+ }
+ 
+ unsigned int
+-subsi_uxth0 (unsigned int a, unsigned short i)
++subsi_uxth0 (unsigned int a, SHORT_ARG(unsigned short))
+ {
++  SHORT_LOCAL(unsigned short)
+   /* { dg-final { scan-assembler "sub\tw\[0-9\]+,.*uxth\n" } } */
+   return a - i;
+ }
+ 
+ int
+-subsi_sxth (int a, short i)
++subsi_sxth (int a, SHORT_ARG(short))
+ {
++  SHORT_LOCAL(short)
+   /* { dg-final { scan-assembler "sub\tw\[0-9\]+,.*sxth #?1" } } */
+   return a - ((int)i << 1);
+ }
+ 
+ int
+-subsi_sxth0 (int a, short i)
++subsi_sxth0 (int a, SHORT_ARG(short))
+ {
++  SHORT_LOCAL(short)
+   /* { dg-final { scan-assembler "sub\tw\[0-9\]+,.*sxth\n" } } */
+   return a - (int)i;
+ }
+ 
+ unsigned int
+-addsi_uxth (unsigned int a, unsigned short i)
++addsi_uxth (unsigned int a, SHORT_ARG(unsigned short))
+ {
++  SHORT_LOCAL(unsigned short)
+   /* { dg-final { scan-assembler "add\tw\[0-9\]+,.*uxth #?1" } } */
+   return a + ((unsigned int)i << 1);
+ }
+ 
+ unsigned int
+-addsi_uxth0 (unsigned int a, unsigned short i)
++addsi_uxth0 (unsigned int a, SHORT_ARG(unsigned short))
+ {
++  SHORT_LOCAL(unsigned short)
+   /* { dg-final { scan-assembler "add\tw\[0-9\]+,.*uxth\n" } } */
+   return a + i;
+ }
+ 
+ int
+-addsi_sxth (int a, short i)
++addsi_sxth (int a, SHORT_ARG(short))
+ {
++  SHORT_LOCAL(short)
+   /* { dg-final { scan-assembler "add\tw\[0-9\]+,.*sxth #?1" } } */
+   return a + ((int)i << 1);
+ }
+ 
+ int
+-addsi_sxth0 (int a, short i)
++addsi_sxth0 (int a, SHORT_ARG(short))
+ {
++  SHORT_LOCAL(short)
+   /* { dg-final { scan-assembler "add\tw\[0-9\]+,.*sxth\n" } } */
+   return a + (int)i;
+ }

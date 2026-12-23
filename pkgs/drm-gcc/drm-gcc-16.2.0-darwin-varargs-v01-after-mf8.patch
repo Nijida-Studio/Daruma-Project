@@ -1,0 +1,66 @@
+--- a/gcc/config/aarch64/aarch64.cc
++++ b/gcc/config/aarch64/aarch64.cc
+@@ -8163,16 +8163,8 @@
+ 	pcum->darwinpcs_sub_word_offset = new_off;
+       pcum->darwinpcs_sub_word_pos = new_pos;
+       pcum->darwinpcs_arg_boundary = alignment ;
+-      if (pcum->last_named_p && new_pos > 0)
+-	{
+-	  /* Round the last named arg to the start of the next stack slot.  */
+-	  if (new_pos <= 4)
+-	    pcum->darwinpcs_arg_padding = PARM_BOUNDARY;
+-	  else if (new_pos <= 6)
+-	    pcum->darwinpcs_arg_padding = 4 * BITS_PER_UNIT;
+-	  else if (pcum->darwinpcs_sub_word_pos <= 7)
+-	    pcum->darwinpcs_arg_padding = 2 * BITS_PER_UNIT;
+-	}
++      /* Keep named arguments packed.  The first anonymous argument
++         has its own slot alignment.  */
+       return;
+     }
+ 
+@@ -8532,29 +8524,9 @@
+ gcc_checking_assert (pcum->aapcs_arg_processed);
+   bool named_p = pcum->darwinpcs_n_args_processed < pcum->darwinpcs_n_named;
+ gcc_checking_assert (named_p == pcum->named_p);
+-  bool last_named_p = pcum->darwinpcs_n_args_processed + 1 == pcum->darwinpcs_n_named;
+-gcc_checking_assert (last_named_p == pcum->last_named_p);
+-
+-  unsigned boundary = BITS_PER_UNIT;
+-  if (TARGET_MACHO && !pcum->aapcs_reg && type
+-      && TYPE_MAIN_VARIANT (type) == aarch64_mfp8_type_node)
+-    boundary = PARM_BOUNDARY;
+-  else if (last_named_p && pcum->darwinpcs_sub_word_pos > 0)
+-    {
+-      /* Round the last named arg to the start of the next stack slot.  */
+-      if (pcum->darwinpcs_sub_word_pos <= 4)
+-	boundary = PARM_BOUNDARY;
+-      else if (pcum->darwinpcs_sub_word_pos <= 6)
+-	boundary = 4 * BITS_PER_UNIT;
+-      else if (pcum->darwinpcs_sub_word_pos <= 7)
+-	boundary = 2 * BITS_PER_UNIT;
+-    }
+-  else if (named_p)
+-    /* Named args are naturally aligned, but with no rounding.  */
+-    ;
+-  else
+-    /* un-named args are rounded to fill slots.  */
+-    boundary = PARM_BOUNDARY;
++  bool stacked_mf8_p = (TARGET_MACHO && !pcum->aapcs_reg && type
++                        && TYPE_MAIN_VARIANT (type) == aarch64_mfp8_type_node);
++  unsigned boundary = named_p && !stacked_mf8_p ? BITS_PER_UNIT : PARM_BOUNDARY;
+ gcc_checking_assert (boundary == pcum->darwinpcs_arg_padding);
+   return boundary;
+ }
+@@ -23063,6 +23035,11 @@
+   /* darwinpcs uses the default, char * va_list impl.  */
+   if (TARGET_MACHO)
+     {
++      /* Darwin packs named stack arguments, but anonymous arguments
++         start on a full slot even if the last named argument was
++         passed in a register.  assign_parms already rounded args.size.  */
++      nextarg = plus_constant (Pmode, crtl->args.internal_arg_pointer,
++                               crtl->args.size);
+       std_expand_builtin_va_start (valist, nextarg);
+       return;
+     }

@@ -1,0 +1,35 @@
+--- a/gcc/testsuite/g++.target/aarch64/fp8_mangling.C
++++ b/gcc/testsuite/g++.target/aarch64/fp8_mangling.C
+@@ -18,8 +18,10 @@
+ {
+   return foo (x);
+ }
+-/* { dg-final { scan-assembler-times "\n_Z3fooh:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n_Z3foou6__mfp8:\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n_Z3fooh:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n__Z3fooh:\n" 1 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times "\n_Z3foou6__mfp8:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n__Z3foou6__mfp8:\n" 1 { target *-*-darwin* } } } */
+ 
+ constexpr __mfp8 cfp8{};
+ 
+--- a/gcc/testsuite/g++.target/aarch64/pr117048.C
++++ b/gcc/testsuite/g++.target/aarch64/pr117048.C
+@@ -30,5 +30,5 @@
+     v[12] = vgetq_lane_s64(vd01, 0);
+ }
+ 
+-/* { dg-final { scan-assembler {\txar\tv[0-9]+\.2d, v[0-9]+\.2d, v[0-9]+\.2d, 32\n} } } */
++/* { dg-final { scan-assembler {\txar\tv[0-9]+\.2d, v[0-9]+\.2d, v[0-9]+\.2d, #?32\n} } } */
+ 
+--- a/gcc/testsuite/g++.target/aarch64/pr124126-1.C
++++ b/gcc/testsuite/g++.target/aarch64/pr124126-1.C
+@@ -4,7 +4,7 @@
+ /* Make sure an array of uint64_t[8] works when
+    used before the inlcude of arm_acle.h.  */
+ 
+-typedef unsigned long uint64_t;
++typedef __UINT64_TYPE__ uint64_t;
+ void executeSuperscalar(uint64_t (*r)[8]);
+ 
+ #include "arm_acle.h"

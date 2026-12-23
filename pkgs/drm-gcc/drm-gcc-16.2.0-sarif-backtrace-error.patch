@@ -1,0 +1,31 @@
+--- a/gcc/diagnostics/sarif-sink.cc
++++ b/gcc/diagnostics/sarif-sink.cc
+@@ -1840,6 +1840,14 @@
+     free (alc);
+ 
+   return 0;
++}
++
++/* Backtraces are optional.  Avoid issuing another diagnostic while
++   reporting an internal compiler error if libbacktrace fails.  */
++
++static void
++sarif_bt_error (void *, const char *, int)
++{
+ }
+ 
+ /* Attempt to generate a JSON object representing a backtrace,
+@@ -1851,11 +1859,11 @@
+   auto frames_arr = std::make_unique<json::array> ();
+ 
+   backtrace_state *state = nullptr;
+-  state = backtrace_create_state (nullptr, 0, nullptr, nullptr);
++  state = backtrace_create_state (nullptr, 0, sarif_bt_error, nullptr);
+   bt_closure closure (*this, frames_arr.get ());
+   const int frames_to_skip = 5;
+   if (state != nullptr)
+-    backtrace_full (state, frames_to_skip, bt_callback, nullptr,
++    backtrace_full (state, frames_to_skip, bt_callback, sarif_bt_error,
+ 		    (void *) &closure);
+ 
+   if (frames_arr->size () == 0)

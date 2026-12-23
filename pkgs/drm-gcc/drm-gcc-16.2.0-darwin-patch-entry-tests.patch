@@ -1,0 +1,61 @@
+--- a/gcc/testsuite/gcc.target/aarch64/pr92424-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr92424-1.c
+@@ -1,5 +1,8 @@
+-/* { dg-do "compile" } */
++/* { dg-do compile { target { ! *-*-darwin* } } } */
++/* { dg-do assemble { target *-*-darwin* } } */
+ /* { dg-options "-O1" } */
++/* Select the separate AUTIASP and RET sequence on Darwin.  */
++/* { dg-additional-options "-march=armv8-a -save-temps" { target *-*-darwin* } } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+ /* Note: this test only checks the instructions in the function bodies,
+--- a/gcc/testsuite/gcc.target/aarch64/pr92424-2.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr92424-2.c
+@@ -1,5 +1,8 @@
+-/* { dg-do "compile" } */
++/* { dg-do compile { target { ! *-*-darwin* } } } */
++/* { dg-do assemble { target *-*-darwin* } } */
+ /* { dg-options "-O1" } */
++/* Select the separate AUTIASP and RET sequence on Darwin.  */
++/* { dg-additional-options "-march=armv8-a -save-temps" { target *-*-darwin* } } */
+ 
+ /* Test the placement of the .LPFE0 label.  */
+ 
+@@ -9,4 +12,5 @@
+ f10_bti ()
+ {
+ }
+-/* { dg-final { scan-assembler "hint\t34 // bti c\n.*\.LPFE0:\n\tnop\n.*\tret\n" } } */
++/* { dg-final { scan-assembler "hint\t34 // bti c\n.*\.LPFE0:\n\tnop\n.*\tret\n" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler "hint\t34 // bti c\n.*LPFE0:\n\tnop\n.*\tret\n" { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/pr92424-3.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr92424-3.c
+@@ -1,5 +1,8 @@
+-/* { dg-do "compile" } */
++/* { dg-do compile { target { ! *-*-darwin* } } } */
++/* { dg-do assemble { target *-*-darwin* } } */
+ /* { dg-options "-O1" } */
++/* Select the separate AUTIASP and RET sequence on Darwin.  */
++/* { dg-additional-options "-march=armv8-a -save-temps" { target *-*-darwin* } } */
+ 
+ /* Test the placement of the .LPFE0 label.  */
+ 
+@@ -9,4 +12,5 @@
+ f10_pac ()
+ {
+ }
+-/* { dg-final { scan-assembler "hint\t34 // bti c\n.*\.LPFE0:\n\tnop\n.*\thint\t25 // paciasp\n.*\thint\t29 // autiasp\n.*\tret\n" } } */
++/* { dg-final { scan-assembler "hint\t34 // bti c\n.*\.LPFE0:\n\tnop\n.*\thint\t25 // paciasp\n.*\thint\t29 // autiasp\n.*\tret\n" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler "hint\t34 // bti c\n.*LPFE0:\n\tnop\n.*\thint\t25 // paciasp\n.*\thint\t29 // autiasp\n.*\tret\n" { target *-*-darwin* } } } */
+--- a/gcc/testsuite/lib/scanasm.exp
++++ b/gcc/testsuite/lib/scanasm.exp
+@@ -957,7 +957,7 @@
+ 	# example).
+ 	set up_config(fluff) {^\s*(?://)}
+     } elseif { [istarget *-*-darwin*] } {
+-	set up_config(fluff) {^\s*(?:\.|//|@|#)|^L[ABCESV]}
++	set up_config(fluff) {^\s*(?:\.|//|@|#)|^L[ABCESV]|^(?:LPFE|lpatch_record)[0-9]+:$}
+     } elseif { [istarget s390*-*-*] } {
+ 	# Additionally to the defaults skip lines beginning with a # resulting
+ 	# from inline asm.

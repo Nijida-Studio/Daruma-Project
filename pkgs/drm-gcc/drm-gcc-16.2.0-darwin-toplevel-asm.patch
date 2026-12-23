@@ -1,0 +1,19 @@
+--- a/gcc/testsuite/c-c++-common/toplevel-asm-1.c
++++ b/gcc/testsuite/c-c++-common/toplevel-asm-1.c
+@@ -17,6 +17,11 @@
+      :: "i" (sizeof (struct S)),
+ 	"i" (__builtin_offsetof (struct S, c)),
+ 	"i" (E1),
++#if defined (__APPLE__) && defined (__aarch64__)
++	"S" (foo),
++	"S" (v),
++	"S" (v));
++#else
+ 	"s" (foo),
+ 	"i" (v),
+ /* Not all targets can satisfy "m" even in non-pic code.  */
+@@ -28,3 +33,4 @@
+      : "=m" (v[16])
+      : "m" (v[41]));
+ #endif
++#endif

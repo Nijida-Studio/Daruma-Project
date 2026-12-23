@@ -1,0 +1,84 @@
+--- a/gcc/testsuite/gcc.target/aarch64/pr70120-2.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr70120-2.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-skip-if "Darwin does not support -mcmodel=large" { *-*-darwin* } } */
+ /* { dg-require-effective-target lp64 } */
+ /* { dg-options "-Og -freorder-functions -g3 -mcmodel=large -fno-pie" } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/pr78733.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr78733.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-skip-if "Darwin does not support -mcmodel=large" { *-*-darwin* } } */
+ /* { dg-options "-O2 -mcmodel=large -mpc-relative-literal-loads -fno-pie" } */
+ /* { dg-require-effective-target lp64 } */
+ /* { dg-skip-if "-mcmodel=large, no support for -fpic" { aarch64-*-* }  { "-fpic" } { "" } } */
+--- a/gcc/testsuite/gcc.target/aarch64/pr79041-2.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr79041-2.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-skip-if "Darwin does not support -mcmodel=large" { *-*-darwin* } } */
+ /* { dg-options "-O2 -mcmodel=large -mpc-relative-literal-loads -fno-pie" } */
+ /* { dg-require-effective-target lp64 } */
+ /* { dg-skip-if "-mcmodel=large, no support for -fpic" { aarch64-*-* }  { "-fpic" } { "" } } */
+--- a/gcc/testsuite/gcc.target/aarch64/pr94530.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr94530.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-skip-if "Darwin does not support -mcmodel=large" { *-*-darwin* } } */
+ /* { dg-require-effective-target lp64 } */
+ /* { dg-options "-Os -mcpu=falkor -mpc-relative-literal-loads -mcmodel=large -fno-pie" } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/reload-valid-spoff.c
++++ b/gcc/testsuite/gcc.target/aarch64/reload-valid-spoff.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-skip-if "Darwin does not support -mcmodel=large" { *-*-darwin* } } */
+ /* { dg-require-effective-target lp64 } */
+ /* { dg-options "-O2 -mcmodel=large -fno-builtin -fno-pie" }  */
+ /* { dg-skip-if "-mcmodel=large -fPIC not currently supported" { aarch64-*-* }  { "-fPIC" } { "" } } */
+--- a/gcc/testsuite/gcc.target/aarch64/pr78255.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr78255.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-skip-if "Darwin does not support -mcmodel=tiny" { *-*-darwin* } } */
+ /* { dg-options "-O2 -mcmodel=tiny" } */
+ 
+ extern int bar (void *);
+--- a/gcc/testsuite/gcc.target/aarch64/pr78561.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr78561.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-skip-if "Darwin does not support -mcmodel=tiny" { *-*-darwin* } } */
+ /* { dg-options "-Og -O3 -mcmodel=tiny" } */
+ 
+ int
+--- a/gcc/testsuite/gcc.target/aarch64/symbol-range-tiny.c
++++ b/gcc/testsuite/gcc.target/aarch64/symbol-range-tiny.c
+@@ -1,4 +1,5 @@
+ /* { dg-do link } */
++/* { dg-skip-if "Darwin does not support -mcmodel=tiny" { *-*-darwin* } } */
+ /* { dg-options "-O3 -save-temps -mcmodel=tiny" } */
+ 
+ char fixed_regs[0x00080000];
+diff --git a/gcc/testsuite/gcc.target/aarch64/darwin-cmodel-large.c b/gcc/testsuite/gcc.target/aarch64/darwin-cmodel-large.c
+new file mode 100644
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/aarch64/darwin-cmodel-large.c
+@@ -0,0 +1,5 @@
++/* { dg-do compile { target *-*-darwin* } } */
++/* { dg-options "-mcmodel=large" } */
++/* { dg-message "sorry, unimplemented: code model 'large' not supported yet" "" { target *-*-* } 0 } */
++
++int i;
+diff --git a/gcc/testsuite/gcc.target/aarch64/darwin-cmodel-tiny.c b/gcc/testsuite/gcc.target/aarch64/darwin-cmodel-tiny.c
+new file mode 100644
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/aarch64/darwin-cmodel-tiny.c
+@@ -0,0 +1,5 @@
++/* { dg-do compile { target *-*-darwin* } } */
++/* { dg-options "-mcmodel=tiny" } */
++/* { dg-message "sorry, unimplemented: code model 'tiny' is not supported on Darwin platforms" "" { target *-*-* } 0 } */
++
++int i;

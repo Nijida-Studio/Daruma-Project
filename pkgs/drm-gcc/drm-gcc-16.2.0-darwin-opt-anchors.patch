@@ -1,0 +1,14 @@
+--- a/gcc/config/aarch64/aarch64.cc
++++ b/gcc/config/aarch64/aarch64.cc
+@@ -20705,6 +20705,11 @@
+ aarch64_override_options_after_change (void)
+ {
+   aarch64_override_options_after_change_1 (&global_options);
++#if TARGET_MACHO
++  /* Keep the Darwin default when an optimize attribute resets options.  */
++  if (!global_options_set.x_flag_section_anchors)
++    flag_section_anchors = 0;
++#endif
+ }
+ 
+ /* Implement the TARGET_OFFLOAD_OPTIONS hook.  */

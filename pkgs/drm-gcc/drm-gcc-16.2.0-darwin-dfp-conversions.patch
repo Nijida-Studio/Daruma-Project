@@ -1,0 +1,52 @@
+--- a/gcc/testsuite/gcc.dg/torture/convert-dfp-2.c
++++ b/gcc/testsuite/gcc.dg/torture/convert-dfp-2.c
+@@ -38,9 +38,17 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\t__bid_truncsdhf} 2 { target { dfp_bid } } } } */
+-/* { dg-final { scan-assembler-times {\t__bid_truncddhf} 2 { target { dfp_bid } } } } */
+-/* { dg-final { scan-assembler-times {\t__bid_truncddsd2} 2 { target { dfp_bid } } } } */
+-/* { dg-final { scan-assembler-times {\t__bid_trunctdhf} 2 { target { dfp_bid } } } } */
+-/* { dg-final { scan-assembler-times {\t__bid_trunctdsd2} 2 { target { dfp_bid } } } } */
+-/* { dg-final { scan-assembler-times {\t__bid_trunctddd2} 2 { target { dfp_bid } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_truncsdhf} 2 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_truncddhf} 2 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_truncddsd2} 2 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_trunctdhf} 2 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_trunctdsd2} 2 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_trunctddd2} 2 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++
++/* On Darwin, count calls to the Mach-O symbols directly.  */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_truncsdhf\M} 1 { target { dfp_bid && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_truncddhf\M} 1 { target { dfp_bid && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_truncddsd2\M} 1 { target { dfp_bid && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_trunctdhf\M} 1 { target { dfp_bid && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_trunctdsd2\M} 1 { target { dfp_bid && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_trunctddd2\M} 1 { target { dfp_bid && aarch64*-*-darwin* } } } } */
+--- a/gcc/testsuite/gcc.dg/torture/convert-dfp.c
++++ b/gcc/testsuite/gcc.dg/torture/convert-dfp.c
+@@ -56,9 +56,17 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\t__bid_extendsddd2} 3 { target { dfp_bid } } } } */
+-/* { dg-final { scan-assembler-times {\t__bid_extendsdtd2} 3 { target { dfp_bid } } } } */
+-/* { dg-final { scan-assembler-times {\t__bid_extendddtd2} 3 { target { dfp_bid } } } } */
+-/* { dg-final { scan-assembler-times {\t__bid_extendhfsd} 2 { target { dfp_bid } } } } */
+-/* { dg-final { scan-assembler-times {\t__bid_extendhfdd} 2 { target { dfp_bid } } } } */
+-/* { dg-final { scan-assembler-times {\t__bid_extendhftd} 2 { target { dfp_bid } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_extendsddd2} 3 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_extendsdtd2} 3 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_extendddtd2} 3 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_extendhfsd} 2 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_extendhfdd} 2 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-assembler-times {\t__bid_extendhftd} 2 { target { dfp_bid && { ! aarch64*-*-darwin* } } } } } */
++
++/* On Darwin, count calls to the Mach-O symbols directly.  */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_extendsddd2\M} 2 { target { dfp_bid && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_extendsdtd2\M} 2 { target { dfp_bid && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_extendddtd2\M} 2 { target { dfp_bid && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_extendhfsd\M} 1 { target { dfp_bid && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_extendhfdd\M} 1 { target { dfp_bid && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tbl\t___bid_extendhftd\M} 1 { target { dfp_bid && aarch64*-*-darwin* } } } } */

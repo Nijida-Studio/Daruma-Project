@@ -1,0 +1,21 @@
+--- a/gcc/testsuite/gcc.target/aarch64/memtag/basic-3.c
++++ b/gcc/testsuite/gcc.target/aarch64/memtag/basic-3.c
+@@ -20,9 +20,14 @@
+ /* { dg-final { scan-assembler-times {\tirg\t} 1 } } */
+ /* { dg-final { scan-assembler-times {\taddg\t...?} 2 } } */
+ /* { dg-final { scan-assembler-times {\tsubg\t...?} 3 } } */
+-/* { dg-final { scan-assembler-times {\tstg\t...?, \[sp, 48\]\n} 1 } } */
+-/* { dg-final { scan-assembler-times {\tst2g\t...?, \[sp, 32\]\n} 1 } } */
+-/* { dg-final { scan-assembler-times {\tstg\t...?, \[sp, 32\]\n} 1 } } */
+-/* { dg-final { scan-assembler-times {\tstg\t...?, \[sp, 64\]\n} 2 } } */
++/* { dg-final { scan-assembler-times {\tstg\t...?, \[sp, 48\]\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tstg\t...?, \[x29, 48\]\n} 1 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {\tst2g\t...?, \[sp, 32\]\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tst2g\t...?, \[x29, 32\]\n} 1 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {\tstg\t...?, \[sp, 32\]\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tstg\t...?, \[x29, 32\]\n} 1 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {\tstg\t...?, \[sp, 64\]\n} 2 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tstg\t...?, \[x29, 64\]\n} 2 { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler-times {\tstp\tx19, x20, \[sp, 16\]\n} 1 } } */
+ /* { dg-final { scan-assembler-times {\tstp\tx29, x30, \[sp, -80]!\n} 1 } } */
++/* { dg-final { scan-assembler-times {\tmov\tx29, sp\n} 1 { target *-*-darwin* } } } */

@@ -1,0 +1,44 @@
+--- a/gcc/config/aarch64/aarch64.cc
++++ b/gcc/config/aarch64/aarch64.cc
+@@ -8119,7 +8119,9 @@
+ 
+       gcc_checking_assert (arg.named == pcum->named_p);
+       pcum->darwinpcs_arg_padding = BITS_PER_UNIT;
+-      if (!pcum->named_p
++      /* Match Apple Clang's full stack slot for scalar __mfp8.  */
++      bool mf8_p = type && TYPE_MAIN_VARIANT (type) == aarch64_mfp8_type_node;
++      if (!pcum->named_p || mf8_p
+ 	  || TREE_CODE (type) == COMPLEX_TYPE
+ 	  || (TREE_CODE (type) == RECORD_TYPE
+ 	      && !is_ha && !SCALAR_FLOAT_MODE_P (pcum->aapcs_vfp_rmode))
+@@ -8129,7 +8131,7 @@
+ 	  pcum->darwinpcs_sub_word_offset = 0;
+ 	  pcum->darwinpcs_sub_word_pos = 0;
+ 	  pcum->darwinpcs_arg_boundary = MAX (alignment, PARM_BOUNDARY);
+-	  if (!pcum->named_p)
++	  if (!pcum->named_p || mf8_p)
+ 	    pcum->darwinpcs_arg_padding = PARM_BOUNDARY;
+ 	  return;
+ 	}
+@@ -8491,7 +8493,8 @@
+   bool is_ha;
+   aarch64_vfp_is_call_or_return_candidate (mode, type, &comp_mode, &nregs,
+ 					   &is_ha, /*silent*/true);
+-  bool no_pack = (TREE_CODE (type) == COMPLEX_TYPE
++  bool no_pack = (TYPE_MAIN_VARIANT (type) == aarch64_mfp8_type_node
++      || TREE_CODE (type) == COMPLEX_TYPE
+       || (TREE_CODE (type) == RECORD_TYPE
+ 	  && !is_ha && !SCALAR_FLOAT_MODE_P (comp_mode))
+       || TREE_CODE (type) == UNION_TYPE);
+@@ -8533,7 +8536,10 @@
+ gcc_checking_assert (last_named_p == pcum->last_named_p);
+ 
+   unsigned boundary = BITS_PER_UNIT;
+-  if (last_named_p && pcum->darwinpcs_sub_word_pos > 0)
++  if (TARGET_MACHO && !pcum->aapcs_reg && type
++      && TYPE_MAIN_VARIANT (type) == aarch64_mfp8_type_node)
++    boundary = PARM_BOUNDARY;
++  else if (last_named_p && pcum->darwinpcs_sub_word_pos > 0)
+     {
+       /* Round the last named arg to the start of the next stack slot.  */
+       if (pcum->darwinpcs_sub_word_pos <= 4)

@@ -1,0 +1,136 @@
+--- a/gcc/testsuite/gcc.target/aarch64/gcspopm-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/gcspopm-1.c
+@@ -26,11 +26,22 @@
+ }
+ 
+ /*
+-**foo3:
++**foo3: { target { ! *-*-darwin* } }
+ **	mov	x16, 1
+ **	hint	40 // chkfeat x16
+ **	cbz	x16, .*
+ **	ret
++**	mov	x0, (0|x16)
++**	sysl	x0, #3, c7, c7, #1 // gcspopm
++**	ret
++*/
++/*
++**foo3: { target *-*-darwin* }
++**	mov	x16, 1
++**	hint	40 // chkfeat x16
++**	cbz	x16, L([0-9]+)
++**	ret
++**L\1:
+ **	mov	x0, (0|x16)
+ **	sysl	x0, #3, c7, c7, #1 // gcspopm
+ **	ret
+--- a/gcc/testsuite/gcc.target/aarch64/gcsss-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/gcsss-1.c
+@@ -29,11 +29,23 @@
+ }
+ 
+ /*
+-**foo3:
++**foo3: { target { ! *-*-darwin* } }
+ **	mov	x16, 1
+ **	hint	40 // chkfeat x16
+ **	cbz	x16, .*
+ **	ret
++**	sys	#3, c7, c7, #2, x0 // gcsss1
++**	mov	x0, (0|x16)
++**	sysl	x0, #3, c7, c7, #3 // gcsss2
++**	ret
++*/
++/*
++**foo3: { target *-*-darwin* }
++**	mov	x16, 1
++**	hint	40 // chkfeat x16
++**	cbz	x16, L([0-9]+)
++**	ret
++**L\1:
+ **	sys	#3, c7, c7, #2, x0 // gcsss1
+ **	mov	x0, (0|x16)
+ **	sysl	x0, #3, c7, c7, #3 // gcsss2
+--- a/gcc/testsuite/gcc.target/aarch64/pr94697.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr94697.c
+@@ -7,7 +7,13 @@
+ void *addr;
+ 
+ /*
+-** foo:
++** foo: { target { ! *-*-darwin* } }
++**	hint	(25|34|38) // (paciasp|bti c|bti jc)
++**	...
++*/
++/*
++** foo: { target *-*-darwin* }
++**L[0-9]+:
+ **	hint	(25|34|38) // (paciasp|bti c|bti jc)
+ **	...
+ */
+--- a/gcc/testsuite/gcc.target/aarch64/bic-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/bic-1.c
+@@ -18,10 +18,15 @@
+ }
+ 
+ /*
+-**func2:
++**func2: { target { ! *-*-darwin* } }
+ **	bic	w([0-9]+), w1, w0
+ **	and	w0, w\1, 255
+ **      ret
++*/
++/*
++**func2: { target *-*-darwin* }
++**	bic	w0, w1, w0
++**	ret
+ */
+ unsigned func2(bool a, bool b)
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/mops_4.c
++++ b/gcc/testsuite/gcc.target/aarch64/mops_4.c
+@@ -115,8 +115,17 @@
+ }
+ 
+ /*
+-** set2:
++** set2: { target { ! *-*-darwin* } }
+ **	ldrb	w([0-9]+), \[x1\]
++**	setp	\[x0\]!, x2!, x\1
++**	setm	\[x0\]!, x2!, x\1
++**	sete	\[x0\]!, x2!, x\1
++**	strb	w\1, \[x3\]
++**	ret
++*/
++/*
++** set2: { target *-*-darwin* }
++**	ldrsb	w([0-9]+), \[x1\]
+ **	setp	\[x0\]!, x2!, x\1
+ **	setm	\[x0\]!, x2!, x\1
+ **	sete	\[x0\]!, x2!, x\1
+--- a/gcc/testsuite/gcc.target/aarch64/atomic_store_with_stshh.c
++++ b/gcc/testsuite/gcc.target/aarch64/atomic_store_with_stshh.c
+@@ -154,13 +154,22 @@
+ }
+ 
+ /*
+-** testFun10:
++** testFun10: { target { ! *-*-darwin* } }
+ ** ...
+ **	add	(x[0-9]+), \1, 1
+ **	mov	(w[0-9]+), 7
+ **	stshh	strm
+ **	strb	\2, \[\1\]
+ ** ...
++*/
++/*
++** testFun10: { target *-*-darwin* }
++**	mov	(w[0-9]+), 7
++**	adrp	(x[0-9]+), _buf@PAGE\+1
++**	add	\2, \2, _buf@PAGEOFF\+1;
++**	stshh	strm
++**	strb	\1, \[\2\]
++**	ret
+ */
+ static char buf[8];
+ void

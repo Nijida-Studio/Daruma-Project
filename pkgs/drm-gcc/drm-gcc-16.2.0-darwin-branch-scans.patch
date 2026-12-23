@@ -1,0 +1,53 @@
+--- a/gcc/testsuite/gcc.target/aarch64/inline-lrint_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/inline-lrint_1.c
+@@ -15,4 +15,4 @@
+ 
+ /* { dg-final { scan-assembler-times "frintx\t\[d,s\]\[0-9\]+, \[d,s\]\[0-9\]+" 6 } } */
+ /* { dg-final { scan-assembler-times "fcvtzs\tx\[0-9\]+, \[d,s\]\[0-9\]+" 6 } } */
+-/* { dg-final { scan-assembler-not "bl"    } } */
++/* { dg-final { scan-assembler-not {(?:^|\n)[ \t]+blr?[ \t]}    } } */
+--- a/gcc/testsuite/gcc.target/aarch64/pr116358.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr116358.c
+@@ -12,4 +12,4 @@
+   return d;
+ }
+ 
+-/* { dg-final { scan-assembler-not "bl" } } */
++/* { dg-final { scan-assembler-not {(?:^|\n)[ \t]+blr?[ \t]} } } */
+--- a/gcc/testsuite/gcc.target/aarch64/pr97535.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr97535.c
+@@ -13,4 +13,5 @@
+ 
+ /* At any optimization level this should be a function call
+    and not inlined.  */
+-/* { dg-final { scan-assembler "bl\tmemcpy" } } */
++/* { dg-final { scan-assembler "bl\tmemcpy" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler "bl\t_memcpy" { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/pr113552.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr113552.c
+@@ -14,4 +14,5 @@
+       }
+ }
+ 
+-/* { dg-final { scan-assembler-times {bl\t_ZGVnN2v_cos} 6 } } */
++/* { dg-final { scan-assembler-times {bl\t_ZGVnN2v_cos} 6 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {bl\t__ZGVnN2v_cos} 6 { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/vect-simd-clone-2.c
++++ b/gcc/testsuite/gcc.target/aarch64/vect-simd-clone-2.c
+@@ -10,4 +10,5 @@
+     a[i] = (int) (fn3 (b[i], c[i]) + c[i]);
+ }
+ 
+-/* { dg-final { scan-assembler {\s+_ZGVsMxvv_fn3\n} } } */
++/* { dg-final { scan-assembler {\s+_ZGVsMxvv_fn3\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\s+__ZGVsMxvv_fn3\n} { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/vect-simd-clone-4.c
++++ b/gcc/testsuite/gcc.target/aarch64/vect-simd-clone-4.c
+@@ -11,5 +11,6 @@
+     a[i] = fn3 (c[i]);
+ }
+ 
+-/* { dg-final { scan-assembler {\s+_ZGVsMxv_fn3\n} } } */
++/* { dg-final { scan-assembler {\s+_ZGVsMxv_fn3\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\s+__ZGVsMxv_fn3\n} { target *-*-darwin* } } } */
+ 

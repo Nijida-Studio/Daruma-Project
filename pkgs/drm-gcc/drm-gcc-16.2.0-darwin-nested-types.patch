@@ -1,0 +1,10 @@
+--- a/gcc/testsuite/g++.dg/debug/dwarf2/nested-4.C
++++ b/gcc/testsuite/g++.dg/debug/dwarf2/nested-4.C
+@@ -1,6 +1,6 @@
+ // PR debug/53235
+ // { dg-options "-gdwarf-4 -fdebug-types-section" }
+-// { dg-final { scan-assembler-times "debug_types" 2 { xfail { powerpc-ibm-aix* || { *-*-darwin* || { *-*-solaris2.* && { comdat_group && { ! gas } } } } } } } }
++// { dg-final { scan-assembler-times "debug_types" 2 { xfail { powerpc-ibm-aix* || { { *-*-darwin* && { ! aarch64-*-darwin* } } || { *-*-solaris2.* && { comdat_group && { ! gas } } } } } } } }
+ 
+ namespace E {
+   class O {};

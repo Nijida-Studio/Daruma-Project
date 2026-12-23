@@ -1,0 +1,56 @@
+--- a/gcc/testsuite/g++.dg/cpp23/ext-floating4.C
++++ b/gcc/testsuite/g++.dg/cpp23/ext-floating4.C
+@@ -2,7 +2,7 @@
+ // Variant of ext-floating3.C test with different specific assumptions
+ // about float, double, long double.
+ // float, double and long double are assumed to be IEEE 754 single, double
+-// and quad.
++// and quad, except that AArch64 Darwin uses binary64 for long double.
+ // { dg-do compile { target { c++23 && { aarch64*-*-* powerpc64le*-*-linux* riscv*-*-* s390*-*-* sparc*-*-linux* } } } }
+ // { dg-options "" }
+ // { dg-additional-options "-mlong-double-128" { target s390*-*-* sparc*-*-linux* } }
+@@ -10,11 +10,19 @@
+ 
+ #include "ext-floating.h"
+ 
++#if defined(__APPLE__) && defined(__aarch64__)
++# define LD_EXP __FLT64_MAX_EXP__
++# define LD_DIG __FLT64_MANT_DIG__
++#else
++# define LD_EXP __FLT128_MAX_EXP__
++# define LD_DIG __FLT128_MANT_DIG__
++#endif
++
+ #if !defined(__STDCPP_FLOAT32_T__) \
+     || !defined(__STDCPP_FLOAT64_T__) || !defined(__STDCPP_FLOAT128_T__) \
+     || __FLT_MAX_EXP__ != __FLT32_MAX_EXP__ || __FLT_MANT_DIG__ != __FLT32_MANT_DIG__ \
+     || __DBL_MAX_EXP__ != __FLT64_MAX_EXP__ || __DBL_MANT_DIG__ != __FLT64_MANT_DIG__ \
+-    || __LDBL_MAX_EXP__ != __FLT128_MAX_EXP__ || __LDBL_MANT_DIG__ != __FLT128_MANT_DIG__
++    || __LDBL_MAX_EXP__ != LD_EXP || __LDBL_MANT_DIG__ != LD_DIG
+ #error Unexpected set of floating point types
+ #endif
+ 
+@@ -85,7 +93,10 @@
+ #endif
+   static_assert (bar (f32x) == 3);
+   static_assert (bar (f64x) == 4);
+-  static_assert (bar (f128x) == 5);
++  static_assert (bar (f128x) == 5); // { dg-error "no matching function for call to .bar.const std::float128_t" "" { target aarch64*-*-darwin* } }
++  // { dg-warning "converting to 'float' from 'const std::float128_t'" "" { target aarch64*-*-darwin* } .-1 }
++  // { dg-warning "converting to 'double' from 'const std::float128_t'" "" { target aarch64*-*-darwin* } .-2 }
++  // { dg-warning "converting to 'long double' from 'const std::float128_t'" "" { target aarch64*-*-darwin* } .-3 }
+   static_assert (bar (fx) == 3);
+   static_assert (bar (dx) == 4);
+   static_assert (bar (ldx) == 5);
+@@ -110,7 +121,10 @@
+ #endif
+   static_assert (fred (f32x) == 13);
+   static_assert (fred (f64x) == 12);
+-  static_assert (fred (f128x) == 11);
++  static_assert (fred (f128x) == 11); // { dg-error "no matching function for call to .fred.const std::float128_t" "" { target aarch64*-*-darwin* } }
++  // { dg-warning "converting to 'float' from 'const std::float128_t'" "" { target aarch64*-*-darwin* } .-1 }
++  // { dg-warning "converting to 'double' from 'const std::float128_t'" "" { target aarch64*-*-darwin* } .-2 }
++  // { dg-warning "converting to 'long double' from 'const std::float128_t'" "" { target aarch64*-*-darwin* } .-3 }
+   static_assert (fred (fx) == 13);
+   static_assert (fred (dx) == 12);
+   static_assert (fred (ldx) == 11);

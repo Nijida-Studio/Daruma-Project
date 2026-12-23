@@ -1,0 +1,32 @@
+--- a/gcc/testsuite/gcc.target/aarch64/pr104689.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr104689.c
+@@ -70,9 +70,14 @@
+ void unusual_no_pac_ret (void *);
+ 
+ asm(""
++#ifdef __APPLE__
++".globl _unusual_pac_ret\n"
++"_unusual_pac_ret:\n"
++#else
+ ".global unusual_pac_ret\n"
+ ".type unusual_pac_ret, %function\n"
+ "unusual_pac_ret:\n"
++#endif
+ "	.cfi_startproc\n"
+ "	" SET_RA_STATE_0 "\n"
+ "	hint	25 // paciasp\n"
+@@ -93,9 +98,14 @@
+ "	.cfi_endproc\n");
+ 
+ asm(""
++#ifdef __APPLE__
++".globl _unusual_no_pac_ret\n"
++"_unusual_no_pac_ret:\n"
++#else
+ ".global unusual_no_pac_ret\n"
+ ".type unusual_no_pac_ret, %function\n"
+ "unusual_no_pac_ret:\n"
++#endif
+ "	.cfi_startproc\n"
+ "	" SET_RA_STATE_0 "\n"
+ "	stp	x29, x30, [sp, -16]!\n"

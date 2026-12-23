@@ -1,0 +1,20 @@
+--- a/gcc/testsuite/gcc.target/aarch64/target_attr_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/target_attr_1.c
+@@ -10,5 +10,5 @@
+   return a + 1;
+ }
+ 
+-/* { dg-final { scan-assembler "//.tune cortex-a72.cortex-a53" } } */
++/* { dg-final { scan-assembler "(?://|;)\\.tune cortex-a72.cortex-a53" } } */
+ /* { dg-final { scan-assembler-not "thunderx" } } */
+--- a/gcc/testsuite/gcc.target/aarch64/target_attr_7.c
++++ b/gcc/testsuite/gcc.target/aarch64/target_attr_7.c
+@@ -19,6 +19,6 @@
+   return a - bar (a);
+ }
+ 
+-/* { dg-final { scan-assembler-times "//.tune xgene1" 1 } } */
+-/* { dg-final { scan-assembler-times "//.tune cortex-a53" 1 } } */
++/* { dg-final { scan-assembler-times "(?://|;)\\.tune xgene1" 1 } } */
++/* { dg-final { scan-assembler-times "(?://|;)\\.tune cortex-a53" 1 } } */
+ /* { dg-final { scan-assembler-not "thunderx" } } */

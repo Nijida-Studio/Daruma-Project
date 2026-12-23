@@ -1,0 +1,99 @@
+--- a/gcc/config/aarch64/aarch64.cc
++++ b/gcc/config/aarch64/aarch64.cc
+@@ -26953,6 +26953,58 @@
+     }
+ }
+ 
++#if TARGET_MACHO
++/* Give patch records independent Mach-O atoms.  Coalesce the private
++   atoms of weak definitions along with the function.  */
++static void
++aarch64_darwin_patch_atom (FILE *file, const char *kind)
++{
++  if (!DECL_WEAK (current_function_decl))
++    {
++      fprintf (file, "lpatch_%s%d:\n", kind, current_function_funcdef_no);
++      return;
++    }
++
++  const char *name = IDENTIFIER_POINTER (DECL_ASSEMBLER_NAME (current_function_decl));
++  char *atom = concat (name, "$$patch_", kind, NULL);
++  fputs ("\t.private_extern ", file);
++  assemble_name (file, atom);
++  fputs ("\n\t.weak_definition ", file);
++  assemble_name (file, atom);
++  fputc ('\n', file);
++  assemble_name (file, atom);
++  fputs (":\n", file);
++  free (atom);
++}
++
++/* Keep pre-entry NOPs in the function atom.  For weak definitions
++   anchor the address locally so an overriding strong definition
++   cannot redirect a patch record into uninstrumented code.  */
++static void
++aarch64_darwin_patch_anchor (FILE *file)
++{
++  aarch64_darwin_patch_atom (file, "prefix");
++  fputs ("\t.alt_entry ", file);
++  assemble_name (file, IDENTIFIER_POINTER (DECL_ASSEMBLER_NAME (current_function_decl)));
++  fputc ('\n', file);
++}
++
++/* The generic section name is not a Mach-O segment,section pair.
++   Keep each record live only when its code survives dead stripping.  */
++static void
++aarch64_darwin_patch_record (FILE *file)
++{
++  section *previous = in_section;
++  switch_to_section (get_section ("__DATA,__patch_entries,regular,live_support",
++				  SECTION_WRITE, NULL_TREE));
++  assemble_align (POINTER_SIZE);
++  aarch64_darwin_patch_atom (file, "record");
++  fprintf (file, "\t.quad\tLPFE%d\n", current_function_funcdef_no);
++  switch_to_section (previous);
++  fprintf (file, "LPFE%d:\n", current_function_funcdef_no);
++}
++#endif
++
+ /* Implement ASM_DECLARE_FUNCTION_NAME.  Output the ISA features used
+    by the function fndecl.  */
+ 
+@@ -26980,6 +27032,8 @@
+   if ((TREE_STATIC (fndecl) && !TREE_PUBLIC (fndecl))
+        || DECL_INITIAL (fndecl))
+     (* targetm.encode_section_info) (fndecl, DECL_RTL (fndecl), false);
++  if (DECL_WEAK (fndecl) && crtl->patch_area_size && !crtl->patch_area_entry)
++    aarch64_darwin_patch_anchor (stream);
+   ASM_OUTPUT_FUNCTION_LABEL (stream, name, fndecl);
+ 
+   cfun->machine->label_is_assembled = true;
+@@ -27016,6 +27070,14 @@
+   if (!cfun->machine->label_is_assembled)
+     {
+       /* Emit the patching area before the entry label, if any.  */
++#if TARGET_MACHO
++      if (record_p)
++	{
++	  aarch64_darwin_patch_anchor (file);
++	  aarch64_darwin_patch_record (file);
++	  record_p = false;
++	}
++#endif
+       default_print_patchable_function_entry (file, patch_area_size,
+ 					      record_p);
+       return;
+@@ -27054,6 +27116,13 @@
+ void
+ aarch64_output_patchable_area (unsigned int patch_area_size, bool record_p)
+ {
++#if TARGET_MACHO
++  if (record_p)
++    {
++      aarch64_darwin_patch_record (asm_out_file);
++      record_p = false;
++    }
++#endif
+   default_print_patchable_function_entry (asm_out_file, patch_area_size,
+ 					  record_p);
+ }

@@ -1,0 +1,286 @@
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_1.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\n} 1 } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\n} 1 { target *-*-darwin* } } } */
+ 
+-/* Check to see if crc is output by default.  */
++/* Darwin does not need the explicit CRC assembler workaround.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_11.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_11.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\n} { target *-*-darwin* } } } */
+ 
+  /* FP is default on, no need to pass on to assembler.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_12.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_12.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\+fp16\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\+fp16\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+fp16\n} { target *-*-darwin* } } } */
+ 
+  /* fp16 not default, should be emitted.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_13.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_13.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\+fp16\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\+fp16\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+fp16\n} { target *-*-darwin* } } } */
+ 
+  /* FP is part of FP16, don't emit it.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_14.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_14.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\+fp16fml\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\+fp16fml\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+fp16fml\n} { target *-*-darwin* } } } */
+ 
+  /* fmp16fml is smallest option to emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_15.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_15.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\+fp16fml*\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\+fp16fml*\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+fp16fml\n} { target *-*-darwin* } } } */
+ 
+  /* fp included in fp16fml, only emit latter.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_16.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_16.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\+fp16fml\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+crc\+fp16fml\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+fp16fml\n} { target *-*-darwin* } } } */
+ 
+  /* fp16fml is smallest options to emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_17.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_17.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.2-a\+dotprod\+crc\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+dotprod\+crc\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.2-a\+dotprod\n} { target *-*-darwin* } } } */
+ 
+  /* dotprod needs to be emitted pre armv8.4.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_18.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_18.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\n} { target *-*-darwin* } } } */
+ 
+  /* dotprod is default in armv8.4-a, don't emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_19.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_19.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\n} { target *-*-darwin* } } } */
+ 
+  /* fp default, don't emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_2.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+crypto\n} 1 } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+crypto\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crypto\n} 1 { target *-*-darwin* } } } */
+ 
+ /* Check to see if crc and crypto are maintained if crypto specified.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_20.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_20.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+fp16\n} { target *-*-darwin* } } } */
+ 
+  /* fp16 smallest set to emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_21.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_21.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+fp16\n} { target *-*-darwin* } } } */
+ 
+  /* fp16 smallest set to emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_22.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_22.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+fp16\n} { target *-*-darwin* } } } */
+ 
+  /* fp16 smallest set to emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_23.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_23.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+fp16\n} { target *-*-darwin* } } } */
+ 
+  /* fp16 smallest set to emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_24.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_24.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+fp16\n} { target *-*-darwin* } } } */
+ 
+  /* fp16 smallest set to emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_25.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_25.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+fp16\n} { target *-*-darwin* } } } */
+ 
+  /* fp16 smallest set to emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_26.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_26.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+crc\+fp16\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\.arch armv8\.4-a\+fp16\n} { target *-*-darwin* } } } */
+ 
+  /* fp16 smallest set to emit.  */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_27.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_27.c
+@@ -6,4 +6,5 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+aes\+sha3\n} 1 } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+aes\+sha3\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+aes\+sha3\n} 1 { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_28.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_28.c
+@@ -6,4 +6,5 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\.arch armv9\.3\-a\+crc\+nopredres\+nomops\n} 1 } } */
++/* { dg-final { scan-assembler-times {\.arch armv9\.3\-a\+crc\+nopredres\+nomops\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\.arch armv9\.3\-a\+nopredres\+nomops\n} 1 { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_3.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_3.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+crypto\n} 1 } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+crypto\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crypto\n} 1 { target *-*-darwin* } } } */
+ 
+ /* Check if smallest set is maintained when outputting. */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_4.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_4.c
+@@ -6,7 +6,8 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+crypto\n} 1 } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+crypto\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crypto\n} 1 { target *-*-darwin* } } } */
+ 
+ /* Check if individual bits that make up a grouping is specified that only the
+    grouping is kept. */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_5.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_5.c
+@@ -6,7 +6,8 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+aes\n} 1 } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+aes\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+aes\n} 1 { target *-*-darwin* } } } */
+ 
+ /* Check if turning off feature bits works correctly and grouping is no
+    longer valid.   */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_6.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_6.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+aes\n} 1 } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+crc\+aes\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.2\-a\+aes\n} 1 { target *-*-darwin* } } } */
+ 
+ /* +crypto turns on +aes and +sha2, but +nosha2 disables +crypto.   */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_7.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_7.c
+@@ -6,6 +6,7 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\.arch armv8\.4\-a\+crc\n} 1 } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.4\-a\+crc\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.4\-a\n} 1 { target *-*-darwin* } } } */
+ 
+ /* Checking if enabling default features drops the superfluous bits.   */
+--- a/gcc/testsuite/gcc.target/aarch64/options_set_8.c
++++ b/gcc/testsuite/gcc.target/aarch64/options_set_8.c
+@@ -6,7 +6,8 @@
+   return 0;
+ }
+ 
+-/* { dg-final { scan-assembler-times {\.arch armv8\.4\-a\+crc\+nodotprod\n} 1 } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.4\-a\+crc\+nodotprod\n} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\.arch armv8\.4\-a\+nodotprod\n} 1 { target *-*-darwin* } } } */
+ 
+ /* Checking if trying to turn off default features propagates the commandline
+    option.  */

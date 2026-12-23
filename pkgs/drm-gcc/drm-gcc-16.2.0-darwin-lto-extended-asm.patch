@@ -1,0 +1,14 @@
+--- a/gcc/testsuite/gcc.dg/lto/toplevel-extended-asm-1_1.c
++++ b/gcc/testsuite/gcc.dg/lto/toplevel-extended-asm-1_1.c
+@@ -7,6 +7,11 @@
+ 
+ __attribute__((noipa))
+ static void privatized_fn() { asm volatile ("");}
++#if defined (__APPLE__) && defined (__aarch64__) && defined (__LP64__)
++/* Use an absolute symbolic address and a pointer-sized Mach-O relocation.  */
++asm(".data\n.p2align 3\n.quad %cc0\n.text" :: "S"(privatized_fn));
++#else
+ asm(".long %cc0" :: "s"(privatized_fn));
++#endif
+ 
+ void call_privatized_fn() { privatized_fn();}

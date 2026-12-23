@@ -1,0 +1,61 @@
+--- a/gcc/testsuite/gcc.target/aarch64/acle/data-intrinsics.c
++++ b/gcc/testsuite/gcc.target/aarch64/acle/data-intrinsics.c
+@@ -204,8 +204,14 @@
+ }
+ 
+ /*
+-** test_revsh:
++** test_revsh: { target { ! *-*-darwin* } }
+ **	rev16	w0, w0
++**	ret
++*/
++/*
++** test_revsh: { target *-*-darwin* }
++**	rev16	w0, w0
++**	sxth	w0, w0
+ **	ret
+ */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/acle/fp8.c
++++ b/gcc/testsuite/gcc.target/aarch64/acle/fp8.c
+@@ -130,8 +130,14 @@
+ }
+ 
+ /*
+-**test_read_fpmr_sysreg_asm_16:
++**test_read_fpmr_sysreg_asm_16: { target { ! *-*-darwin* } }
+ **	mrs	x0, fpmr
++**	ret
++*/
++/*
++**test_read_fpmr_sysreg_asm_16: { target *-*-darwin* }
++**	mrs	x0, fpmr
++**	and	w0, w0, 65535
+ **	ret
+ */
+ uint16_t
+@@ -143,8 +149,14 @@
+ }
+ 
+ /*
+-**test_read_fpmr_sysreg_asm_8:
++**test_read_fpmr_sysreg_asm_8: { target { ! *-*-darwin* } }
+ **	mrs	x0, fpmr
++**	ret
++*/
++/*
++**test_read_fpmr_sysreg_asm_8: { target *-*-darwin* }
++**	mrs	x0, fpmr
++**	and	w0, w0, 255
+ **	ret
+ */
+ uint8_t
+--- a/gcc/testsuite/gcc.target/aarch64/acle/fpmr-2.c
++++ b/gcc/testsuite/gcc.target/aarch64/acle/fpmr-2.c
+@@ -12,4 +12,5 @@
+       vst1q_f16(ap + 8*i, a);
+     }
+ }
+-/* { dg-final { scan-assembler "msr\tfpmr.*\n\.L2" } } */
++/* { dg-final { scan-assembler "msr\tfpmr.*\n\.L2" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {msr\tfpmr, x[0-9]+\nL2:} { target *-*-darwin* } } } */

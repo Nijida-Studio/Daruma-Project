@@ -1,0 +1,272 @@
+--- a/gcc/testsuite/g++.target/aarch64/bitfield-abi-warning-align16-O2-extra.C
++++ b/gcc/testsuite/g++.target/aarch64/bitfield-abi-warning-align16-O2-extra.C
+@@ -7,80 +7,87 @@
+ #include "bitfield-abi-warning.h"
+ 
+ /* In f1, f2, f4, f8, f16, f16p (and stdarg versions):  */
+-/* { dg-final { scan-assembler-times "and\tw0, w2, 1" 12 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w2, 1" 12 { target { ! *-*-darwin* } } } } */
+ /* In fp, f1p, f2p, f4p, f8p (and stdarg versions):  */
+-/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 10 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 10 { target { ! *-*-darwin* } } } } */
+ 
+ /* Bitfield parameter in registers.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target *-*-* } 47 } f1 */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target *-*-* } 48 } f2 */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target *-*-* } 49 } f4 */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target *-*-* } 50 } f8 */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 47 } f1 */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 48 } f2 */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 49 } f4 */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 50 } f8 */
+ 
+-/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target *-*-* } 53 }  fp */
+-/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target *-*-* } 54 } f1p */
+-/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target *-*-* } 55 } f2p */
+-/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target *-*-* } 56 } f4p */
+-/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target *-*-* } 57 } f8p */
++/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 53 }  fp */
++/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 54 } f1p */
++/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 55 } f2p */
++/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 56 } f4p */
++/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 57 } f8p */
+ 
+ /* Bitfield call argument in registers.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target *-*-* } 60 } g1 */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target *-*-* } 61 } g2 */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target *-*-* } 62 } g4 */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target *-*-* } 63 } g8 */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 60 } g1 */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 61 } g2 */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 62 } g4 */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 63 } g8 */
+ 
+-/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target *-*-* } 66 }  gp */
+-/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target *-*-* } 67 } g1p */
+-/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target *-*-* } 68 } g2p */
+-/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target *-*-* } 69 } g4p */
+-/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target *-*-* } 70 } g8p */
++/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 66 }  gp */
++/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 67 } g1p */
++/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 68 } g2p */
++/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 69 } g4p */
++/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 70 } g8p */
+ 
+ 
+ /* Bitfield parameter in stack.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target *-*-* } 74 } f1_stack */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target *-*-* } 75 } f2_stack */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target *-*-* } 76 } f4_stack */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target *-*-* } 77 } f8_stack */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 74 } f1_stack */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 75 } f2_stack */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 76 } f4_stack */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 77 } f8_stack */
+ 
+-/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target *-*-* } 80 }  fp_stack */
+-/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target *-*-* } 81 } f1p_stack */
+-/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target *-*-* } 82 } f2p_stack */
+-/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target *-*-* } 83 } f4p_stack */
+-/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target *-*-* } 84 } f8p_stack */
++/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 80 }  fp_stack */
++/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 81 } f1p_stack */
++/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 82 } f2p_stack */
++/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 83 } f4p_stack */
++/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 84 } f8p_stack */
+ 
+ /* Bitfield call argument in stack.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target *-*-* } 87 } g1_stack */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target *-*-* } 88 } g2_stack */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target *-*-* } 89 } g4_stack */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target *-*-* } 90 } g8_stack */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 87 } g1_stack */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 88 } g2_stack */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 89 } g4_stack */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 90 } g8_stack */
+ 
+-/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target *-*-* } 93 }  gp_stack */
+-/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target *-*-* } 94 } g1p_stack */
+-/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target *-*-* } 95 } g2p_stack */
+-/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target *-*-* } 96 } g4p_stack */
+-/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target *-*-* } 97 } g8p_stack */
++/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 93 }  gp_stack */
++/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 94 } g1p_stack */
++/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 95 } g2p_stack */
++/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 96 } g4p_stack */
++/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 97 } g8p_stack */
+ 
+ 
+ /* Bitfield parameter in stdarg.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target *-*-* } 101 } f1_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target *-*-* } 102 } f2_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target *-*-* } 103 } f4_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target *-*-* } 104 } f8_stdarg */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 101 } f1_stdarg */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 102 } f2_stdarg */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 103 } f4_stdarg */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 104 } f8_stdarg */
+ 
+-/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target *-*-* } 107 }  fp_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target *-*-* } 108 } f1p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target *-*-* } 109 } f2p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target *-*-* } 110 } f4p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target *-*-* } 111 } f8p_stdarg */
++/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 107 }  fp_stdarg */
++/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 108 } f1p_stdarg */
++/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 109 } f2p_stdarg */
++/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 110 } f4p_stdarg */
++/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 111 } f8p_stdarg */
+ 
+ /* Bitfield call argument in stdarg.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target *-*-* } 114 } g1_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target *-*-* } 115 } g2_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target *-*-* } 116 } g4_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target *-*-* } 117 } g8_stdarg */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 114 } g1_stdarg */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 115 } g2_stdarg */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 116 } g4_stdarg */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 117 } g8_stdarg */
+ 
+-/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target *-*-* } 120 }  gp_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target *-*-* } 121 } g1p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target *-*-* } 122 } g2p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target *-*-* } 123 } g4p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target *-*-* } 124 } g8p_stdarg */
++/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 120 }  gp_stdarg */
++/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 121 } g1p_stdarg */
++/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 122 } g2p_stdarg */
++/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 123 } g4p_stdarg */
++/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 124 } g8p_stdarg */
++
++/* Darwin allows the named structure in x1.  Both the stack and
++   variadic forms load the bitfield from memory.  */
++/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 11 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times "and\tw0, w0, 1" 22 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-not "and\tw0, w2, 1" { target *-*-darwin* } } } */
++/* { dg-bogus "parameter passing for argument of type .* changed in GCC" "" { target *-*-darwin* } 0 } */
+--- a/gcc/testsuite/g++.target/aarch64/bitfield-abi-warning-align16-O2.C
++++ b/gcc/testsuite/g++.target/aarch64/bitfield-abi-warning-align16-O2.C
+@@ -7,75 +7,82 @@
+ #include "bitfield-abi-warning.h"
+ 
+ /* In f1, f2, f4, f8, f16, f16p (and stdarg versions):  */
+-/* { dg-final { scan-assembler-times "and\tw0, w2, 1" 12 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w2, 1" 12 { target { ! *-*-darwin* } } } } */
+ /* In fp, f1p, f2p, f4p, f8p (and stdarg versions):  */
+-/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 10 } } */
++/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 10 { target { ! *-*-darwin* } } } } */
+ 
+ /* Bitfield parameter in registers.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target *-*-* } 47 } f1 */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target *-*-* } 48 } f2 */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target *-*-* } 49 } f4 */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target *-*-* } 50 } f8 */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 47 } f1 */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 48 } f2 */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 49 } f4 */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 50 } f8 */
+ 
+ /* No change in parameter passing in GCC 9.1 nor GCC 13.1 for lines 53-57 (fp,
+    f1p, f2p, f4p, f8p) because the argument fits in a single register.
+    No warning expected.  */
+ 
+ /* Bitfield call argument in registers.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target *-*-* } 60 } g1 */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target *-*-* } 61 } g2 */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target *-*-* } 62 } g4 */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target *-*-* } 63 } g8 */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 60 } g1 */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 61 } g2 */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 62 } g4 */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 63 } g8 */
+ 
+ /* No change in parameter passing in GCC 9.1 for lines 66-70 (gp, g1p, g2p,
+    g4p, g8p), no warning expected.  */
+ 
+ 
+ /* Bitfield parameter in stack.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target *-*-* } 74 } f1_stack */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target *-*-* } 75 } f2_stack */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target *-*-* } 76 } f4_stack */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target *-*-* } 77 } f8_stack */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 74 } f1_stack */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 75 } f2_stack */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 76 } f4_stack */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 77 } f8_stack */
+ 
+-/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target *-*-* } 80 }  fp_stack */
+-/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target *-*-* } 81 } f1p_stack */
+-/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target *-*-* } 82 } f2p_stack */
+-/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target *-*-* } 83 } f4p_stack */
+-/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target *-*-* } 84 } f8p_stack */
++/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 80 }  fp_stack */
++/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 81 } f1p_stack */
++/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 82 } f2p_stack */
++/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 83 } f4p_stack */
++/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 84 } f8p_stack */
+ 
+ /* Bitfield call argument in stack.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target *-*-* } 87 } g1_stack */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target *-*-* } 88 } g2_stack */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target *-*-* } 89 } g4_stack */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target *-*-* } 90 } g8_stack */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 87 } g1_stack */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 88 } g2_stack */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 89 } g4_stack */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 90 } g8_stack */
+ 
+-/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target *-*-* } 93 }  gp_stack */
+-/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target *-*-* } 94 } g1p_stack */
+-/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target *-*-* } 95 } g2p_stack */
+-/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target *-*-* } 96 } g4p_stack */
+-/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target *-*-* } 97 } g8p_stack */
++/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 93 }  gp_stack */
++/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 94 } g1p_stack */
++/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 95 } g2p_stack */
++/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 96 } g4p_stack */
++/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 97 } g8p_stack */
+ 
+ 
+ /* Bitfield parameter in stdarg.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target *-*-* } 101 } f1_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target *-*-* } 102 } f2_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target *-*-* } 103 } f4_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target *-*-* } 104 } f8_stdarg */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 101 } f1_stdarg */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 102 } f2_stdarg */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 103 } f4_stdarg */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} "" { target { ! *-*-darwin* } } 104 } f8_stdarg */
+ 
+ /* Parameter passing for these should not have changed in GCC 9.1 (PR 105549).
+    Fortunately we warn. Note the discrepancy with lines 120-124 below: we warn
+    in the callee, but not in the caller.  */
+-/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target *-*-* } 107 }  fp_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target *-*-* } 108 } f1p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target *-*-* } 109 } f2p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target *-*-* } 110 } f4p_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target *-*-* } 111 } f8p_stdarg */
++/* { dg-note {parameter passing for argument of type 'Sp' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 107 }  fp_stdarg */
++/* { dg-note {parameter passing for argument of type 'S1p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 108 } f1p_stdarg */
++/* { dg-note {parameter passing for argument of type 'S2p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 109 } f2p_stdarg */
++/* { dg-note {parameter passing for argument of type 'S4p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 110 } f4p_stdarg */
++/* { dg-note {parameter passing for argument of type 'S8p' changed in GCC 13.1} "" { target { ! *-*-darwin* } } 111 } f8p_stdarg */
+ 
+ /* Bitfield call argument in stdarg.  */
+-/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target *-*-* } 114 } g1_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target *-*-* } 115 } g2_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target *-*-* } 116 } g4_stdarg */
+-/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target *-*-* } 117 } g8_stdarg */
++/* { dg-note {parameter passing for argument of type 'S1' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 114 } g1_stdarg */
++/* { dg-note {parameter passing for argument of type 'S2' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 115 } g2_stdarg */
++/* { dg-note {parameter passing for argument of type 'S4' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 116 } g4_stdarg */
++/* { dg-note {parameter passing for argument of type 'S8' changed in GCC 9.1} ""  { target { ! *-*-darwin* } } 117 } g8_stdarg */
+ 
+ /* No change in parameter passing in GCC 9.1 for lines 120-124 (gp_stdarg
+    g1p_stdarg, g2p_stdarg, g4p_stdarg, g8p_stdarg), no warning expected.  */
++
++/* Darwin allows the named structure in x1.  Both the stack and
++   variadic forms load the bitfield from memory.  */
++/* { dg-final { scan-assembler-times "and\tw0, w1, 1" 11 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times "and\tw0, w0, 1" 22 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-not "and\tw0, w2, 1" { target *-*-darwin* } } } */
++/* { dg-bogus "parameter passing for argument of type .* changed in GCC" "" { target *-*-darwin* } 0 } */

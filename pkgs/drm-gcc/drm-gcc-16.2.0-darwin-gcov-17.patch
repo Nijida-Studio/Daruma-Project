@@ -1,0 +1,39 @@
+--- a/gcc/testsuite/lib/gcov.exp
++++ b/gcc/testsuite/lib/gcov.exp
+@@ -694,6 +694,7 @@
+     }
+ 
+     setenv GCOV_PATH $testcase
++    setenv GCOV_TARGET $::target_triplet
+     spawn -noecho python3 -m pytest --color=no -rap -s --tb=no $srcdir/$subdir/$pytest_script
+ 
+     set prefix "\[^\r\n\]*"
+--- a/gcc/testsuite/g++.dg/gcov/test-gcov-17.py
++++ b/gcc/testsuite/g++.dg/gcov/test-gcov-17.py
+@@ -1,3 +1,6 @@
++import os
++from fnmatch import fnmatchcase
++
+ from gcov import gcov_from_env
+ 
+ import pytest
+@@ -12,7 +15,18 @@
+     files = gcov['files']
+     assert len(files) == 1
+     functions = files[0]['functions']
+-    assert len(functions) == 6
++    if fnmatchcase(os.environ.get('GCOV_TARGET', ''), 'aarch64-*-darwin*'):
++        # Darwin emits distinct complete (C1) and base (C2) constructors.
++        expected = {
++            '_ZN3FooIcEC1Ev', '_ZN3FooIcEC2Ev',
++            '_ZN3FooIiEC1Ev', '_ZN3FooIiEC2Ev',
++            '_ZN3FooIcE3incEv', '_ZN3FooIiE3incEv',
++            '_ZL5noretv', 'main',
++        }
++        assert len(functions) == len(expected)
++        assert {fn['name'] for fn in functions} == expected
++    else:
++        assert len(functions) == 6
+ 
+ 
+ def test_lines(gcov):

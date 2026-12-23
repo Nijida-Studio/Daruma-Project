@@ -1,0 +1,9 @@
+--- a/gcc/config/aarch64/darwin.h
++++ b/gcc/config/aarch64/darwin.h
+@@ -89,5 +89,5 @@
+ 
+ #undef ASM_SPEC
+-#define ASM_SPEC "-arch %(darwin_arch) %{march*} %{mtune*} "\
++#define ASM_SPEC "-arch %(darwin_arch) %{march*} "\
+   ASM_OPTIONS " %{static} " ASM_MMACOSX_VERSION_MIN_SPEC
+ 

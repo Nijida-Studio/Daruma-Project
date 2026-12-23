@@ -1,0 +1,89 @@
+--- a/gcc/target.def
++++ b/gcc/target.def
+@@ -3675,6 +3675,17 @@
+  hook_bool_mode_true)
+ 
+ DEFHOOK
++(compatible_integral_types_p,
++ "Return true if there is no target-specific reason for treating the\n\
++integral types @var{type1} and @var{type2} as distinct during GIMPLE\n\
++optimization.  The caller has already checked that the types have the\n\
++same mode, precision and signedness.  Return false if the calling\n\
++convention requires the types to remain distinct.\n\
++The default implementation returns true.",
++ bool, (const_tree type1, const_tree type2),
++ hook_bool_const_tree_const_tree_true)
++
++DEFHOOK
+ (compatible_vector_types_p,
+  "Return true if there is no target-specific reason for treating\n\
+ vector types @var{type1} and @var{type2} as distinct types.  The caller\n\
+--- a/gcc/doc/tm.texi.in
++++ b/gcc/doc/tm.texi.in
+@@ -3508,6 +3508,8 @@
+ 
+ @hook TARGET_VECTOR_MODE_SUPPORTED_ANY_TARGET_P
+ 
++@hook TARGET_COMPATIBLE_INTEGRAL_TYPES_P
++
+ @hook TARGET_COMPATIBLE_VECTOR_TYPES_P
+ 
+ @hook TARGET_ARRAY_MODE
+--- a/gcc/doc/tm.texi
++++ b/gcc/doc/tm.texi
+@@ -4662,6 +4662,15 @@
+ account.
+ @end deftypefn
+ 
++@deftypefn {Target Hook} bool TARGET_COMPATIBLE_INTEGRAL_TYPES_P (const_tree @var{type1}, const_tree @var{type2})
++Return true if there is no target-specific reason for treating the
++integral types @var{type1} and @var{type2} as distinct during GIMPLE
++optimization.  The caller has already checked that the types have the
++same mode, precision and signedness.  Return false if the calling
++convention requires the types to remain distinct.
++The default implementation returns true.
++@end deftypefn
++
+ @deftypefn {Target Hook} bool TARGET_COMPATIBLE_VECTOR_TYPES_P (const_tree @var{type1}, const_tree @var{type2})
+ Return true if there is no target-specific reason for treating
+ vector types @var{type1} and @var{type2} as distinct types.  The caller
+--- a/gcc/gimple-expr.cc
++++ b/gcc/gimple-expr.cc
+@@ -123,7 +123,7 @@
+       /* We don't need to preserve changes in the types minimum or
+ 	 maximum value in general as these do not generate code
+ 	 unless the types precisions are different.  */
+-      return true;
++      return targetm.compatible_integral_types_p (inner_type, outer_type);
+     }
+ 
+   /* Scalar floating point types with the same mode are compatible.  */
+--- a/gcc/config/aarch64/aarch64.cc
++++ b/gcc/config/aarch64/aarch64.cc
+@@ -2758,6 +2758,16 @@
+   return (bool) (callee_mode & ~AARCH64_ISA_MODE & AARCH64_ISA_MODE_SM_STATE);
+ }
+ 
++/* Implement TARGET_COMPATIBLE_INTEGRAL_TYPES_P.  */
++
++static bool
++aarch64_compatible_integral_types_p (const_tree type1, const_tree type2)
++{
++  /* Scalar __mfp8 uses FP/SIMD registers despite its integer mode.  */
++  return ((TYPE_MAIN_VARIANT (type1) == aarch64_mfp8_type_node)
++          == (TYPE_MAIN_VARIANT (type2) == aarch64_mfp8_type_node));
++}
++
+ /* Implement TARGET_COMPATIBLE_VECTOR_TYPES_P.  */
+ 
+ static bool
+@@ -34561,6 +34571,9 @@
+ #undef TARGET_VECTOR_MODE_SUPPORTED_ANY_TARGET_P
+ #define TARGET_VECTOR_MODE_SUPPORTED_ANY_TARGET_P aarch64_vector_mode_supported_any_target_p
+ 
++#undef TARGET_COMPATIBLE_INTEGRAL_TYPES_P
++#define TARGET_COMPATIBLE_INTEGRAL_TYPES_P aarch64_compatible_integral_types_p
++
+ #undef TARGET_COMPATIBLE_VECTOR_TYPES_P
+ #define TARGET_COMPATIBLE_VECTOR_TYPES_P aarch64_compatible_vector_types_p
+ 

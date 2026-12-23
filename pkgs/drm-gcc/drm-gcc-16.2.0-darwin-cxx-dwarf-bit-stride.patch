@@ -1,0 +1,48 @@
+--- a/gcc/testsuite/g++.target/aarch64/dwarf-bit-stride-func.C
++++ b/gcc/testsuite/g++.target/aarch64/dwarf-bit-stride-func.C
+@@ -1,8 +1,9 @@
+ /* { dg-do compile } */
+ // { dg-options "-g -dA" }
+-// { dg-final { scan-assembler-times "DW_AT_name: \"svbool_t\"" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_stride" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_size" 1 } }
++// { dg-final { scan-assembler-times "DW_AT_name: \"svbool_t\"" 1 { target { ! *-*-darwin* } } } }
++// { dg-final { scan-assembler-times {\.ascii "svbool_t\\0"\s+; DW_AT_name} 1 { target *-*-darwin* } } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_stride" 1 } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_size" 1 } }
+ 
+ #include <arm_sve.h>
+ 
+--- a/gcc/testsuite/g++.target/aarch64/dwarf-bit-stride-pragma-sme.C
++++ b/gcc/testsuite/g++.target/aarch64/dwarf-bit-stride-pragma-sme.C
+@@ -1,9 +1,11 @@
+ /* { dg-do compile } */
+ // { dg-options "-g -dA" }
+-// { dg-final { scan-assembler-times "DW_AT_name: \"svbool_t\"" 1 } }
+-// { dg-final { scan-assembler-times "DW_AT_name: \"svcount_t\"" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_stride" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_size" 1 } }
++// { dg-final { scan-assembler-times "DW_AT_name: \"svbool_t\"" 1 { target { ! *-*-darwin* } } } }
++// { dg-final { scan-assembler-times {\.ascii "svbool_t\\0"\s+; DW_AT_name} 1 { target *-*-darwin* } } }
++// { dg-final { scan-assembler-times "DW_AT_name: \"svcount_t\"" 1 { target { ! *-*-darwin* } } } }
++// { dg-final { scan-assembler-times {\.ascii "svcount_t\\0"\s+; DW_AT_name} 1 { target *-*-darwin* } } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_stride" 1 } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_size" 1 } }
+ 
+ #include <arm_sme.h>
+ 
+--- a/gcc/testsuite/g++.target/aarch64/dwarf-bit-stride-pragma.C
++++ b/gcc/testsuite/g++.target/aarch64/dwarf-bit-stride-pragma.C
+@@ -1,8 +1,9 @@
+ /* { dg-do compile } */
+ // { dg-options "-g -dA" }
+-// { dg-final { scan-assembler-times "DW_AT_name: \"svbool_t\"" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_stride" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_size" 1 } }
++// { dg-final { scan-assembler-times "DW_AT_name: \"svbool_t\"" 1 { target { ! *-*-darwin* } } } }
++// { dg-final { scan-assembler-times {\.ascii "svbool_t\\0"\s+; DW_AT_name} 1 { target *-*-darwin* } } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_stride" 1 } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_size" 1 } }
+ 
+ #include <arm_sve.h>
+ 

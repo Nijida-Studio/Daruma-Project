@@ -1,0 +1,45 @@
+--- a/gcc/testsuite/gcc.target/aarch64/c-output-template-2.c
++++ b/gcc/testsuite/gcc.target/aarch64/c-output-template-2.c
+@@ -6,4 +6,5 @@
+     __asm__ ("@ %c0" : : "S" (test));
+ }
+ 
+-/* { dg-final { scan-assembler "@ test" } } */
++/* { dg-final { scan-assembler "@ test" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler "@ _test" { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/c-output-template-3.c
++++ b/gcc/testsuite/gcc.target/aarch64/c-output-template-3.c
+@@ -7,4 +7,5 @@
+     __asm__ ("@ %c0" : : "S" (&test + 4));
+ }
+ 
+-/* { dg-final { scan-assembler "@ test\\+4" } } */
++/* { dg-final { scan-assembler "@ test\\+4" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler "@ _test\\+4" { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/c-output-template-4.c
++++ b/gcc/testsuite/gcc.target/aarch64/c-output-template-4.c
+@@ -7,4 +7,5 @@
+     __asm__ ("@ %c0" : : "S" (&test + 4));
+ }
+ 
+-/* { dg-final { scan-assembler "@ test\\+4" } } */
++/* { dg-final { scan-assembler "@ test\\+4" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler "@ _test\\+4" { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/fmovld-zero-mem.c
++++ b/gcc/testsuite/gcc.target/aarch64/fmovld-zero-mem.c
+@@ -7,4 +7,5 @@
+   *output = 0.0;
+ }
+ 
+-/* { dg-final { scan-assembler "stp\\txzr, xzr, \\\[x0\\\]" } } */
++/* { dg-final { scan-assembler "stp\\txzr, xzr, \\\[x0\\\]" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler "str\\txzr, \\\[x0\\\]" { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/fmovld-zero-reg.c
++++ b/gcc/testsuite/gcc.target/aarch64/fmovld-zero-reg.c
+@@ -8,4 +8,5 @@
+   bar (0.0);
+ }
+ 
+-/* { dg-final { scan-assembler "movi\\tv0\.2d, #0" } } */
++/* { dg-final { scan-assembler "movi\\tv0\.2d, #0" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler "movi\\td0, #0" { target *-*-darwin* } } } */

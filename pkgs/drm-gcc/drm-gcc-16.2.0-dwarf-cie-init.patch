@@ -1,0 +1,58 @@
+--- a/gcc/dwarf2out.h
++++ b/gcc/dwarf2out.h
+@@ -407,6 +407,7 @@
+   (rtx, machine_mode mode, machine_mode mem_mode,
+    enum var_init_status);
+ extern bool loc_descr_equal_p (dw_loc_descr_ref, dw_loc_descr_ref);
++extern void dwarf2out_init_cie (void);
+ extern dw_fde_ref dwarf2out_alloc_current_fde (void);
+ 
+ extern unsigned long size_of_locs (dw_loc_descr_ref);
+--- a/gcc/dwarf2cfi.cc
++++ b/gcc/dwarf2cfi.cc
+@@ -3240,8 +3240,9 @@
+     }
+ }
+ 
+-static void
+-create_cie_data (void)
++/* Compute the incoming frame state for the compilation unit.  */
++void
++dwarf2out_init_cie (void)
+ {
+   dw_cfa_location loc;
+   dw_trace_info cie_trace;
+@@ -3257,7 +3258,7 @@
+   /* On entry, the Canonical Frame Address is at SP.  */
+   memset (&loc, 0, sizeof (loc));
+   loc.reg = dw_stack_pointer_regnum;
+-  /* create_cie_data is called just once per TU, and when using .cfi_startproc
++  /* dwarf2out_init_cie is called just once per TU, and when using .cfi_startproc
+      is even done by the assembler rather than the compiler.  If the target
+      has different incoming frame sp offsets depending on what kind of
+      function it is, use a single constant offset for the target and
+@@ -3306,10 +3307,6 @@
+ {
+   /* Different HARD_FRAME_POINTER_REGNUM might coexist in the same file.  */
+   dw_frame_pointer_regnum = dwf_cfa_reg (hard_frame_pointer_rtx);
+-
+-  /* The first time we're called, compute the incoming frame state.  */
+-  if (cie_cfi_vec == NULL)
+-    create_cie_data ();
+ 
+   dwarf2out_alloc_current_fde ();
+ 
+--- a/gcc/dwarf2out.cc
++++ b/gcc/dwarf2out.cc
+@@ -1048,6 +1048,11 @@
+ dwarf2out_alloc_current_fde (void)
+ {
+   dw_fde_ref fde;
++
++  /* A function starting at pass_final can bypass pass_dwarf2_frame.
++     Ensure the CIE exists even for the first such FDE in the unit.  */
++  if (cie_cfi_vec == NULL)
++    dwarf2out_init_cie ();
+ 
+   fde = ggc_cleared_alloc<dw_fde_node> ();
+   fde->decl = current_function_decl;

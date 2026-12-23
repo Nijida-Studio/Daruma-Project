@@ -1,0 +1,589 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_11_nosve.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_11_nosve.c
+@@ -1,4 +1,6 @@
+ // { dg-options "-O -fomit-frame-pointer -fno-optimize-sibling-calls -funwind-tables -mtrack-speculation" }
++/* Scan textual CFI instead of the encoded Mach-O unwind data.  */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ // { dg-final { check-function-bodies "**" "" "" { target "*-*-*" } {\t\.inst} } }
+ 
+ #pragma GCC target "+nosve"
+--- a/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_3.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_3.c
+@@ -1,4 +1,6 @@
+ // { dg-options "-O -fomit-frame-pointer -fno-optimize-sibling-calls -funwind-tables" }
++/* Scan textual CFI instead of the encoded Mach-O unwind data.  */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ // { dg-final { check-function-bodies "**" "" } }
+ 
+ #pragma GCC target "+sve"
+--- a/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_11.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_11.c
+@@ -1,4 +1,6 @@
+ // { dg-options "-O -fomit-frame-pointer -fno-optimize-sibling-calls -funwind-tables -mtrack-speculation" }
++/* Scan textual CFI instead of the encoded Mach-O unwind data.  */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ // { dg-final { check-function-bodies "**" "" "" { target "*-*-*" } {\t\.inst} } }
+ 
+ #pragma GCC target "+sve"
+--- a/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_3_nosve.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_3_nosve.c
+@@ -1,4 +1,6 @@
+ // { dg-options "-O -fomit-frame-pointer -fno-optimize-sibling-calls -funwind-tables" }
++/* Scan textual CFI instead of the encoded Mach-O unwind data.  */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ // { dg-final { check-function-bodies "**" "" } }
+ 
+ #pragma GCC target "+nosve"
+--- a/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_1_nosve.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_1_nosve.c
+@@ -1,4 +1,6 @@
+ // { dg-options "-O -fomit-frame-pointer -fno-optimize-sibling-calls -funwind-tables" }
++/* Scan textual CFI instead of the encoded Mach-O unwind data.  */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ // { dg-final { check-function-bodies "**" "" "" { target "*-*-*" } {\t\.inst} } }
+ 
+ #pragma GCC target "+nosve"
+--- a/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_1.c
+@@ -1,4 +1,6 @@
+ // { dg-options "-O -fomit-frame-pointer -fno-optimize-sibling-calls -funwind-tables" }
++/* Scan textual CFI instead of the encoded Mach-O unwind data.  */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ // { dg-final { check-function-bodies "**" "" "" { target "*-*-*" } {\t\.inst} } }
+ 
+ #pragma GCC target "+sve"
+--- a/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_5.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_5.c
+@@ -1,4 +1,6 @@
+ // { dg-options "-O -fomit-frame-pointer -fno-optimize-sibling-calls -funwind-tables -fno-stack-clash-protection" }
++/* Scan textual CFI instead of the encoded Mach-O unwind data.  */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ // { dg-final { check-function-bodies "**" "" } }
+ 
+ #include <arm_sve.h>
+--- a/gcc/testsuite/gcc.target/aarch64/sme/acle-asm/arm_has_sme_sc.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/acle-asm/arm_has_sme_sc.c
+@@ -4,7 +4,12 @@
+ #define NO_SHARED_ZA
+ #include "test_sme_acle.h"
+ 
++/* As in pr121028.c, avoid a standalone +fcma assembler option.  */
++#ifdef __APPLE__
++#pragma GCC target "+sve+nosme"
++#else
+ #pragma GCC target "+nosme"
++#endif
+ 
+ /*
+ ** test_nosme:
+--- a/gcc/testsuite/gcc.target/aarch64/sme/acle-asm/arm_in_streaming_mode_sc.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/acle-asm/arm_in_streaming_mode_sc.c
+@@ -4,7 +4,12 @@
+ #define NO_SHARED_ZA
+ #include "test_sme_acle.h"
+ 
++/* As in pr121028.c, avoid a standalone +fcma assembler option.  */
++#ifdef __APPLE__
++#pragma GCC target "+sve+nosme"
++#else
+ #pragma GCC target "+nosme"
++#endif
+ 
+ /*
+ ** test_nosme:
+--- a/gcc/testsuite/lib/scanasm.exp
++++ b/gcc/testsuite/lib/scanasm.exp
+@@ -1247,6 +1247,11 @@
+ 
+     set config(matched) $matched
+     configure_check-function-bodies config
++    # Ignore standalone Darwin branch labels in SME instruction sequences.
++    if { [istarget aarch64*-*-darwin*]
++         && [string match "gcc.target/aarch64/sme/*" $filename] } {
++        append config(fluff) {|^L[0-9]+:$}
++    }
+     set have_bodies 0
+     if { [is_remote host] } {
+ 	remote_upload host "$filename"
+--- a/gcc/testsuite/gcc.target/aarch64/sme/sibcall_7.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/sibcall_7.c
+@@ -9,18 +9,21 @@
+ {
+   shared_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\tshared_callee} } } */
++/* { dg-final { scan-assembler {\tbl\tshared_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_shared_callee\M} { target *-*-darwin* } } } */
+ 
+ [[arm::new("za")]] void
+ new_to_new ()
+ {
+   new_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tnew_callee} } } */
++/* { dg-final { scan-assembler {\tb\tnew_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_new_callee\M} { target *-*-darwin* } } } */
+ 
+ [[arm::new("za")]] void
+ new_to_normal ()
+ {
+   normal_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tnormal_callee} } } */
++/* { dg-final { scan-assembler {\tb\tnormal_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_normal_callee\M} { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sme/sibcall_3.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/sibcall_3.c
+@@ -14,32 +14,37 @@
+ {
+   sc_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tsc_callee} } } */
++/* { dg-final { scan-assembler {\tb\tsc_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_sc_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ n_to_s ()
+ {
+   s_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\ts_callee} } } */
++/* { dg-final { scan-assembler {\tbl\ts_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_s_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ n_to_n ()
+ {
+   n_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tn_callee} } } */
++/* { dg-final { scan-assembler {\tb\tn_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_n_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ n_to_sc_ls ()
+ {
+   sc_ls_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tsc_ls_callee} } } */
++/* { dg-final { scan-assembler {\tb\tsc_ls_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_sc_ls_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ n_to_n_ls ()
+ {
+   n_ls_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tn_ls_callee} } } */
++/* { dg-final { scan-assembler {\tb\tn_ls_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_n_ls_callee\M} { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sme/sibcall_4.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/sibcall_4.c
+@@ -14,32 +14,37 @@
+ {
+   sc_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tsc_callee} } } */
++/* { dg-final { scan-assembler {\tb\tsc_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_sc_callee\M} { target *-*-darwin* } } } */
+ 
+ [[arm::locally_streaming]] void
+ sc_to_s () [[arm::streaming_compatible]]
+ {
+   s_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\ts_callee} } } */
++/* { dg-final { scan-assembler {\tbl\ts_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_s_callee\M} { target *-*-darwin* } } } */
+ 
+ [[arm::locally_streaming]] void
+ sc_to_n () [[arm::streaming_compatible]]
+ {
+   n_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\tn_callee} } } */
++/* { dg-final { scan-assembler {\tbl\tn_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_n_callee\M} { target *-*-darwin* } } } */
+ 
+ [[arm::locally_streaming]] void
+ sc_to_sc_ls () [[arm::streaming_compatible]]
+ {
+   sc_ls_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tsc_ls_callee} } } */
++/* { dg-final { scan-assembler {\tb\tsc_ls_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_sc_ls_callee\M} { target *-*-darwin* } } } */
+ 
+ [[arm::locally_streaming]] void
+ sc_to_n_ls () [[arm::streaming_compatible]]
+ {
+   n_ls_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\tn_ls_callee} } } */
++/* { dg-final { scan-assembler {\tbl\tn_ls_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_n_ls_callee\M} { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sme/sibcall_5.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/sibcall_5.c
+@@ -14,32 +14,37 @@
+ {
+   sc_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tsc_callee} } } */
++/* { dg-final { scan-assembler {\tb\tsc_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_sc_callee\M} { target *-*-darwin* } } } */
+ 
+ [[arm::locally_streaming]] void
+ n_to_s ()
+ {
+   s_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\ts_callee} } } */
++/* { dg-final { scan-assembler {\tbl\ts_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_s_callee\M} { target *-*-darwin* } } } */
+ 
+ [[arm::locally_streaming]] void
+ n_to_n ()
+ {
+   n_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tn_callee} } } */
++/* { dg-final { scan-assembler {\tb\tn_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_n_callee\M} { target *-*-darwin* } } } */
+ 
+ [[arm::locally_streaming]] void
+ n_to_sc_ls ()
+ {
+   sc_ls_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tsc_ls_callee} } } */
++/* { dg-final { scan-assembler {\tb\tsc_ls_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_sc_ls_callee\M} { target *-*-darwin* } } } */
+ 
+ [[arm::locally_streaming]] void
+ n_to_n_ls ()
+ {
+   n_ls_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tn_ls_callee} } } */
++/* { dg-final { scan-assembler {\tb\tn_ls_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_n_ls_callee\M} { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sme/sibcall_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/sibcall_1.c
+@@ -14,32 +14,37 @@
+ {
+   sc_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tsc_callee} } } */
++/* { dg-final { scan-assembler {\tb\tsc_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_sc_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ sc_to_s () [[arm::streaming_compatible]]
+ {
+   s_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\ts_callee} } } */
++/* { dg-final { scan-assembler {\tbl\ts_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_s_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ sc_to_n () [[arm::streaming_compatible]]
+ {
+   n_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\tn_callee} } } */
++/* { dg-final { scan-assembler {\tbl\tn_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_n_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ sc_to_sc_ls () [[arm::streaming_compatible]]
+ {
+   sc_ls_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tsc_ls_callee} } } */
++/* { dg-final { scan-assembler {\tb\tsc_ls_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_sc_ls_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ sc_to_n_ls () [[arm::streaming_compatible]]
+ {
+   n_ls_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\tn_ls_callee} } } */
++/* { dg-final { scan-assembler {\tbl\tn_ls_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_n_ls_callee\M} { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sme/sibcall_6.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/sibcall_6.c
+@@ -9,18 +9,21 @@
+ {
+   shared_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tshared_callee} } } */
++/* { dg-final { scan-assembler {\tb\tshared_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_shared_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ shared_to_new () [[arm::inout("za")]]
+ {
+   new_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\tnew_callee} } } */
++/* { dg-final { scan-assembler {\tbl\tnew_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_new_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ shared_to_normal () [[arm::inout("za")]]
+ {
+   normal_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\tnormal_callee} } } */
++/* { dg-final { scan-assembler {\tbl\tnormal_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_normal_callee\M} { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sme/sibcall_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/sibcall_2.c
+@@ -14,32 +14,37 @@
+ {
+   sc_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tsc_callee} } } */
++/* { dg-final { scan-assembler {\tb\tsc_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_sc_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ s_to_s () [[arm::streaming]]
+ {
+   s_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\ts_callee} } } */
++/* { dg-final { scan-assembler {\tb\ts_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_s_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ s_to_n () [[arm::streaming]]
+ {
+   n_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\tn_callee} } } */
++/* { dg-final { scan-assembler {\tbl\tn_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_n_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ s_to_sc_ls () [[arm::streaming]]
+ {
+   sc_ls_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tsc_ls_callee} } } */
++/* { dg-final { scan-assembler {\tb\tsc_ls_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_sc_ls_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ s_to_n_ls () [[arm::streaming]]
+ {
+   n_ls_callee ();
+ }
+-/* { dg-final { scan-assembler {\tbl\tn_ls_callee} } } */
++/* { dg-final { scan-assembler {\tbl\tn_ls_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t_n_ls_callee\M} { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sme/sibcall_8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/sibcall_8.c
+@@ -9,11 +9,13 @@
+ {
+   new_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tnew_callee} } } */
++/* { dg-final { scan-assembler {\tb\tnew_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_new_callee\M} { target *-*-darwin* } } } */
+ 
+ void
+ normal_to_normal ()
+ {
+   normal_callee ();
+ }
+-/* { dg-final { scan-assembler {\tb\tnormal_callee} } } */
++/* { dg-final { scan-assembler {\tb\tnormal_callee} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tb\t_normal_callee\M} { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/sme/nonlocal_goto_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/nonlocal_goto_1.c
+@@ -4,7 +4,7 @@
+ void run(void (*)());
+ 
+ /*
+-** foo:
++** foo: { target { ! *-*-darwin* } }
+ **	...
+ **	mrs	x16, svcr
+ **	...
+@@ -34,6 +34,47 @@
+ **	mov	w0, 0
+ **	...
+ */
++/*
++** foo: { target *-*-darwin* }
++**	...
++**	mrs	x16, svcr
++**	...
++**	str	x16, (.*)
++**	...
++**	ldr	x16, \1
++**	tbz	x16, 0, .*
++**	smstop	sm
++**	bl	___gcc_nested_func_ptr_created
++**	ldr	x16, \1
++**	tbz	x16, 0, .*
++**	smstart	sm
++**	ldr	x0, \[x29, [0-9]+\]
++**	ldr	x16, \1
++**	tbz	x16, 0, .*
++**	smstop	sm
++**	bl	run
++**	ldr	x16, \1
++**	tbz	x16, 0, .*
++**	smstart	sm
++**	mov	w0, 1
++**	str	w0, (\[x29, [0-9]+\])
++**	ldr	x16, \1
++**	tbz	x16, 0, .*
++**	smstop	sm
++**	bl	___gcc_nested_func_ptr_deleted
++**	ldr	x16, \1
++**	tbz	x16, 0, .*
++**	smstart	sm
++**	...
++**	ldr	w0, \2
++**	...
++**	ret
++**	ldr	x16, \1
++**	tbz	x16, 0, .*
++**	smstart	sm
++**	str	wzr, \2
++**	b	L[0-9]+
++*/
+ int
+ foo (int *ptr) __arm_streaming_compatible
+ {
+--- a/gcc/testsuite/gcc.target/aarch64/sme/nonlocal_goto_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/nonlocal_goto_2.c
+@@ -4,7 +4,7 @@
+ void run(void (*)());
+ 
+ /*
+-** foo:
++** foo: { target { ! *-*-darwin* } }
+ **	...
+ **	smstop	sm
+ **	bl	[^\n]*[cC]ache[^\n]*
+@@ -19,6 +19,29 @@
+ **	smstart	sm
+ **	mov	w0, 0
+ **	...
++*/
++/*
++** foo: { target *-*-darwin* }
++**	...
++**	smstop	sm
++**	bl	___gcc_nested_func_ptr_created
++**	smstart	sm
++**	ldr	x0, \[x29, [0-9]+\]
++**	smstop	sm
++**	bl	run
++**	smstart	sm
++**	mov	w0, 1
++**	str	w0, (\[x29, [0-9]+\])
++**	smstop	sm
++**	bl	___gcc_nested_func_ptr_deleted
++**	smstart	sm
++**	...
++**	ldr	w0, \1
++**	...
++**	ret
++**	smstart	sm
++**	str	wzr, \1
++**	b	L[0-9]+
+ */
+ int
+ foo (int *ptr) __arm_streaming
+--- a/gcc/testsuite/gcc.target/aarch64/sme/nonlocal_goto_3.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/nonlocal_goto_3.c
+@@ -4,7 +4,7 @@
+ void run(void (*)());
+ 
+ /*
+-** foo:
++** foo: { target { ! *-*-darwin* } }
+ **	...
+ **	smstart	sm
+ **	...
+@@ -21,6 +21,32 @@
+ **	mov	w0, 0
+ **	smstop	sm
+ **	...
++*/
++/*
++** foo: { target *-*-darwin* }
++**	...
++**	smstart	sm
++**	...
++**	smstop	sm
++**	bl	___gcc_nested_func_ptr_created
++**	smstart	sm
++**	ldr	x0, \[x29, [0-9]+\]
++**	smstop	sm
++**	bl	run
++**	smstart	sm
++**	mov	w0, 1
++**	str	w0, (\[x29, [0-9]+\])
++**	smstop	sm
++**	bl	___gcc_nested_func_ptr_deleted
++**	smstart	sm
++**	...
++**	ldr	w0, \1
++**	smstop	sm
++**	...
++**	ret
++**	smstart	sm
++**	str	wzr, \1
++**	b	L[0-9]+
+ */
+ __arm_locally_streaming int
+ foo (int *ptr)
+--- a/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_7.c
++++ b/gcc/testsuite/gcc.target/aarch64/sme/call_sm_switch_7.c
+@@ -477,7 +477,7 @@
+ void consume_varargs (float, ...);
+ 
+ /*
+-** test_varargs:
++** test_varargs: { target { ! *-*-darwin* } }
+ **	...
+ **	stp	q3, q7, \[sp, #?-32\]!
+ **	fmov	w10, s0
+@@ -505,6 +505,29 @@
+ **	bl	consume_varargs
+ **	...
+ */
++/*
++** test_varargs: { target *-*-darwin* }
++**	...
++**	ldr	(q[0-9]+), \[x3\]
++**	str	\1, \[sp, 64\]
++**	ldr	(x[0-9]+), \[x2\]
++**	str	\2, \[sp, 48\]
++**	fmov	(d[0-9]+), 4\.0e\+0
++**	fmov	(d[0-9]+), 3\.0e\+0
++**	stp	\4, \3, \[sp, 32\]
++**	ldr	(q[0-9]+), \[x1\]
++**	str	\5, \[sp, 16\]
++**	ldr	(d[0-9]+), \[x0\]
++**	fmov	(d[0-9]+), 2\.0e\+0
++**	stp	\7, \6, \[sp\]
++**	fmov	s0, 1\.0e\+0
++**	fmov	(w[0-9]+), s0
++**	smstop	sm
++**	fmov	s0, \8
++**	bl	consume_varargs
++**	smstart	sm
++**	...
++*/
+ void
+ test_varargs (float32x2_t *float32x2_ptr,
+ 	      float32x4_t *float32x4_ptr,

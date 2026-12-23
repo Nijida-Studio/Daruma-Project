@@ -1,0 +1,25 @@
+--- a/gcc/testsuite/gcc.dg/vect/pr122475.c
++++ b/gcc/testsuite/gcc.dg/vect/pr122475.c
+@@ -1,4 +1,4 @@
+-/* { dg-additional-options "-march=armv8-a+sve" { target aarch64*-*-* } } */
++/* { dg-additional-options "-march=armv8-a+sve" { target { aarch64*-*-* && aarch64_sve_hw } } } */
+ /* Check that we don't ICE.  */
+ int a;
+ int b;
+@@ -10,4 +10,4 @@
+     }
+ }
+ 
+-/* { dg-final { scan-tree-dump-times "optimized: loop vectorized" 1 "vect" { target aarch64*-*-* } } } */
++/* { dg-final { scan-tree-dump-times "optimized: loop vectorized" 1 "vect" { target { aarch64*-*-* && aarch64_sve_hw } } } } */
+--- /dev/null
++++ b/gcc/testsuite/gcc.dg/vect/pr122475-sve-compile.c
+@@ -0,0 +1,8 @@
++/* Keep the SVE vectorization check on AArch64 hosts without SVE.
++   The original file still runs with the default vectorizer options.  */
++/* { dg-do compile { target { aarch64*-*-* && { ! aarch64_sve_hw } } } } */
++/* { dg-additional-options "-march=armv8-a+sve" } */
++
++#include "pr122475.c"
++
++/* { dg-final { scan-tree-dump-times "optimized: loop vectorized" 1 "vect" } } */

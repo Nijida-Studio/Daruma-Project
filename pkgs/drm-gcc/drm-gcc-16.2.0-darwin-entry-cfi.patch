@@ -1,0 +1,18 @@
+--- a/gcc/testsuite/gcc.target/aarch64/pr98776.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr98776.c
+@@ -1,5 +1,7 @@
+-/* { dg-do "compile" } */
++/* { dg-do compile { target { ! *-*-darwin* } } } */
++/* { dg-do assemble { target *-*-darwin* } } */
+ /* { dg-options "-O1 -fpatchable-function-entry=1 -fasynchronous-unwind-tables" } */
++/* { dg-additional-options "-fdwarf2-cfi-asm -save-temps" { target *-*-darwin* } } */
+ 
+ /* Test the placement of the .LPFE0 label.  */
+ 
+@@ -8,4 +10,5 @@
+ {
+ }
+ 
+-/* { dg-final { scan-assembler "\t\.cfi_startproc\n.*\.LPFE0:\n\tnop\n\tret\n" } } */
++/* { dg-final { scan-assembler "\t\.cfi_startproc\n.*\.LPFE0:\n\tnop\n\tret\n" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\t\.cfi_startproc\n.*\nLPFE0:\n\tnop\n\tret\n} { target *-*-darwin* } } } */

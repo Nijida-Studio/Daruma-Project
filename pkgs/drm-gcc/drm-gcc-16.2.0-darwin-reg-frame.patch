@@ -1,0 +1,24 @@
+--- a/gcc/testsuite/gcc.target/aarch64/reg-alloc-4.c
++++ b/gcc/testsuite/gcc.target/aarch64/reg-alloc-4.c
+@@ -61,7 +61,7 @@
+ 			"r" (inner->next),	/* x15 */
+ 			"r" (inner->next),	/* x16 */
+ 			"r" (inner->next),	/* x17 */
+-#ifndef __vxworks /* x18 is a fixed register on VxWorks, used for the TCB.  */
++#if !defined (__vxworks) && !defined (__APPLE__) /* Both reserve x18.  */
+ 			"r" (inner->next),	/* x18 */
+ #endif
+ 			"r" (inner->next) :	/* x30 */
+--- a/gcc/testsuite/gcc.target/aarch64/test_frame_16.c
++++ b/gcc/testsuite/gcc.target/aarch64/test_frame_16.c
+@@ -22,4 +22,9 @@
+   return a1 + a2 + a3 + a4 + a5 + a6;
+ }
+ 
+-/* { dg-final { scan-assembler-times "sub\tsp, sp, #\[0-9\]+" 2 } } */
++/* { dg-final { scan-assembler-times "sub\tsp, sp, #\[0-9\]+" 2 { target { ! *-*-darwin* } } } } */
++/* Darwin pushes LR with writeback and reserves the outgoing area separately.  */
++/* { dg-final { scan-assembler-times {str\tx30, \[sp, -80\]!} 1 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {sub\tsp, sp, #624\n} 1 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {add\tsp, sp, 624\n} 1 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {ldr\tx30, \[sp\], 80\n} 1 { target *-*-darwin* } } } */

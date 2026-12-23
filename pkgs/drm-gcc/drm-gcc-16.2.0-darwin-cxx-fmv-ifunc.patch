@@ -1,0 +1,217 @@
+--- a/gcc/testsuite/g++.target/aarch64/mv-symbols6.C
++++ b/gcc/testsuite/g++.target/aarch64/mv-symbols6.C
+@@ -3,6 +3,7 @@
+ 
+ __attribute__ ((target_version ("default"))) int
+ foo ()
++/* { dg-error "the call requires 'ifunc', which is not supported by this target" "" { target *-*-darwin* } .-1 } */
+ {
+   return 1;
+ }
+@@ -12,9 +13,9 @@
+   return foo();
+ }
+ 
+-/* { dg-final { scan-assembler-times "\n_Z3foov:\n" 0 } } */
+-/* { dg-final { scan-assembler-times "\n_Z3foov\.default:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n_Z3foov\.resolver:\n" 0 } } */
+-/* { dg-final { scan-assembler-times "bl\t_Z3foov.default\n" 1 } } */
+-/* { dg-final { scan-assembler-times ".global\t_Z3foov\n" 1 } } */
+-/* { dg-final { scan-assembler-times ".set\t_Z3foov,_Z3foov.default\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov:\n" 0 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\.default:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\.resolver:\n" 0 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "bl\t_Z3foov.default\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times ".global\t_Z3foov\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times ".set\t_Z3foov,_Z3foov.default\n" 1 { target { ! *-*-darwin* } } } } */
+--- a/gcc/testsuite/g++.target/aarch64/mv-symbols7.C
++++ b/gcc/testsuite/g++.target/aarch64/mv-symbols7.C
+@@ -22,6 +22,7 @@
+ }
+ __attribute__ ((target_version ("default"))) int
+ foo ()
++/* { dg-error "the call requires 'ifunc', which is not supported by this target" "" { target *-*-darwin* } .-1 } */
+ {
+   return 1;
+ }
+@@ -32,16 +33,16 @@
+   return foo ();
+ }
+ 
+-/* { dg-final { scan-assembler-times "\n_Z3foov\.default:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n_Z3foov\._Mdotprod:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n_Z3foov\._MsveMsve2:\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\.default:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\._Mdotprod:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\._MsveMsve2:\n" 1 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n_Z3foov\.resolver:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._MsveMsve2\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._Mdotprod\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\.default\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\.resolver:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._MsveMsve2\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._Mdotprod\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\.default\n" 1 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n\tbl\t_Z3foov\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n\tbl\t_Z3foov\n" 1 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n\t\.type\t_Z3foov, %gnu_indirect_function\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\t\.set\t_Z3foov,_Z3foov\.resolver\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n\t\.type\t_Z3foov, %gnu_indirect_function\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\t\.set\t_Z3foov,_Z3foov\.resolver\n" 1 { target { ! *-*-darwin* } } } } */
+--- a/gcc/testsuite/g++.target/aarch64/mv-symbols9.C
++++ b/gcc/testsuite/g++.target/aarch64/mv-symbols9.C
+@@ -6,6 +6,7 @@
+ 
+ int
+ foo ()
++/* { dg-error "the call requires 'ifunc', which is not supported by this target" "" { target *-*-darwin* } .-1 } */
+ {
+   return 1;
+ }
+@@ -27,16 +28,16 @@
+   return foo ();
+ }
+ 
+-/* { dg-final { scan-assembler-times "\n_Z3foov\.default:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n_Z3foov\._Mdotprod:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n_Z3foov\._MsveMsve2:\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\.default:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\._Mdotprod:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\._MsveMsve2:\n" 1 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n_Z3foov\.resolver:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._MsveMsve2\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._Mdotprod\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\.default\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\.resolver:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._MsveMsve2\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._Mdotprod\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\.default\n" 1 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n\tbl\t_Z3foov\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n\tbl\t_Z3foov\n" 1 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n\t\.type\t_Z3foov, %gnu_indirect_function\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\t\.set\t_Z3foov,_Z3foov\.resolver\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n\t\.type\t_Z3foov, %gnu_indirect_function\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\t\.set\t_Z3foov,_Z3foov\.resolver\n" 1 { target { ! *-*-darwin* } } } } */
+--- a/gcc/testsuite/g++.target/aarch64/mv-symbols10.C
++++ b/gcc/testsuite/g++.target/aarch64/mv-symbols10.C
+@@ -3,6 +3,7 @@
+ 
+ __attribute__ ((target_version ("default"))) void
+ foo (int a = 3);
++/* { dg-error "the call requires 'ifunc', which is not supported by this target" "" { target *-*-darwin* } .-1 } */
+ 
+ __attribute__ ((target_version ("sve"))) void
+ foo (int a = 4);
+@@ -16,11 +17,12 @@
+ 
+ __attribute__ ((target_version ("default"))) void
+ foo2 (int a = 5);
++/* { dg-error "the call requires 'ifunc', which is not supported by this target" "" { target *-*-darwin* } .-1 } */
+ 
+ void bar2() {
+   foo2();
+ }
+ 
+ 
+-/* { dg-final { scan-assembler-times "\n\tmov\tw\[0-9\]\+, 3\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tmov\tw\[0-9\]\+, 5\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n\tmov\tw\[0-9\]\+, 3\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tmov\tw\[0-9\]\+, 5\n" 1 { target { ! *-*-darwin* } } } } */
+--- a/gcc/testsuite/g++.target/aarch64/mv-symbols11.C
++++ b/gcc/testsuite/g++.target/aarch64/mv-symbols11.C
+@@ -3,6 +3,7 @@
+ 
+ __attribute__ ((target_version ("default"))) int
+ foo () { return 1; }
++/* { dg-error "the call requires 'ifunc', which is not supported by this target" "" { target *-*-darwin* } .-1 } */
+ 
+ __attribute__ ((target_version ("dotprod"))) int
+ foo () { return 3; }
+@@ -16,6 +17,7 @@
+ 
+ __attribute__ ((target_version ("default"))) int
+ foo2 ();
++/* { dg-error "the call requires 'ifunc', which is not supported by this target" "" { target *-*-darwin* } .-1 } */
+ 
+ __attribute__ ((target_version ("dotprod"))) int
+ foo2 ();
+@@ -25,5 +27,5 @@
+   test = foo2;
+ }
+ 
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z4foo2v\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z4foo2v\n" 1 { target { ! *-*-darwin* } } } } */
+--- a/gcc/testsuite/g++.target/aarch64/mv-symbols12.C
++++ b/gcc/testsuite/g++.target/aarch64/mv-symbols12.C
+@@ -2,6 +2,7 @@
+ /* { dg-options "-O0" } */
+ 
+ int foo () {
++/* { dg-error "the call requires 'ifunc', which is not supported by this target" "" { target *-*-darwin* } .-1 } */
+   return 1;
+ }
+ 
+@@ -14,14 +15,14 @@
+ __attribute__ ((target_version ("dotprod"))) int
+ foo ();
+ 
+-/* { dg-final { scan-assembler-times "\n_Z3foov\.default:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n_Z3foov\._Mdotprod:\n" 0 } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\.default:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\._Mdotprod:\n" 0 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n_Z3foov\.resolver:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._Mdotprod\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\.default\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\.resolver:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._Mdotprod\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\.default\n" 1 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n\tbl\t_Z3foov\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n\tbl\t_Z3foov\n" 1 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n\t\.type\t_Z3foov, %gnu_indirect_function\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\t\.set\t_Z3foov,_Z3foov\.resolver\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n\t\.type\t_Z3foov, %gnu_indirect_function\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\t\.set\t_Z3foov,_Z3foov\.resolver\n" 1 { target { ! *-*-darwin* } } } } */
+--- a/gcc/testsuite/g++.target/aarch64/mv-symbols13.C
++++ b/gcc/testsuite/g++.target/aarch64/mv-symbols13.C
+@@ -2,6 +2,7 @@
+ /* { dg-options "-O0" } */
+ 
+ int foo () {
++/* { dg-error "the call requires 'ifunc', which is not supported by this target" "" { target *-*-darwin* } .-1 } */
+   return 1;
+ }
+ 
+@@ -14,14 +15,14 @@
+ 
+ __attribute__ ((target_version ("dotprod"))) int foo ();
+ 
+-/* { dg-final { scan-assembler-times "\n_Z3foov\.default:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n_Z3foov\._Mdotprod:\n" 0 } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\.default:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\._Mdotprod:\n" 0 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n_Z3foov\.resolver:\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._Mdotprod\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\.default\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n_Z3foov\.resolver:\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\._Mdotprod\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\.default\n" 1 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n\tadrp\tx\[0-9\]+, _Z3foov\n" 1 { target { ! *-*-darwin* } } } } */
+ 
+-/* { dg-final { scan-assembler-times "\n\t\.type\t_Z3foov, %gnu_indirect_function\n" 1 } } */
+-/* { dg-final { scan-assembler-times "\n\t\.set\t_Z3foov,_Z3foov\.resolver\n" 1 } } */
++/* { dg-final { scan-assembler-times "\n\t\.type\t_Z3foov, %gnu_indirect_function\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times "\n\t\.set\t_Z3foov,_Z3foov\.resolver\n" 1 { target { ! *-*-darwin* } } } } */

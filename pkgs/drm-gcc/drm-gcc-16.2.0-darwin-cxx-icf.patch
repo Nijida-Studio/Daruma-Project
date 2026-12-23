@@ -1,0 +1,72 @@
+--- a/gcc/testsuite/g++.dg/opt/icf1.C
++++ b/gcc/testsuite/g++.dg/opt/icf1.C
+@@ -1,13 +1,21 @@
+ // Test that -fipa-icf combines i and j.
+ // { dg-do run { target c++11 } }
+ // { dg-options -fipa-icf }
++// Darwin detects equivalent arrays but cannot emit variable aliases.
++// { dg-additional-options "-fdump-ipa-icf-details -DCHECK_ICF_CONTENTS" { target *-*-darwin* } }
++// { dg-final { scan-ipa-dump-times "Semantic equality hit:(?:constexpr )?const int" 1 "icf" { target *-*-darwin* } } }
++// { dg-final { scan-ipa-dump-times "Not unifying; Symbol aliases are not supported by target" 1 "icf" { target *-*-darwin* } } }
+ 
+ [[no_unique_address]] extern const int i[] = { 1,2,3 };
+ [[no_unique_address]] extern const int j[] = { 1,2,3 };
+ 
+ [[gnu::noipa]] void f (const void *a, const void *b)
+ {
++#ifdef CHECK_ICF_CONTENTS
++  if (__builtin_memcmp (a, b, 3 * sizeof (int))) __builtin_abort();
++#else
+   if (a != b) __builtin_abort();
++#endif
+ }
+ 
+ int main()
+--- a/gcc/testsuite/g++.dg/opt/icf2.C
++++ b/gcc/testsuite/g++.dg/opt/icf2.C
+@@ -1,12 +1,20 @@
+ // Test that -fipa-icf combines the backing arrays for a and b.
+ // { dg-do run { target c++11 } }
+ // { dg-options -fipa-icf }
++// Darwin detects equivalent arrays but cannot emit variable aliases.
++// { dg-additional-options "-fdump-ipa-icf-details -DCHECK_ICF_CONTENTS" { target *-*-darwin* } }
++// { dg-final { scan-ipa-dump-times "Semantic equality hit:(?:constexpr )?const int" 1 "icf" { target *-*-darwin* } } }
++// { dg-final { scan-ipa-dump-times "Not unifying; Symbol aliases are not supported by target" 1 "icf" { target *-*-darwin* } } }
+ 
+ #include <initializer_list>
+ 
+ [[gnu::noipa]] void f (const void *a, const void *b)
+ {
++#ifdef CHECK_ICF_CONTENTS
++  if (__builtin_memcmp (a, b, 2 * sizeof (int))) __builtin_abort();
++#else
+   if (a != b) __builtin_abort();
++#endif
+ }
+ 
+ int main()
+--- a/gcc/testsuite/g++.dg/opt/icf3.C
++++ b/gcc/testsuite/g++.dg/opt/icf3.C
+@@ -1,6 +1,10 @@
+ // Test that -fipa-icf combines the backing arrays for a and b.
+ // { dg-do run { target c++11 } }
+ // { dg-options -fipa-icf }
++// Darwin detects equivalent arrays but cannot emit variable aliases.
++// { dg-additional-options "-fdump-ipa-icf-details -DCHECK_ICF_CONTENTS" { target *-*-darwin* } }
++// { dg-final { scan-ipa-dump-times "Semantic equality hit:(?:constexpr )?const int" 1 "icf" { target *-*-darwin* } } }
++// { dg-final { scan-ipa-dump-times "Not unifying; Symbol aliases are not supported by target" 1 "icf" { target *-*-darwin* } } }
+ 
+ #include <initializer_list>
+ 
+@@ -8,7 +12,11 @@
+ [[gnu::noipa]] void f (std::initializer_list<T> a,
+ 		       std::initializer_list<T> b)
+ {
++#ifdef CHECK_ICF_CONTENTS
++  if (__builtin_memcmp (a.begin(), b.begin(), 2 * sizeof (int))) __builtin_abort();
++#else
+   if (a.begin() != b.begin()) __builtin_abort();
++#endif
+ }
+ 
+ int main()

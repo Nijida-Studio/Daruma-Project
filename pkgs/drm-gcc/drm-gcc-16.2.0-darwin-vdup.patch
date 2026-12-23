@@ -1,0 +1,14 @@
+--- a/gcc/testsuite/gcc.target/aarch64/vdup_n_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/vdup_n_1.c
+@@ -645,7 +645,10 @@
+ 
+ /* Asm check for test_vdup_n_mf8, test_vdup_n_p8, test_vdup_n_s8,
+    test_vdup_n_u8.  */
+-/* { dg-final { scan-assembler-times "dup\\tv\[0-9\]+\.8b, w\[0-9\]+" 5 } } */
++/* { dg-final { scan-assembler-times "dup\\tv\[0-9\]+\.8b, w\[0-9\]+" 5 { target { ! *-*-darwin* } } } } */
++/* Darwin duplicates the MF8 argument from SIMD lane zero.  */
++/* { dg-final { scan-assembler-times "dup\\tv\[0-9\]+\.8b, w\[0-9\]+" 3 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {dup\tv[0-9]+\.8b, v[0-9]+\.b\[0\]} 1 { target *-*-darwin* } } } */
+ 
+ /* Asm check for test_vdupq_n_p8, test_vdupq_n_s8, test_vdupq_n_u8.  */
+ /* { dg-final { scan-assembler-times "dup\\tv\[0-9\]+\.16b, w\[0-9\]+" 3 } } */

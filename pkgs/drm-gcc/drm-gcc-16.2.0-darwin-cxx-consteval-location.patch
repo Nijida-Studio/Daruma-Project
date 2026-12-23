@@ -1,0 +1,16 @@
+--- a/gcc/testsuite/g++.dg/cpp2a/consteval-prop6.C
++++ b/gcc/testsuite/g++.dg/cpp2a/consteval-prop6.C
+@@ -49,11 +49,12 @@
+   int x = undef(0);
+ 
+   X() = default; // { dg-error {'consteval int undef\(int\)' used before its definition} }
++  // { dg-message "promoted to an immediate function" "" { target aarch64*-*-darwin* } .-1 }
+ };
+ 
+ void
+ test ()
+ {
+   [[maybe_unused]] X x; // { dg-error "call to consteval function" }
+-// { dg-message "promoted to an immediate function" "" { target *-*-* } .-1 }
++// { dg-message "promoted to an immediate function" "" { target { ! aarch64*-*-darwin* } } .-1 }
+ }

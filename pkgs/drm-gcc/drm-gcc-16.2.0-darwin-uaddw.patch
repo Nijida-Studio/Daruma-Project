@@ -1,0 +1,19 @@
+--- a/gcc/testsuite/gcc.target/aarch64/uaddw-3.c
++++ b/gcc/testsuite/gcc.target/aarch64/uaddw-3.c
+@@ -4,7 +4,7 @@
+ #pragma GCC target "+nosve"
+ 
+ int 
+-t6(int len, void * dummy, char * __restrict x)
++t6(int len, void * dummy, unsigned char * __restrict x)
+ {
+   len = len & ~31;
+   unsigned short result = 0;
+@@ -14,5 +14,5 @@
+   return result;
+ }
+ 
+-/* { dg-final { scan-assembler "uaddw" } } */
+-/* { dg-final { scan-assembler "uaddw2" } } */
++/* { dg-final { scan-assembler {\tuaddw\t} } } */
++/* { dg-final { scan-assembler {\tuaddw2\t} } } */

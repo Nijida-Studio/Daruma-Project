@@ -1,0 +1,49 @@
+--- a/gcc/testsuite/gcc.target/aarch64/inline-mem-set-pr112804.c
++++ b/gcc/testsuite/gcc.target/aarch64/inline-mem-set-pr112804.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_ilp32_ok } */
+ /* { dg-options "-finline-stringops -mabi=ilp32 -Wno-deprecated -ftrivial-auto-var-init=zero" } */
+ 
+ short m(unsigned k) {
+--- a/gcc/testsuite/gcc.target/aarch64/pr100518.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr100518.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_ilp32_ok } */
+ /* { dg-options "-mabi=ilp32 -Wno-deprecated -mstrict-align -O2" } */
+ 
+ int unsigned_range_min, unsigned_range_max, a11___trans_tmp_1;
+--- a/gcc/testsuite/gcc.target/aarch64/pr113114.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr113114.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_ilp32_ok } */
+ /* { dg-options "-mabi=ilp32 -Wno-deprecated -O -mearly-ldp-fusion -mlate-ldp-fusion" } */
+ void foo_n(double *a) {
+   int i = 1;
+--- a/gcc/testsuite/gcc.target/aarch64/pr80295.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr80295.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_ilp32_ok } */
+ /* { dg-options "-mabi=ilp32 -Wno-deprecated" } */
+ 
+ void f (void *b) 
+--- a/gcc/testsuite/gcc.target/aarch64/pr94201.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr94201.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-effective-target aarch64_ilp32_ok } */
+ /* { dg-options "-mcmodel=tiny -mabi=ilp32 -Wno-deprecated -fPIC" } */
+ /* { dg-require-effective-target fpic } */
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/pr94577.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr94577.c
+@@ -7,4 +7,5 @@
+   // Do nothing
+ }
+ 
+-/* { dg-message "sorry, unimplemented: code model 'large' not supported in ilp32 mode"  "" { target *-*-* } 0 } */
++/* { dg-message "sorry, unimplemented: code model 'large' not supported in ilp32 mode"  "" { target { ! *-*-darwin* } } 0 } */
++/* { dg-error "Sorry, support for Darwin ilp32 arm64 is not implemented" "" { target *-*-darwin* } 0 } */

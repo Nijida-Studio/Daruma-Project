@@ -1,0 +1,14 @@
+--- a/gcc/testsuite/lib/target-supports.exp
++++ b/gcc/testsuite/lib/target-supports.exp
+@@ -13818,6 +13818,11 @@
+ # Return 1 if the target creates a frame pointer for non-leaf functions
+ # Note we ignore cases where we apply tail call optimization here.
+ proc check_effective_target_frame_pointer_for_non_leaf { } {
++  # Darwin AArch64 keeps a frame record for non-leaf functions.
++  if { [istarget aarch64*-*-darwin*] } {
++    return 1
++  }
++
+   # Solaris/x86 defaults to -fno-omit-frame-pointer.
+   if { [check_effective_target_x86] && [istarget *-*-solaris*] } {
+     return 1

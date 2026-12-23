@@ -1,0 +1,38 @@
+--- a/libstdc++-v3/libsupc++/new
++++ b/libstdc++-v3/libsupc++/new
+@@ -127,8 +127,17 @@
+   _GLIBCXX_TXN_SAFE _GLIBCXX_USE_NOEXCEPT
+   __attribute__((__externally_visible__));
+ #if __cpp_aligned_new
++// On Darwin the front end marks the throwing aligned allocation
++// functions transaction_safe even when weak references are disabled.
++# if defined(__APPLE__) && defined(__MACH__) \
++     && defined(__cpp_transactional_memory) \
++     && __cpp_transactional_memory >= 201500L && !_GLIBCXX_USE_WEAK_REF
++#  define _GLIBCXX_ALIGNED_NEW_TXN_SAFE transaction_safe
++# else
++#  define _GLIBCXX_ALIGNED_NEW_TXN_SAFE _GLIBCXX_TXN_SAFE
++# endif
+ _GLIBCXX_NODISCARD void* operator new(std::size_t, std::align_val_t)
+-  _GLIBCXX_TXN_SAFE
++  _GLIBCXX_ALIGNED_NEW_TXN_SAFE
+   __attribute__((__externally_visible__, __alloc_size__ (1), __alloc_align__ (2),  __malloc__));
+ _GLIBCXX_NODISCARD void* operator new(std::size_t, std::align_val_t, const std::nothrow_t&)
+   _GLIBCXX_TXN_SAFE _GLIBCXX_USE_NOEXCEPT
+@@ -139,7 +148,7 @@
+   _GLIBCXX_TXN_SAFE
+   _GLIBCXX_USE_NOEXCEPT __attribute__((__externally_visible__));
+ _GLIBCXX_NODISCARD void* operator new[](std::size_t, std::align_val_t)
+-  _GLIBCXX_TXN_SAFE
++  _GLIBCXX_ALIGNED_NEW_TXN_SAFE
+   __attribute__((__externally_visible__, __alloc_size__ (1), __alloc_align__ (2), __malloc__));
+ _GLIBCXX_NODISCARD void* operator new[](std::size_t, std::align_val_t, const std::nothrow_t&)
+   _GLIBCXX_TXN_SAFE _GLIBCXX_USE_NOEXCEPT
+@@ -155,6 +164,7 @@
+ void operator delete[](void*, std::size_t, std::align_val_t) _GLIBCXX_TXN_SAFE
+   _GLIBCXX_USE_NOEXCEPT __attribute__((__externally_visible__));
+ #endif // __cpp_sized_deallocation
++# undef _GLIBCXX_ALIGNED_NEW_TXN_SAFE
+ #endif // __cpp_aligned_new
+ 
+ #if __cpp_lib_constexpr_new >= 202406L

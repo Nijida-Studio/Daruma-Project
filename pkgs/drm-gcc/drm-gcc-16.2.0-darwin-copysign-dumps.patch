@@ -1,0 +1,36 @@
+--- a/gcc/testsuite/gcc.dg/tree-ssa/abs-4.c
++++ b/gcc/testsuite/gcc.dg/tree-ssa/abs-4.c
+@@ -10,9 +10,12 @@
+ 
+ /* __builtin_signbit(x) ? x : -x. Should be convert into - ABS_EXP<x> */
+ /* { dg-final { scan-tree-dump-not "signbit" "optimized"} } */
+-/* { dg-final { scan-tree-dump-times "= ABS_EXPR" 1 "optimized" { target { ifn_copysign && { ! { s390*-*-* } } } } } } */
+-/* { dg-final { scan-tree-dump-times "= -" 1 "optimized" { target { ifn_copysign && { ! { s390*-*-* } } } } } } */
+-/* { dg-final { scan-tree-dump-times "= \.COPYSIGN" 2 "optimized" { target { ifn_copysign && { ! { s390*-*-* } } } } } } */
++/* { dg-final { scan-tree-dump-times "= ABS_EXPR" 1 "optimized" { target { ifn_copysign && { ! { s390*-*-* aarch64*-*-darwin* } } } } } } */
++/* { dg-final { scan-tree-dump-not "= ABS_EXPR" "optimized" { target { ifn_copysign && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-tree-dump-times "= -" 1 "optimized" { target { ifn_copysign && { ! { s390*-*-* aarch64*-*-darwin* } } } } } } */
++/* { dg-final { scan-tree-dump-not "= -" "optimized" { target { ifn_copysign && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-tree-dump-times "= \.COPYSIGN" 2 "optimized" { target { ifn_copysign && { ! { s390*-*-* aarch64*-*-darwin* } } } } } } */
++/* { dg-final { scan-tree-dump-times "= \.COPYSIGN" 3 "optimized" { target { ifn_copysign && aarch64*-*-darwin* } } } } */
+ /* { dg-final { scan-tree-dump-times "= \.COPYSIGN" 3 "optimized" { target { ifn_copysign && s390*-*-* } } } } */
+ /* { dg-final { scan-tree-dump-times "= ABS_EXPR" 3 "optimized" { target { ! ifn_copysign } } } } */
+ /* { dg-final { scan-tree-dump-times "= -" 3 "optimized" { target { ! ifn_copysign } } } } */
+--- a/gcc/testsuite/gcc.dg/tree-ssa/backprop-6.c
++++ b/gcc/testsuite/gcc.dg/tree-ssa/backprop-6.c
+@@ -27,9 +27,12 @@
+ TEST_FUNCTION (double, )
+ TEST_FUNCTION (long double, l)
+ 
+-/* { dg-final { scan-tree-dump-times {Deleting[^\n]* = -} 4 "backprop" { target { ifn_copysign && { ! { s390*-*-* } } } } } } */
+-/* { dg-final { scan-tree-dump-times {Deleting[^\n]* = \.COPYSIGN} 2 "backprop" { target { ifn_copysign && { ! { s390*-*-* } } } } } } */
+-/* { dg-final { scan-tree-dump-times {Deleting[^\n]* = ABS_EXPR <} 1 "backprop" { target { ifn_copysign && { ! { s390*-*-* } } } } } } */
++/* { dg-final { scan-tree-dump-times {Deleting[^\n]* = -} 4 "backprop" { target { ifn_copysign && { ! { s390*-*-* aarch64*-*-darwin* } } } } } } */
++/* { dg-final { scan-tree-dump-times {Deleting[^\n]* = -} 3 "backprop" { target { ifn_copysign && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-tree-dump-times {Deleting[^\n]* = \.COPYSIGN} 2 "backprop" { target { ifn_copysign && { ! { s390*-*-* aarch64*-*-darwin* } } } } } } */
++/* { dg-final { scan-tree-dump-times {Deleting[^\n]* = \.COPYSIGN} 3 "backprop" { target { ifn_copysign && aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-tree-dump-times {Deleting[^\n]* = ABS_EXPR <} 1 "backprop" { target { ifn_copysign && { ! { s390*-*-* aarch64*-*-darwin* } } } } } } */
++/* { dg-final { scan-tree-dump-not {Deleting[^\n]* = ABS_EXPR <} "backprop" { target { ifn_copysign && aarch64*-*-darwin* } } } } */
+ /* { dg-final { scan-tree-dump-times {Deleting[^\n]* = \.COPYSIGN} 3 "backprop" { target { ifn_copysign && s390*-*-* } } } } */
+ /* { dg-final { scan-tree-dump-times {Deleting[^\n]* = -} 6 "backprop" { target { ! ifn_copysign } } } } */
+ /* { dg-final { scan-tree-dump-times {Deleting[^\n]* = ABS_EXPR <} 3 "backprop" { target { ! ifn_copysign } } } } */

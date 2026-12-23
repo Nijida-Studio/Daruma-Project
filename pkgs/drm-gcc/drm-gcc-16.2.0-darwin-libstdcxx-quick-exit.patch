@@ -1,0 +1,21 @@
+--- a/libstdc++-v3/include/c_compatibility/stdlib.h
++++ b/libstdc++-v3/include/c_compatibility/stdlib.h
+@@ -39,10 +39,16 @@
+ using std::atexit;
+ using std::exit;
+ #if __cplusplus >= 201103L
+-# ifdef _GLIBCXX_HAVE_AT_QUICK_EXIT
++# if defined(_GLIBCXX_HAVE_AT_QUICK_EXIT) \
++     && (!defined(__DARWIN_C_LEVEL) \
++         || __DARWIN_C_LEVEL >= __DARWIN_C_FULL \
++         || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L))
+   using std::at_quick_exit;
+ # endif
+-# ifdef _GLIBCXX_HAVE_QUICK_EXIT
++# if defined(_GLIBCXX_HAVE_QUICK_EXIT) \
++     && (!defined(__DARWIN_C_LEVEL) \
++         || __DARWIN_C_LEVEL >= __DARWIN_C_FULL \
++         || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L))
+   using std::quick_exit;
+ # endif
+ # if _GLIBCXX_USE_C99_STDLIB

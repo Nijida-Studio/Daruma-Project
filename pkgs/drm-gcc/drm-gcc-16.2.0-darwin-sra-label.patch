@@ -1,0 +1,26 @@
+--- a/gcc/testsuite/gcc.dg/tree-ssa/sra-17.c
++++ b/gcc/testsuite/gcc.dg/tree-ssa/sra-17.c
+@@ -17,5 +17,5 @@
+   abort ();
+ }
+ 
+-/* { dg-final { scan-tree-dump-times "Removing load: a = \\\*.?L.?C.?.?.?0;" 1 "esra" { xfail hppa*64*-*-* } } } */
+-/* { dg-final { scan-tree-dump-times "SR\[.$\]\[0-9_\]+ = \\\*.?L.?C.?.?.?0\\\[" 4 "esra" { xfail hppa*64*-*-* } } } */
++/* { dg-final { scan-tree-dump-times "Removing load: a = \\\*(?:.?L.?C.?.?.?|lC)0;" 1 "esra" { xfail hppa*64*-*-* } } } */
++/* { dg-final { scan-tree-dump-times "SR\[.$\]\[0-9_\]+ = \\\*(?:.?L.?C.?.?.?|lC)0\\\[" 4 "esra" { xfail hppa*64*-*-* } } } */
+--- a/gcc/testsuite/gcc.dg/tree-ssa/sra-18.c
++++ b/gcc/testsuite/gcc.dg/tree-ssa/sra-18.c
+@@ -23,8 +23,8 @@
+   abort ();
+ }
+ 
+-/* { dg-final { scan-tree-dump-times "Removing load: a = \\\*.?L.?C.?.?.?0;" 1 "esra" { xfail hppa*64*-*-* } } } */
+-/* { dg-final { scan-tree-dump-times "SR\[.$\]\[0-9_\]+ = \\\*.?L.?C.?.?.?0\\.b\\\[0\\\]\\.f\\\[0\\\]\\.x" 1 "esra" { xfail hppa*64*-*-* } } } */
+-/* { dg-final { scan-tree-dump-times "SR\[.$\]\[0-9_\]+ = \\\*.?L.?C.?.?.?0\\.b\\\[0\\\]\\.f\\\[1\\\]\\.x" 1 "esra" { xfail hppa*64*-*-* } } } */
+-/* { dg-final { scan-tree-dump-times "SR\[.$\]\[0-9_\]+ = \\\*.?L.?C.?.?.?0\\.b\\\[1\\\]\\.f\\\[0\\\]\\.x" 1 "esra" { xfail hppa*64*-*-* } } } */
+-/* { dg-final { scan-tree-dump-times "SR\[.$\]\[0-9_\]+ = \\\*.?L.?C.?.?.?0\\.b\\\[1\\\]\\.f\\\[1\\\]\\.x" 1 "esra" { xfail hppa*64*-*-* } } } */
++/* { dg-final { scan-tree-dump-times "Removing load: a = \\\*(?:.?L.?C.?.?.?|lC)0;" 1 "esra" { xfail hppa*64*-*-* } } } */
++/* { dg-final { scan-tree-dump-times "SR\[.$\]\[0-9_\]+ = \\\*(?:.?L.?C.?.?.?|lC)0\\.b\\\[0\\\]\\.f\\\[0\\\]\\.x" 1 "esra" { xfail hppa*64*-*-* } } } */
++/* { dg-final { scan-tree-dump-times "SR\[.$\]\[0-9_\]+ = \\\*(?:.?L.?C.?.?.?|lC)0\\.b\\\[0\\\]\\.f\\\[1\\\]\\.x" 1 "esra" { xfail hppa*64*-*-* } } } */
++/* { dg-final { scan-tree-dump-times "SR\[.$\]\[0-9_\]+ = \\\*(?:.?L.?C.?.?.?|lC)0\\.b\\\[1\\\]\\.f\\\[0\\\]\\.x" 1 "esra" { xfail hppa*64*-*-* } } } */
++/* { dg-final { scan-tree-dump-times "SR\[.$\]\[0-9_\]+ = \\\*(?:.?L.?C.?.?.?|lC)0\\.b\\\[1\\\]\\.f\\\[1\\\]\\.x" 1 "esra" { xfail hppa*64*-*-* } } } */

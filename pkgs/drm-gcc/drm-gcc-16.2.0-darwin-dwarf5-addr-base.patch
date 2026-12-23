@@ -1,0 +1,29 @@
+--- a/libbacktrace/dwarf.c
++++ b/libbacktrace/dwarf.c
+@@ -2426,6 +2426,26 @@
+       u->lineoff = 0;
+       u->str_offsets_base = 0;
+       u->addr_base = 0;
++#ifdef HAVE_MACH_O_DYLD_H
++      /* Apple dsymutil can introduce DW_RLE_base_addressx without
++         adding DW_AT_addr_base.  Infer the first entry only for a
++         single, complete DWARF32 v5 address table.  An explicit
++         DW_AT_addr_base read below always takes precedence.  */
++      if (version == 5 && !is_dwarf64 && addrsize == 8
++          && dwarf_sections->size[DEBUG_ADDR] >= 16
++          && dwarf_sections->size[DEBUG_ADDR] % 8 == 0)
++        {
++          struct dwarf_buf table = info;
++
++          table.name = ".debug_addr";
++          table.start = table.buf = dwarf_sections->data[DEBUG_ADDR];
++          table.left = dwarf_sections->size[DEBUG_ADDR];
++          if (read_uint32 (&table) == dwarf_sections->size[DEBUG_ADDR] - 4
++              && read_uint16 (&table) == 5
++              && read_byte (&table) == addrsize && read_byte (&table) == 0)
++            u->addr_base = 8;
++        }
++#endif
+       u->rnglists_base = 0;
+ 
+       /* The actual line number mappings will be read as needed.  */

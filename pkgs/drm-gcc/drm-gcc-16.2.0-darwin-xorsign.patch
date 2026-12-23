@@ -1,0 +1,16 @@
+--- a/gcc/testsuite/gcc.target/aarch64/xorsign.c
++++ b/gcc/testsuite/gcc.target/aarch64/xorsign.c
+@@ -79,8 +79,11 @@
+   return __builtin_copysignl (-1.0, y) * x;
+ }
+ 
+-/* { dg-final { scan-assembler-times {eor\tv[0-9]+\.16b, v[0-9]+\.16b, v[0-9]+\.16b} 8 } } */
+-/* { dg-final { scan-assembler-times {and\tv[0-9]+\.16b, v[0-9]+\.16b, v[0-9]+\.16b} 8 } } */
++/* A 64-bit long double contributes four more SIMD sign operations.  */
++/* { dg-final { scan-assembler-times {eor\tv[0-9]+\.16b, v[0-9]+\.16b, v[0-9]+\.16b} 8 { target { ! longdouble64 } } } } */
++/* { dg-final { scan-assembler-times {eor\tv[0-9]+\.16b, v[0-9]+\.16b, v[0-9]+\.16b} 12 { target longdouble64 } } } */
++/* { dg-final { scan-assembler-times {and\tv[0-9]+\.16b, v[0-9]+\.16b, v[0-9]+\.16b} 8 { target { ! longdouble64 } } } } */
++/* { dg-final { scan-assembler-times {and\tv[0-9]+\.16b, v[0-9]+\.16b, v[0-9]+\.16b} 12 { target longdouble64 } } } */
+ /* { dg-final { scan-assembler-not "copysign" } } */
+ /* { dg-final { scan-assembler-not "fmov" } } */
+ /* { dg-final { scan-assembler-not "\[ \t\]?orr\[ \t\]?" } } */

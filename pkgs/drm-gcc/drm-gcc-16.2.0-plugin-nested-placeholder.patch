@@ -1,0 +1,40 @@
+--- a/gcc/testsuite/gcc.dg/plugin/crash_test_plugin.cc
++++ b/gcc/testsuite/gcc.dg/plugin/crash_test_plugin.cc
+@@ -31,6 +31,19 @@
+ 
+ int plugin_is_GPL_compatible;
+ 
++/* Keep the synthetic parent error in the diagnostic group, but do
++   not let it trigger the nonchecking compiler's early bailout before
++   the deliberately injected ICE.  Preserve any real prior errors.  */
++static void
++emit_placeholder (location_t loc)
++{
++  int &errors = global_dc->diagnostic_count (diagnostics::kind::error);
++  int saved = errors;
++  error_at (loc, "placeholder");
++  if (!CHECKING_P)
++    errors = saved;
++}
++
+ /* A custom pass for injecting a crash in the middle-end when compiling
+    certain functions.  */
+ 
+@@ -103,7 +116,7 @@
+ 	    auto_diagnostic_group d;
+ 	    if (m_nested)
+ 	      {
+-		error_at (stmt->location, "placeholder");
++		emit_placeholder (stmt->location);
+ 		global_dc->push_nesting_level ();
+ 	      }
+ 
+@@ -121,7 +134,7 @@
+ 	    auto_diagnostic_group d;
+ 	    if (m_nested)
+ 	      {
+-		error_at (stmt->location, "placeholder");
++		emit_placeholder (stmt->location);
+ 		global_dc->push_nesting_level ();
+ 	      }
+ 

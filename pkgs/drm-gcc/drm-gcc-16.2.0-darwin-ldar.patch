@@ -1,0 +1,12 @@
+--- a/gcc/testsuite/gcc.target/aarch64/ldar_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/ldar_1.c
+@@ -1,6 +1,9 @@
+ /* Test the LDAR instruction generation from atomic acquire loads.  */
+ /* { dg-do assemble } */
+ /* { dg-additional-options "--save-temps -O1" } */
++/* Darwin promotes narrow returns.  Eliminate redundant extensions
++   after zero-extending acquire loads at -O1.  */
++/* { dg-additional-options "-free" { target *-*-darwin* } } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+ #include <stdint.h>

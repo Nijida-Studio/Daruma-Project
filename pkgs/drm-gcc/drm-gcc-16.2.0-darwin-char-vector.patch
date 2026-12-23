@@ -1,0 +1,47 @@
+--- a/gcc/testsuite/gcc.target/aarch64/pr100056.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr100056.c
+@@ -2,8 +2,13 @@
+ /* { dg-do compile } */
+ /* { dg-options "-O2" } */
+ /* { dg-final { scan-assembler-not {\t[us]bfiz\tw[0-9]+, w[0-9]+, 11} { xfail *-*-* } } } */
+-/* { dg-final { scan-assembler-times {\t[us]bfiz\tw[0-9]+, w[0-9]+, 11} 2 } } */
+-/* { dg-final { scan-assembler-times {\tadd\tw[0-9]+, w[0-9]+, w[0-9]+, uxtb\n} 2 } } */
++/* { dg-final { scan-assembler-times {\t[us]bfiz\tw[0-9]+, w[0-9]+, 11} 2 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\t[us]bfiz\tw[0-9]+, w[0-9]+, 11} 1 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {\tadd\tw[0-9]+, w[0-9]+, w[0-9]+, uxtb\n} 2 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tadd\tw[0-9]+, w[0-9]+, w[0-9]+, uxtb\n} 1 { target *-*-darwin* } } } */
++
++/* Darwin callers zero-extend the byte argument.  */
++/* { dg-final { scan-assembler {_or_shift_u8:\nLFB[0-9]+:\n\tadd\tw0, w0, w0, lsl 11\n\tret} { target *-*-darwin* } } } */
+ 
+ int
+ or_shift_u8 (unsigned char i)
+--- a/gcc/testsuite/gcc.target/aarch64/advsimd_shl_add.c
++++ b/gcc/testsuite/gcc.target/aarch64/advsimd_shl_add.c
+@@ -2,7 +2,7 @@
+ /* { dg-additional-options "--save-temps -O1" } */
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+-typedef __INT64_TYPE__ __attribute__ ((vector_size (16))) v2di;
++__extension__ typedef __INT64_TYPE__ __attribute__ ((vector_size (16))) v2di;
+ typedef int __attribute__ ((vector_size (16))) v4si;
+ typedef short __attribute__ ((vector_size (16))) v8hi;
+ typedef char __attribute__ ((vector_size (16))) v16qi;
+--- a/gcc/testsuite/gcc.target/aarch64/pr122069_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr122069_1.c
+@@ -1,5 +1,6 @@
+ /* { dg-do compile } */
+ /* { dg-options "-O3 -march=armv8-a -mautovec-preference=asimd-only --param vect-epilogues-nomask=0 -fno-schedule-insns -fno-reorder-blocks -fno-schedule-insns2 -fdump-tree-vect-details" }*/
++/* { dg-additional-options "-funsigned-char" { target *-*-darwin* } } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+ inline char char_abs(char i) {
+--- a/gcc/testsuite/gcc.target/aarch64/pr122069_3.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr122069_3.c
+@@ -1,5 +1,6 @@
+ /* { dg-do compile } */
+ /* { dg-options "-O3 -march=armv8.2-a+dotprod -mautovec-preference=asimd-only --param vect-epilogues-nomask=0 -fno-schedule-insns -fno-reorder-blocks -fno-schedule-insns2 -fdump-tree-vect-details" }*/
++/* { dg-additional-options "-funsigned-char" { target *-*-darwin* } } */
+ /* { dg-final { check-function-bodies "**" "" } } */
+ 
+ inline char char_abs(char i) {

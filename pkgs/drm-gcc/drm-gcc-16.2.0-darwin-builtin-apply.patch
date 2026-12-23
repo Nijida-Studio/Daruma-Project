@@ -1,0 +1,52 @@
+--- a/gcc/testsuite/gcc.dg/builtin-apply2.c
++++ b/gcc/testsuite/gcc.dg/builtin-apply2.c
+@@ -14,7 +14,10 @@
+ 
+ #define INTEGER_ARG  5
+ 
+-#if defined(__ARM_PCS) || defined(__epiphany__)
++#if defined (__APPLE__) && defined (__aarch64__)
++/* Three doubles and one int in eight-byte variadic argument slots.  */
++#define STACK_ARGUMENTS_SIZE 32
++#elif defined(__ARM_PCS) || defined(__epiphany__)
+ /* For Base AAPCS, NAME is passed in r0.  D is passed in r2 and r3.
+    E, F and G are passed on stack.  So the size of the stack argument
+    data is 20.  */
+@@ -28,15 +31,37 @@
+ 
+ extern void abort(void);
+ 
++#if defined (__APPLE__) && defined (__aarch64__)
++/* Match bar's calling convention so the forwarded arguments are read
++   from the stack rather than from the fixed-argument registers.  */
++void foo(char *name, ...)
++{
++  __builtin_va_list ap;
++  double d, e, f;
++  int g;
++  __builtin_va_start (ap, name);
++  d = __builtin_va_arg (ap, double);
++  e = __builtin_va_arg (ap, double);
++  f = __builtin_va_arg (ap, double);
++  g = __builtin_va_arg (ap, int);
++  __builtin_va_end (ap);
++  if (d != 5.444567 || e != 8.90765 || f != 4.567789)
++    abort();
++#else
+ void foo(char *name, double d, double e, double f, int g)
+ {
++#endif
+   if (g != INTEGER_ARG)
+     abort();
+ }
+ 
+ void bar(char *name, ...)
+ {
++#if defined (__APPLE__) && defined (__aarch64__)
++  __builtin_apply((void (*)()) foo, __builtin_apply_args(), STACK_ARGUMENTS_SIZE);
++#else
+   __builtin_apply(foo, __builtin_apply_args(), STACK_ARGUMENTS_SIZE);
++#endif
+ }
+ 
+ int main(void)

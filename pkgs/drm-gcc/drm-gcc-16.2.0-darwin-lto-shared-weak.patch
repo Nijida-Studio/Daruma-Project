@@ -1,0 +1,46 @@
+--- a/gcc/testsuite/gcc.dg/lto/attr-weakref-2_0.c
++++ b/gcc/testsuite/gcc.dg/lto/attr-weakref-2_0.c
+@@ -1,9 +1,9 @@
+ /* { dg-lto-do link } */
+ /* { dg-lto-options {{-O2 -flto}} } */
+ 
+-#define __weak __attribute__((__weak__))
+-void __weak other() {}
+-void __weak fn() {}
++#define TEST_WEAK __attribute__((__weak__))
++void TEST_WEAK other() {}
++void TEST_WEAK fn() {}
+ 
+ int main() {
+   fn();
+--- a/gcc/testsuite/gcc.dg/lto/pr61526_0.c
++++ b/gcc/testsuite/gcc.dg/lto/pr61526_0.c
+@@ -3,6 +3,7 @@
+ /* { dg-lto-do link } */
+ /* { dg-lto-options { { -fPIC -flto -flto-partition=1to1 } } } */
+ /* { dg-extra-ld-options { -shared } } */
++/* { dg-extra-ld-options "-shared -Wl,-undefined,dynamic_lookup" { target *-*-darwin* } } */
+ 
+ static void *master;
+ void *foo () { return master; }
+--- a/gcc/testsuite/gcc.dg/lto/pr64415_0.c
++++ b/gcc/testsuite/gcc.dg/lto/pr64415_0.c
+@@ -3,7 +3,7 @@
+ /* { dg-require-effective-target shared } */
+ /* { dg-lto-options { { -O -flto -fpic } } } */
+ /* { dg-extra-ld-options { -shared } } */
+-/* { dg-extra-ld-options "-Wl,-undefined,dynamic_lookup" { target *-*-darwin* } } */
++/* { dg-extra-ld-options "-shared -Wl,-undefined,dynamic_lookup" { target *-*-darwin* } } */
+ 
+ extern void bar(char *, int);
+ 
+--- a/gcc/testsuite/gcc.dg/lto/pr99849_0.c
++++ b/gcc/testsuite/gcc.dg/lto/pr99849_0.c
+@@ -3,6 +3,7 @@
+ /* { dg-require-effective-target fpic } */
+ /* { dg-require-effective-target shared } */
+ /* { dg-extra-ld-options { -shared } } */
++/* { dg-extra-ld-options "-shared -Wl,-undefined,dynamic_lookup" { target *-*-darwin* } } */
+ /* { dg-lto-options { { -std=gnu17 -flto -flto-partition=1to1 -O2 -Wno-incompatible-pointer-types -Wno-discarded-qualifiers -fPIC } } } */
+ 
+ struct { struct A *a; } *b;

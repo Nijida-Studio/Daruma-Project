@@ -1,0 +1,18 @@
+--- a/gcc/c/c-typeck.cc
++++ b/gcc/c/c-typeck.cc
+@@ -4967,6 +4967,15 @@
+ 	      parmval = convert (double_type_node, val);
+ 	    }
+ 	}
++      else if (parmnum == 1 && fundecl
++               && fndecl_built_in_p (fundecl, BUILT_IN_VA_START)
++               && TREE_CODE (tree_strip_nop_conversions (val)) == PARM_DECL
++               && INTEGRAL_TYPE_P (valtype)
++               && targetm.invalid_conversion (valtype, integer_type_node))
++        /* The second operand identifies a parameter, not a value passed
++           through the ellipsis.  Preserve it for fold_builtin_next_arg
++           when the target forbids integer conversion.  */
++        parmval = val;
+       else if ((excess_precision && !type_generic)
+ 	       || (type_generic_overflow_p && parmnum == 2)
+ 	       || (type_generic_bit_query && parmnum == 0))

@@ -1,0 +1,12 @@
+--- a/gcc/testsuite/gcc.dg/plugin/crash_test_plugin.cc
++++ b/gcc/testsuite/gcc.dg/plugin/crash_test_plugin.cc
+@@ -139,7 +139,8 @@
+ 	      }
+ 
+ 	    input_location = stmt->location;
+-	    int *p = NULL;
++	    /* Keep the faulting address opaque to the host optimizer.  */
++	    int *volatile p = NULL;
+ 	    *p = 42;
+ 
+ 	    if (m_nested)

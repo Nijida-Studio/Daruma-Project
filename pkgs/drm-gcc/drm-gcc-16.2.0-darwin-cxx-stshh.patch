@@ -1,0 +1,26 @@
+--- a/gcc/testsuite/g++.target/aarch64/atomic_store_with_stshh.C
++++ b/gcc/testsuite/g++.target/aarch64/atomic_store_with_stshh.C
+@@ -154,12 +154,22 @@
+ }
+ 
+ /*
+-** _Z9testFun10v:
++** _Z9testFun10v: { target { ! *-*-darwin* } }
+ ** ...
+ **	add	(x[0-9]+), \1, 1
+ **	mov	(w[0-9]+), 7
+ **	stshh	strm
+ **	strb	\2, \[\1\]
++** ...
++*/
++/*
++** _Z9testFun10v: { target *-*-darwin* }
++** ...
++**	mov	(w[0-9]+), 7
++**	adrp	(x[0-9]+), __ZL3buf@PAGE\+1
++**	add	\2, \2, __ZL3buf@PAGEOFF\+1;?
++**	stshh	strm
++**	strb	\1, \[\2\]
+ ** ...
+ */
+ static char buf[8];

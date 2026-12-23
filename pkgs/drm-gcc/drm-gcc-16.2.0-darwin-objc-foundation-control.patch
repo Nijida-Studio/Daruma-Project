@@ -1,0 +1,24 @@
+--- a/gcc/testsuite/objc.dg/headers.m
++++ b/gcc/testsuite/objc.dg/headers.m
+@@ -4,8 +4,12 @@
+ // { dg-do compile }
+ /* { dg-xfail-if "PR90709" { *-*-darwin1[4-9]* } { "-fnext-runtime" } { "" } } */
+ 
++/* The Darwin 27 Foundation SDK requires blocks and nullability syntax.  */
++/* { dg-xfail-if "PR90709 Foundation syntax" { aarch64*-*-darwin27* } { "-fnext-runtime" } { "" } } */
+ #ifdef __NEXT_RUNTIME__
++#ifndef TEST_RUNTIME_HEADERS_ONLY
+ #include <Foundation/NSString.h>
++#endif
+ #else
+ #include <objc/NXConstStr.h>
+ #endif
+--- /dev/null
++++ b/gcc/testsuite/objc.dg/headers-runtime-only.m
+@@ -0,0 +1,6 @@
++// Keep the runtime-only header conflict check active without Foundation.
++// { dg-do compile { target aarch64*-*-darwin27* } }
++// { dg-options "-Wall -Wpointer-arith -Wcast-qual -Wstrict-prototypes -Wshadow" }
++
++#define TEST_RUNTIME_HEADERS_ONLY
++#include "headers.m"

@@ -1,0 +1,35 @@
+--- a/gcc/dwarf2out.cc
++++ b/gcc/dwarf2out.cc
+@@ -11510,8 +11510,10 @@
+ 			 bool early_lto_debug ATTRIBUTE_UNUSED)
+ {
+   const char *secname;
++#if !defined (OBJECT_FORMAT_MACHO)
+   char *tmp;
+   int i;
++#endif
+ #if defined (OBJECT_FORMAT_ELF)
+   tree comdat_key;
+ #endif
+@@ -11553,6 +11555,21 @@
+   targetm.asm_out.named_section (secname,
+                                  SECTION_DEBUG | SECTION_LINKONCE,
+                                  comdat_key);
++#elif defined (OBJECT_FORMAT_MACHO)
++  /* Mach-O has no ELF linkonce sections.  Keep the type units in
++     their respective debug segments, separate from early LTO data.  */
++  if (dwarf_version >= 5)
++    switch_to_section (debug_info_section);
++  else
++    {
++      secname = (early_lto_debug
++                 ? "__GNU_DWARF_LTO,__debug_types,regular,debug"
++                 : "__DWARF,__debug_types,regular,debug");
++      unsigned int flags = SECTION_DEBUG;
++      if (early_lto_debug)
++        flags |= SECTION_EXCLUDE;
++      switch_to_section (get_section (secname, flags, NULL));
++    }
+ #else
+   tmp = XALLOCAVEC (char, 18 + DWARF_TYPE_SIGNATURE_SIZE * 2);
+   sprintf (tmp, (dwarf_version >= 5

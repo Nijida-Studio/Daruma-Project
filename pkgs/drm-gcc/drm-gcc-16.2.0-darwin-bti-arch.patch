@@ -1,0 +1,10 @@
+--- a/gcc/testsuite/gcc.target/aarch64/bti-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/bti-1.c
+@@ -1,6 +1,7 @@
+ /* { dg-do compile } */
+ /* -Os to create jump table.  */
+ /* { dg-options "-Os -dA" } */
++/* { dg-additional-options "-march=armv8-a" { target *-*-darwin* } } */
+ /* { dg-require-effective-target lp64 } */
+ /* If configured with --enable-standard-branch-protection, don't use
+    command line option.  */

@@ -1,0 +1,12 @@
+--- a/gcc/config/aarch64/darwin.h
++++ b/gcc/config/aarch64/darwin.h
+@@ -85,7 +85,8 @@
+ 
+ #undef CC1_SPEC
+ #define CC1_SPEC \
+-"%{!mkernel:%{!static:-fPIC}} " DARWIN_CC1_SPEC
++"%{!mkernel:%{!static:-fPIC}} " DARWIN_CC1_SPEC \
++  AARCH64_ERRATA_COMPILE_SPEC
+ 
+ #undef ASM_SPEC
+ #define ASM_SPEC "-arch %(darwin_arch) %{march*} %{mtune*} "\

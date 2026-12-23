@@ -1,0 +1,17 @@
+--- a/gcc/config/aarch64/aarch64.cc
++++ b/gcc/config/aarch64/aarch64.cc
+@@ -26929,6 +26929,14 @@
+ 
+   auto isa_flags = aarch64_get_asm_isa_flags (targ_options);
+   aarch64_arch arch = targ_options->x_selected_arch;
++#if TARGET_MACHO
++  /* A +nothing reset can leave just the base floating-point and SIMD
++     features.  Express those from Armv8-A so the Darwin assembler need
++     not parse unsupported negative extensions such as +nojscvt.  */
++  if (!(isa_flags & ~(AARCH64_FL_ISA_MODES | AARCH64_FL_FP
++		      | AARCH64_FL_SIMD)))
++    arch = AARCH64_ARCH_V8A;
++#endif
+   std::string to_print
+     = aarch64_get_arch_string_for_assembler (arch, isa_flags);
+   /* Only update the assembler .arch string if it is distinct from the last

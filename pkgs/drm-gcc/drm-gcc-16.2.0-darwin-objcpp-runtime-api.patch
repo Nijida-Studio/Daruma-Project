@@ -1,0 +1,45 @@
+--- a/gcc/testsuite/obj-c++.dg/gnu-api-2-class.mm
++++ b/gcc/testsuite/obj-c++.dg/gnu-api-2-class.mm
+@@ -372,7 +372,7 @@
+ 
+     [object setVariable: object];
+ 
+-    if ((*imp)(object, @selector(variable)) != object)
++    if (((id (*) (id, SEL)) imp)(object, @selector(variable)) != object)
+       abort ();
+   }
+ 
+--- a/gcc/testsuite/obj-c++.dg/gnu-api-2-class-meta.mm
++++ b/gcc/testsuite/obj-c++.dg/gnu-api-2-class-meta.mm
+@@ -219,7 +219,7 @@
+ 
+     [MySubClass setVariable: object];
+ 
+-    if ((*imp)(objc_getClass ("MySubClass"), @selector(variable)) != object)
++    if (((id (*) (id, SEL)) imp)(objc_getClass ("MySubClass"), @selector(variable)) != object)
+       abort ();
+   }
+ 
+--- a/gcc/testsuite/obj-c++.dg/gnu-api-2-method.mm
++++ b/gcc/testsuite/obj-c++.dg/gnu-api-2-method.mm
+@@ -116,6 +116,10 @@
+       abort ();
+   }
+ 
++#ifdef __NEXT_RUNTIME__
++# pragma GCC diagnostic push
++# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++#endif
+   std::cout << "Testing method_getDescription () ...\n";
+   {
+     Method method = class_getInstanceMethod (objc_getClass ("MySubClass"),
+@@ -129,6 +133,9 @@
+       abort ();
+   }
+ 
++#ifdef __NEXT_RUNTIME__
++# pragma GCC diagnostic pop
++#endif
+   std::cout << "Testing method_getImplementation () ...\n";
+   {
+     typedef void (*set_variable_function) (id receiver, SEL _cmd, id variable);

@@ -1,0 +1,12 @@
+--- a/gcc/config/darwin.h
++++ b/gcc/config/darwin.h
+@@ -461,8 +461,7 @@
+       }} \
+     }}}\
+     %{!r:%{!nostdlib:%{!nostartfiles:%E}}} %{T*} %{F*} "\
+-    DARWIN_PIE_SPEC \
+-    DARWIN_NOPIE_SPEC \
++    "%{!r:" DARWIN_PIE_SPEC DARWIN_NOPIE_SPEC "} " \
+     DARWIN_RDYNAMIC \
+     DARWIN_NOCOMPACT_UNWIND \
+     DARWIN_EXTRA_RPATH \

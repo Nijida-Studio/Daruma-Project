@@ -1,0 +1,62 @@
+--- a/gcc/testsuite/g++.target/aarch64/vect-simd-clone-1.C
++++ b/gcc/testsuite/g++.target/aarch64/vect-simd-clone-1.C
+@@ -37,7 +37,8 @@
+ 	for #pragma GCC target("+simd): _ZGVnN4vv_fn */
+ 
+ #pragma GCC target ("+sve")
+-/* { dg-final { scan-assembler {\s+_ZGVsMxv__Z3fn0i\n} } } */
++/* { dg-final { scan-assembler {\s+_ZGVsMxv__Z3fn0i\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t__ZGVsMxv__Z3fn0i\n} { target *-*-darwin* } } } */
+ extern int __attribute__ ((simd, const)) fn0 (int);
+ void test_fn0 (int *a, int *b, int n)
+ {
+@@ -45,7 +46,8 @@
+     a[i] += fn0 (b[i]);
+ }
+ 
+-/* { dg-final { scan-assembler {\s+_ZGVsMxvv__Z3fn1si\n} } } */
++/* { dg-final { scan-assembler {\s+_ZGVsMxvv__Z3fn1si\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t__ZGVsMxvv__Z3fn1si\n} { target *-*-darwin* } } } */
+ extern int __attribute__ ((simd, const)) fn1 (short, int);
+ void test_fn1 (int *a, int *b, short *c, int n)
+ {
+@@ -53,7 +55,8 @@
+     a[i] = fn1 (c[i], b[i]);
+ }
+ 
+-/* { dg-final { scan-assembler {\s+_ZGVsMxvv__Z3fn2si\n} } } */
++/* { dg-final { scan-assembler {\s+_ZGVsMxvv__Z3fn2si\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t__ZGVsMxvv__Z3fn2si\n} { target *-*-darwin* } } } */
+ extern short __attribute__ ((simd, const)) fn2 (short, int);
+ void test_fn2 (short *a, int *b, short *c, int n)
+ {
+@@ -61,7 +64,8 @@
+     a[i] = fn2 (c[i], b[i]);
+ }
+ 
+-/* { dg-final { scan-assembler {\s+_ZGVsMxvv__Z3fn3ic\n} } } */
++/* { dg-final { scan-assembler {\s+_ZGVsMxvv__Z3fn3ic\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t__ZGVsMxvv__Z3fn3ic\n} { target *-*-darwin* } } } */
+ extern char __attribute__ ((simd, const)) fn3 (int, char);
+ void test_fn3 (int *a, int *b, char *c, int n)
+ {
+@@ -69,7 +73,8 @@
+     a[i] = (int) (fn3 (b[i], c[i]) + c[i]);
+ }
+ 
+-/* { dg-final { scan-assembler {\s+_ZGVsMxvv__Z3fn4is\n} } } */
++/* { dg-final { scan-assembler {\s+_ZGVsMxvv__Z3fn4is\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t__ZGVsMxvv__Z3fn4is\n} { target *-*-darwin* } } } */
+ extern short __attribute__ ((simd, const)) fn4 (int, short);
+ void test_fn4 (int *a, int *b, short *c, int n)
+ {
+@@ -79,7 +84,8 @@
+ 
+ #pragma GCC reset_options
+ #pragma GCC target ("+simd")
+-/* { dg-final { scan-assembler {\s+_ZGVsMxvv__Z3fn4is\n} } } */
++/* { dg-final { scan-assembler {\s+_ZGVsMxvv__Z3fn4is\n} { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {\tbl\t__ZGVnN4vv__Z3fn4is\n} { target *-*-darwin* } } } */
+ extern short __attribute__ ((simd, const)) fn4 (int, short);
+ void test_fn5 (int *a, int *b, short *c, int n)
+ {

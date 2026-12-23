@@ -1,0 +1,148 @@
+--- a/gcc/config/aarch64/darwin.h
++++ b/gcc/config/aarch64/darwin.h
+@@ -25,6 +25,7 @@
+ 
+ #undef DARWIN_ARM64
+ #define DARWIN_ARM64 1
++#define DARUMA_PTHREAD_LIBDIR "@DARUMA_LIBDIR@"
+ 
+ /* This is used in generic code in darwin.cc (at present, we have no support
+    for the arm64_32 target).  */
+--- a/gcc/cp/g++spec.cc
++++ b/gcc/cp/g++spec.cc
+@@ -136,6 +136,10 @@
+ 
+   /* True if we saw -static.  */
+   int static_link = 0;
++#ifdef DARUMA_PTHREAD_LIBDIR
++  bool daruma_rpath = true;
++  bool daruma_static_gcc = false;
++#endif
+ 
+   /* True if we should add -shared-libgcc to the command-line.  */
+   int shared_libgcc = 1;
+@@ -231,7 +235,15 @@
+ 	  static_link = 1;
+ 	  break;
+ 
+-	case OPT_static_libgcc:
++#ifdef DARUMA_PTHREAD_LIBDIR
++        case OPT_nodefaultrpaths:
++          daruma_rpath = false;
++          break;
++#endif
++        case OPT_static_libgcc:
++#ifdef DARUMA_PTHREAD_LIBDIR
++          daruma_static_gcc = true;
++#endif
+ 	  shared_libgcc = 0;
+ 	  break;
+ 
+@@ -318,6 +330,9 @@
+      should be set to NULL to signal that it need not be appended.  */
+   if (which_library == USE_LIBCXX && LIBCXXABI != NULL)
+     num_args += 4;
++#ifdef DARUMA_PTHREAD_LIBDIR
++  num_args += 4;
++#endif
+   new_decoded_options = XNEWVEC (struct cl_decoded_option, num_args);
+ 
+   i = 0;
+@@ -447,6 +462,25 @@
+ 			 CL_DRIVER, &new_decoded_options[j]);
+       added_libraries++;
+       j++;
++#ifdef DARUMA_PTHREAD_LIBDIR
++      // Darwin also selects libstdc++.a for -static-libgcc.
++      if (which_library == USE_LIBSTDCXX && !static_link
++          && (library > 1 || daruma_static_gcc))
++        {
++          generate_option (OPT_L, DARUMA_PTHREAD_LIBDIR, 1, CL_DRIVER,
++                           &new_decoded_options[j++]);
++          generate_option (OPT_l, "daruma_pthread", 1, CL_DRIVER,
++                           &new_decoded_options[j++]);
++          ++added_libraries;
++          if (daruma_rpath)
++            {
++              generate_option (OPT_Xlinker, "-rpath", 1, CL_DRIVER,
++                               &new_decoded_options[j++]);
++              generate_option (OPT_Xlinker, DARUMA_PTHREAD_LIBDIR, 1, CL_DRIVER,
++                               &new_decoded_options[j++]);
++            }
++        }
++#endif
+       /* Add target-dependent static library, if necessary.  */
+       if ((static_link || library > 1) && LIBSTDCXX_STATIC != NULL)
+ 	{
+--- a/libstdc++-v3/include/bits/std_mutex.h
++++ b/libstdc++-v3/include/bits/std_mutex.h
+@@ -1,3 +1,4 @@
++#include <daruma_pthread.h>
+ // std::mutex implementation -*- C++ -*-
+ 
+ // Copyright (C) 2003-2026 Free Software Foundation, Inc.
+@@ -157,7 +158,7 @@
+ 
+     ~__condvar()
+     {
+-      int __e __attribute__((__unused__)) = __gthread_cond_destroy(&_M_cond);
++      int __e __attribute__((__unused__)) = daruma_cond_destroy(&_M_cond);
+       __glibcxx_assert(__e != EBUSY); // threads are still blocked
+     }
+ 
+@@ -171,14 +172,14 @@
+     wait(mutex& __m)
+     {
+       int __e __attribute__((__unused__))
+-	= __gthread_cond_wait(&_M_cond, __m.native_handle());
++	= daruma_cond_wait(&_M_cond, __m.native_handle());
+       __glibcxx_assert(__e == 0);
+     }
+ 
+     void
+     wait_until(mutex& __m, timespec& __abs_time)
+     {
+-      __gthread_cond_timedwait(&_M_cond, __m.native_handle(), &__abs_time);
++      daruma_cond_timedwait(&_M_cond, __m.native_handle(), &__abs_time);
+     }
+ 
+ #ifdef _GLIBCXX_USE_PTHREAD_COND_CLOCKWAIT
+@@ -193,14 +194,14 @@
+     void
+     notify_one() noexcept
+     {
+-      int __e __attribute__((__unused__)) = __gthread_cond_signal(&_M_cond);
++      int __e __attribute__((__unused__)) = daruma_cond_signal(&_M_cond);
+       __glibcxx_assert(__e == 0);
+     }
+ 
+     void
+     notify_all() noexcept
+     {
+-      int __e __attribute__((__unused__)) = __gthread_cond_broadcast(&_M_cond);
++      int __e __attribute__((__unused__)) = daruma_cond_broadcast(&_M_cond);
+       __glibcxx_assert(__e == 0);
+     }
+ 
+--- a/libstdc++-v3/src/Makefile.am
++++ b/libstdc++-v3/src/Makefile.am
+@@ -162,7 +162,7 @@
+ libstdc___darwin_rpath += -Wl,-rpath,@loader_path
+ endif
+ 
+-libstdc___la_LDFLAGS = \
++libstdc___la_LDFLAGS = -Wl,-reexport_library,@DARUMA_LIBDIR@/libdaruma_pthread.0.dylib -Wl,-rpath,@loader_path/../.. -Wl,-rpath,@DARUMA_LIBDIR@ \
+ 	-version-info $(libtool_VERSION) ${version_arg} -lm $(libstdc___darwin_rpath)
+ 
+ libstdc___la_LINK = $(CXXLINK) $(libstdc___la_LDFLAGS) $(lt_host_flags)
+--- a/libstdc++-v3/src/Makefile.in
++++ b/libstdc++-v3/src/Makefile.in
+@@ -570,7 +570,7 @@
+ @ENABLE_DARWIN_AT_RPATH_TRUE@libstdc___darwin_rpath =  \
+ @ENABLE_DARWIN_AT_RPATH_TRUE@	-Wc,-nodefaultrpaths \
+ @ENABLE_DARWIN_AT_RPATH_TRUE@	-Wl,-rpath,@loader_path
+-libstdc___la_LDFLAGS = \
++libstdc___la_LDFLAGS = -Wl,-reexport_library,@DARUMA_LIBDIR@/libdaruma_pthread.0.dylib -Wl,-rpath,@loader_path/../.. -Wl,-rpath,@DARUMA_LIBDIR@ \
+ 	-version-info $(libtool_VERSION) ${version_arg} -lm $(libstdc___darwin_rpath)
+ 
+ libstdc___la_LINK = $(CXXLINK) $(libstdc___la_LDFLAGS) $(lt_host_flags)

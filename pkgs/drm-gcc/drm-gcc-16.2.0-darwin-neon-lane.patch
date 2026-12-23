@@ -1,0 +1,45 @@
+--- a/gcc/testsuite/gcc.target/aarch64/simd/vqdmlalh_lane_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/simd/vqdmlalh_lane_s16.c
+@@ -11,4 +11,5 @@
+   return vqdmlalh_lane_s16 (a, b, c, 0);
+ }
+ 
+-/* { dg-final { scan-assembler-times "sqdmlal\[ \t\]+\[sS\]\[0-9\]+, ?\[hH\]\[0-9\]+, ?\[hH\]\[0-9\]\n" 1 } } */
++/* { dg-final { scan-assembler-times "sqdmlal\[ \t\]+\[sS\]\[0-9\]+, ?\[hH\]\[0-9\]+, ?\[hH\]\[0-9\]\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsqdmlal\ts[0-9]+, h[0-9]+, v[0-9]+\.h\[0\]\n} 1 { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/simd/vqdmlslh_lane_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/simd/vqdmlslh_lane_s16.c
+@@ -11,4 +11,5 @@
+   return vqdmlslh_lane_s16 (a, b, c, 0);
+ }
+ 
+-/* { dg-final { scan-assembler-times "sqdmlsl\[ \t\]+\[sS\]\[0-9\]+, ?\[hH\]\[0-9\]+, ?\[hH\]\[0-9\]\n" 1 } } */
++/* { dg-final { scan-assembler-times "sqdmlsl\[ \t\]+\[sS\]\[0-9\]+, ?\[hH\]\[0-9\]+, ?\[hH\]\[0-9\]\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsqdmlsl\ts[0-9]+, h[0-9]+, v[0-9]+\.h\[0\]\n} 1 { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/simd/vqdmullh_lane_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/simd/vqdmullh_lane_s16.c
+@@ -11,4 +11,5 @@
+   return vqdmullh_lane_s16 (a, b, 0);
+ }
+ 
+-/* { dg-final { scan-assembler-times "sqdmull\[ \t\]+\[sS\]\[0-9\]+, ?\[hH\]\[0-9\]+, ?\[hH\]\[0-9\]\n" 1 } } */
++/* { dg-final { scan-assembler-times "sqdmull\[ \t\]+\[sS\]\[0-9\]+, ?\[hH\]\[0-9\]+, ?\[hH\]\[0-9\]\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsqdmull\ts[0-9]+, h[0-9]+, v[0-9]+\.h\[0\]\n} 1 { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/simd/vqdmullh_laneq_s16.c
++++ b/gcc/testsuite/gcc.target/aarch64/simd/vqdmullh_laneq_s16.c
+@@ -11,4 +11,5 @@
+   return vqdmullh_laneq_s16 (a, b, 0);
+ }
+ 
+-/* { dg-final { scan-assembler-times "sqdmull\[ \t\]+\[sS\]\[0-9\]+, ?\[hH\]\[0-9\]+, ?\[hH\]\[0-9\]\n" 1 } } */
++/* { dg-final { scan-assembler-times "sqdmull\[ \t\]+\[sS\]\[0-9\]+, ?\[hH\]\[0-9\]+, ?\[hH\]\[0-9\]\n" 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tsqdmull\ts[0-9]+, h[0-9]+, v[0-9]+\.h\[0\]\n} 1 { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/simd/vstrq_p128_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/simd/vstrq_p128_1.c
+@@ -9,4 +9,5 @@
+   vstrq_p128 (ptr, a);
+ }
+ 
+-/* { dg-final { scan-assembler-times {stp.*x2,.*x3,.*[x0]} 1 } } */
++/* { dg-final { scan-assembler-times {stp.*x2,.*x3,.*[x0]} 1 { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler-times {\tstp\tx1, x2, \[x0\]\n} 1 { target *-*-darwin* } } } */

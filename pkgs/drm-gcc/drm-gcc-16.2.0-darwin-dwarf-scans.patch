@@ -1,0 +1,61 @@
+--- a/gcc/testsuite/gcc.target/aarch64/dwarf-bit-stride-func.c
++++ b/gcc/testsuite/gcc.target/aarch64/dwarf-bit-stride-func.c
+@@ -1,8 +1,9 @@
+ /* { dg-do compile } */
+ // { dg-options "-g -dA" }
+-// { dg-final { scan-assembler-times "DW_AT_name: \"__SVBool_t\"" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_stride" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_size" 1 } }
++// { dg-final { scan-assembler-times "DW_AT_name: \"__SVBool_t\"" 1 { target { ! *-*-darwin* } } } }
++// { dg-final { scan-assembler-times {\.ascii "__SVBool_t\\0"\s+; DW_AT_name} 1 { target *-*-darwin* } } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_stride" 1 } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_size" 1 } }
+ 
+ #include <arm_sve.h>
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/dwarf-bit-stride-pragma.c
++++ b/gcc/testsuite/gcc.target/aarch64/dwarf-bit-stride-pragma.c
+@@ -1,8 +1,9 @@
+ /* { dg-do compile } */
+ // { dg-options "-g -dA" }
+-// { dg-final { scan-assembler-times "DW_AT_name: \"__SVBool_t\"" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_stride" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_size" 1 } }
++// { dg-final { scan-assembler-times "DW_AT_name: \"__SVBool_t\"" 1 { target { ! *-*-darwin* } } } }
++// { dg-final { scan-assembler-times {\.ascii "__SVBool_t\\0"\s+; DW_AT_name} 1 { target *-*-darwin* } } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_stride" 1 } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_size" 1 } }
+ 
+ #include <arm_sve.h>
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/dwarf-bit-stride-pragma-sme.c
++++ b/gcc/testsuite/gcc.target/aarch64/dwarf-bit-stride-pragma-sme.c
+@@ -1,9 +1,10 @@
+ /* { dg-do compile } */
+ // { dg-options "-g -dA" }
+ // { dg-final { scan-assembler-times "DW_AT_name: \"__SVBool_t\"" 2 } }
+-// { dg-final { scan-assembler-times "DW_AT_name: \"__SVCount_t\"" 1 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_stride" 2 } }
+-// { dg-final { scan-assembler-times ".byte	0x1	// DW_AT_bit_size" 1 } }
++// { dg-final { scan-assembler-times "DW_AT_name: \"__SVCount_t\"" 1 { target { ! *-*-darwin* } } } }
++// { dg-final { scan-assembler-times {\.ascii "__SVCount_t\\0"\s+; DW_AT_name} 1 { target *-*-darwin* } } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_stride" 2 } }
++// { dg-final { scan-assembler-times ".byte	0x1	(?://|;) DW_AT_bit_size" 1 } }
+ 
+ #pragma GCC target "+sve2p1+sme2"
+ 
+--- a/gcc/testsuite/gcc.target/aarch64/dwarf-cfa-reg.c
++++ b/gcc/testsuite/gcc.target/aarch64/dwarf-cfa-reg.c
+@@ -1,9 +1,11 @@
+ /* Verify that CFA register is restored to SP after FP is restored.  */
+ /* { dg-do compile } */
+ /* { dg-options "-O0 -gdwarf-2" } */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ /* { dg-final { scan-assembler ".cfi_restore 30" } } */
+ /* { dg-final { scan-assembler ".cfi_restore 29" } } */
+-/* { dg-final { scan-assembler ".cfi_def_cfa_offset 0" } } */
++/* { dg-final { scan-assembler ".cfi_def_cfa_offset 0" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler ".cfi_def_cfa 31, 0" { target *-*-darwin* } } } */
+ /* { dg-final { scan-assembler "ret" } } */
+ 
+ int bar (unsigned int);

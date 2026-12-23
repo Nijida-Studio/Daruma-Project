@@ -1,0 +1,89 @@
+--- a/gcc/config/aarch64/aarch64.cc
++++ b/gcc/config/aarch64/aarch64.cc
+@@ -2758,14 +2758,29 @@
+   return (bool) (callee_mode & ~AARCH64_ISA_MODE & AARCH64_ISA_MODE_SM_STATE);
+ }
+ 
++/* LTO may reconstruct a distinct main variant for the same built-in
++   __mfp8 type.  Its integer mode alone cannot distinguish it from
++   unsigned char, which uses a different calling convention.  */
++bool
++aarch64_mfp8_type_p (const_tree type)
++{
++  type = TYPE_MAIN_VARIANT (type);
++  if (type == aarch64_mfp8_type_node)
++    return true;
++  return (in_lto_p && aarch64_mfp8_type_node
++          && TREE_CODE (type) == INTEGER_TYPE
++          && TYPE_UNSIGNED (type) && TYPE_PRECISION (type) == 8
++          && TYPE_MODE (type) == QImode && TYPE_IDENTIFIER (type)
++          && TYPE_IDENTIFIER (type) == TYPE_IDENTIFIER (aarch64_mfp8_type_node));
++}
++
+ /* Implement TARGET_COMPATIBLE_INTEGRAL_TYPES_P.  */
+ 
+ static bool
+ aarch64_compatible_integral_types_p (const_tree type1, const_tree type2)
+ {
+   /* Scalar __mfp8 uses FP/SIMD registers despite its integer mode.  */
+-  return ((TYPE_MAIN_VARIANT (type1) == aarch64_mfp8_type_node)
+-          == (TYPE_MAIN_VARIANT (type2) == aarch64_mfp8_type_node));
++  return aarch64_mfp8_type_p (type1) == aarch64_mfp8_type_p (type2);
+ }
+ 
+ /* Implement TARGET_COMPATIBLE_VECTOR_TYPES_P.  */
+@@ -8120,7 +8135,7 @@
+       gcc_checking_assert (arg.named == pcum->named_p);
+       pcum->darwinpcs_arg_padding = BITS_PER_UNIT;
+       /* Match Apple Clang's full stack slot for scalar __mfp8.  */
+-      bool mf8_p = type && TYPE_MAIN_VARIANT (type) == aarch64_mfp8_type_node;
++      bool mf8_p = type && aarch64_mfp8_type_p (type);
+       if (!pcum->named_p || mf8_p
+ 	  || TREE_CODE (type) == COMPLEX_TYPE
+ 	  || (TREE_CODE (type) == RECORD_TYPE
+@@ -8485,7 +8500,7 @@
+   bool is_ha;
+   aarch64_vfp_is_call_or_return_candidate (mode, type, &comp_mode, &nregs,
+ 					   &is_ha, /*silent*/true);
+-  bool no_pack = (TYPE_MAIN_VARIANT (type) == aarch64_mfp8_type_node
++  bool no_pack = (aarch64_mfp8_type_p (type)
+       || TREE_CODE (type) == COMPLEX_TYPE
+       || (TREE_CODE (type) == RECORD_TYPE
+ 	  && !is_ha && !SCALAR_FLOAT_MODE_P (comp_mode))
+@@ -8525,7 +8540,7 @@
+   bool named_p = pcum->darwinpcs_n_args_processed < pcum->darwinpcs_n_named;
+ gcc_checking_assert (named_p == pcum->named_p);
+   bool stacked_mf8_p = (TARGET_MACHO && !pcum->aapcs_reg && type
+-                        && TYPE_MAIN_VARIANT (type) == aarch64_mfp8_type_node);
++                        && aarch64_mfp8_type_p (type));
+   unsigned boundary = named_p && !stacked_mf8_p ? BITS_PER_UNIT : PARM_BOUNDARY;
+ gcc_checking_assert (boundary == pcum->darwinpcs_arg_padding);
+   return boundary;
+@@ -23983,7 +23998,7 @@
+   if ((!composite_p
+        && (GET_MODE_CLASS (mode) == MODE_FLOAT
+ 	   || GET_MODE_CLASS (mode) == MODE_DECIMAL_FLOAT
+-	   || (type && TYPE_MAIN_VARIANT (type) == aarch64_mfp8_type_node)))
++	   || (type && aarch64_mfp8_type_p (type))))
+       || aarch64_short_vector_p (type, mode))
+     {
+       *count = 1;
+--- a/gcc/config/aarch64/aarch64.h
++++ b/gcc/config/aarch64/aarch64.h
+@@ -62,7 +62,7 @@
+   if (GET_MODE_CLASS (MODE) == MODE_INT		\
+       && GET_MODE_SIZE (MODE) < 4		\
+       && !(TARGET_MACHO				\
+-           && TYPE_MAIN_VARIANT (TYPE) == aarch64_mfp8_type_node))		\
++           && aarch64_mfp8_type_p (TYPE)))		\
+     {						\
+       if (MODE == QImode || MODE == HImode)	\
+ 	{					\
+@@ -1634,6 +1634,7 @@
+ /* This type is the user-visible __mfp8, and a pointer to that type.  We
+    need it in many places in the backend.  Defined in aarch64-builtins.cc.  */
+ extern GTY(()) tree aarch64_mfp8_type_node;
++extern bool aarch64_mfp8_type_p (const_tree);
+ extern GTY(()) tree aarch64_mfp8_ptr_type_node;
+ 
+ /* This type is the user-visible __fp16, and a pointer to that type.  We

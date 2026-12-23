@@ -1,0 +1,14 @@
+--- a/gcc/testsuite/gcc.dg/pr126464.c
++++ b/gcc/testsuite/gcc.dg/pr126464.c
+@@ -53,9 +53,11 @@
+ 	  || baz (1e300) != 5e299))
+     __builtin_abort ();
+ 
++#if __LDBL_MAX_10_EXP__ >= 4000
+   if (!__builtin_isinf ((long double) 1e4000L)
+       && __builtin_isinf ((double) 1e4000L)
+       && (bar (1e4000L) != 5e3999L
+ 	  || qux (-1e4000L) != -5e3999L))
+     __builtin_abort ();
++#endif
+ }

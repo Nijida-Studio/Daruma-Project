@@ -1,0 +1,11 @@
+--- a/gcc/testsuite/gcc.dg/analyzer/fd-glibc-byte-stream-connection-server.c
++++ b/gcc/testsuite/gcc.dg/analyzer/fd-glibc-byte-stream-connection-server.c
+@@ -114,7 +114,7 @@
+                 new = accept (sock,
+                               (struct sockaddr *) &clientname,
+                               &size);
+-                if (new < 0) /* { dg-bogus "leak" "FIXME" { xfail *-*-* } } */
++                if (new < 0) /* { dg-bogus "leak" "FIXME" { xfail { ! aarch64-*-darwin* } } } */
+                   {
+                     perror ("accept");
+                     exit (EXIT_FAILURE);

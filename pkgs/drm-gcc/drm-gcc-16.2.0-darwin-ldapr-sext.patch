@@ -1,0 +1,46 @@
+--- a/gcc/testsuite/gcc.target/aarch64/ldapr-sext.c
++++ b/gcc/testsuite/gcc.target/aarch64/ldapr-sext.c
+@@ -21,6 +21,19 @@
+   return atomic_load_explicit (&ldsize, memory_order_acquire);	\
+ }
+ 
++/* Darwin materializes each global address separately.  Use a pointer
++   with a displacement for the nonzero-offset cases.  */
++#ifdef __APPLE__
++#define TEST_OFFSET(name, ldsize, rettype)				\
++rettype								\
++test_##name (__typeof__ (ldsize) *base)						\
++{								\
++  return atomic_load_explicit (&base[1], memory_order_acquire);	\
++}
++#else
++#define TEST_OFFSET TEST
++#endif
++
+ /*
+ **test_s8_s64:
+ **...
+@@ -37,7 +50,7 @@
+ **	ret
+ */
+ 
+-TEST(s16_s64, s16, long long)
++TEST_OFFSET(s16_s64, s16, long long)
+ 
+ /*
+ **test_s32_s64:
+@@ -46,7 +59,7 @@
+ **	ret
+ */
+ 
+-TEST(s32_s64, s32, long long)
++TEST_OFFSET(s32_s64, s32, long long)
+ 
+ /*
+ **test_s8_s32:
+@@ -64,4 +77,4 @@
+ **	ret
+ */
+ 
+-TEST(s16_s32, s16, int)
++TEST_OFFSET(s16_s32, s16, int)

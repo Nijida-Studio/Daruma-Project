@@ -1,0 +1,45 @@
+--- a/gcc/testsuite/objc.dg/gnu-api-2-class.m
++++ b/gcc/testsuite/objc.dg/gnu-api-2-class.m
+@@ -385,7 +385,7 @@
+ 
+     [object setVariable: object];
+ 
+-    if ((*imp)(object, @selector(variable)) != object)
++    if (((id (*) (id, SEL)) imp)(object, @selector(variable)) != object)
+       abort ();
+   }
+ 
+--- a/gcc/testsuite/objc.dg/gnu-api-2-class-meta.m
++++ b/gcc/testsuite/objc.dg/gnu-api-2-class-meta.m
+@@ -219,7 +219,7 @@
+ 
+     [MySubClass setVariable: object];
+ 
+-    if ((*imp)(objc_getClass ("MySubClass"), @selector(variable)) != object)
++    if (((id (*) (id, SEL)) imp)(objc_getClass ("MySubClass"), @selector(variable)) != object)
+       abort ();
+   }
+ 
+--- a/gcc/testsuite/objc.dg/gnu-api-2-method.m
++++ b/gcc/testsuite/objc.dg/gnu-api-2-method.m
+@@ -116,6 +116,10 @@
+       abort ();
+   }
+ 
++#ifdef __NEXT_RUNTIME__
++# pragma GCC diagnostic push
++# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
++#endif
+   printf ("Testing method_getDescription () ...\n");
+   {
+     Method method = class_getInstanceMethod (objc_getClass ("MySubClass"),
+@@ -129,6 +133,9 @@
+       abort ();
+   }
+ 
++#ifdef __NEXT_RUNTIME__
++# pragma GCC diagnostic pop
++#endif
+   printf ("Testing method_getImplementation () ...\n");
+   {
+     typedef void (*set_variable_function) (id receiver, SEL _cmd, id variable);

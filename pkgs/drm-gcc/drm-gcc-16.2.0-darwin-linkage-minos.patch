@@ -1,0 +1,16 @@
+--- a/gcc/testsuite/gcc.misc-tests/linkage.exp
++++ b/gcc/testsuite/gcc.misc-tests/linkage.exp
+@@ -98,6 +98,13 @@
+             } elseif [ string match "*ppc" $file_string ] {
+                 set native_cflags "-m32"
+             }
++        } elseif [istarget "aarch64*-*-darwin*"] {
++            # Match the deployment target of the GCC object even if the
++            # system compiler defaults to a newer SDK version.
++            if { ![catch {exec otool -l linkage-x.o} headers]
++                 && [regexp {minos[ \t]+([0-9.]+)} $headers -> minos] } {
++                set native_cflags "-mmacosx-version-min=$minos"
++            }
+         } elseif [istarget "*86*-*-darwin*"] {
+ 	   set file_string [exec file "linkage-x.o"]
+ 	   if [ string match "*64*" $file_string ] {

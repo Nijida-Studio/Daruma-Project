@@ -1,0 +1,30 @@
+--- a/gcc/testsuite/gcc.target/aarch64/pr121240.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr121240.c
+@@ -12,4 +12,10 @@
+    return (a1 * c1) + (a2 * c2);
+ }
+ 
+-/* { dg-final { scan-assembler-times "adrp" 1 } } */
++/* { dg-final { scan-assembler-times "adrp" 1 { target { ! *-*-darwin* } } } } */
++
++/* Each Mach-O literal has its own page relocation.  */
++/* { dg-final { scan-assembler-times {adrp\t} 2 { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler {adrp\tx[0-9]+, lC0@PAGE\n} { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler {adrp\tx[0-9]+, lC1@PAGE\n} { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {ldr\tq[0-9]+, \[x[0-9]+, #lC[01]@PAGEOFF\]} 2 { target *-*-darwin* } } } */
+--- a/gcc/testsuite/gcc.target/aarch64/pr63304_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr63304_1.c
+@@ -18,6 +18,7 @@
+ #pragma GCC push_options
+ 
+ #pragma GCC target ("cmodel=large")
++/* { dg-message "sorry, unimplemented: code model .large. not supported yet" "" { target *-*-darwin* } .-1 } */
+ 
+ int
+ cal2 (double a)
+@@ -45,4 +46,4 @@
+     return 1;
+ }
+ 
+-/* { dg-final { scan-assembler-times "adrp" 4 } } */
++/* { dg-final { scan-assembler-times "adrp" 4 { target { ! *-*-darwin* } } } } */

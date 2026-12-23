@@ -1,0 +1,16 @@
+--- a/gcc/cp/optimize.cc
++++ b/gcc/cp/optimize.cc
+@@ -263,6 +263,13 @@
+   tree last_arg, modify, *args;
+   int parmno, vtt_parmno, max_parms;
+   tree fns[3];
++
++  /* Without a COMDAT group a weak unified ctor or dtor may escape
++     as an external reference to an implementation-only C4 or D4
++     symbol.  An explicit instantiation built without decloning
++     need only provide the ABI variants.  */
++  if (!force && DECL_WEAK (fn) && !HAVE_COMDAT_GROUP)
++    return 0;
+ 
+   if (!force && !flag_declone_ctor_dtor)
+     return 0;

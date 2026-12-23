@@ -1,0 +1,18 @@
+--- a/gcc/testsuite/gcc.target/aarch64/bti-4.c
++++ b/gcc/testsuite/gcc.target/aarch64/bti-4.c
+@@ -1,6 +1,8 @@
+ /* { dg-do compile } */
+ /* If configured with --enable-standard-branch-protection, disable it. */
+ /* { dg-additional-options "-mbranch-protection=none" { target { default_branch_protection } } } */
++/* Request an inline trampoline template for this compile-only check.  */
++/* { dg-additional-options "-ftrampoline-impl=stack" { target *-*-darwin* } } */
+ 
+ void f1 (void *);
+ void f2 (void *);
+@@ -57,4 +59,5 @@
+ }
+ 
+ /* Trampoline should have BTI C. */
+-/* { dg-final { scan-assembler "\.LTRAMP0:\n\thint\t34" } } */
++/* { dg-final { scan-assembler "\.LTRAMP0:\n\thint\t34" { target { ! *-*-darwin* } } } } */
++/* { dg-final { scan-assembler {lTRAMP0:\n\thint\t34} { target *-*-darwin* } } } */

@@ -1,0 +1,48 @@
+--- a/gcc/testsuite/gcc.dg/pr60915.c
++++ b/gcc/testsuite/gcc.dg/pr60915.c
+@@ -1,5 +1,6 @@
+ /* PR c/60915 */
+ /* { dg-do compile } */
++/* { dg-additional-options "-fno-allow-extended-attribute-placement" { target *-*-darwin* } } */
+ 
+ void /* { dg-error "attributes should be specified before the declarator in a function definition" } */
+ foo (void) __attribute__((__visibility__("default")))
+--- a/gcc/testsuite/gcc.dg/vla-init-2.c
++++ b/gcc/testsuite/gcc.dg/vla-init-2.c
+@@ -4,6 +4,7 @@
+    testcase.  */
+ /* { dg-do compile } */
+ /* { dg-options "" } */
++/* { dg-additional-options "-fno-allow-const-var-array-size" { target *-*-darwin* } } */
+ 
+ const int i = 1;
+ void foo() { char a[][i] = {""}; } /* { dg-error "variable-sized object may not be initialized" } */
+--- a/gcc/testsuite/gcc.dg/vla-init-4.c
++++ b/gcc/testsuite/gcc.dg/vla-init-4.c
+@@ -2,6 +2,7 @@
+ /* Origin: Joseph Myers <jsm@polyomino.org.uk> */
+ /* { dg-do compile } */
+ /* { dg-options "" } */
++/* { dg-additional-options "-fno-allow-const-var-array-size" { target *-*-darwin* } } */
+ 
+ const int i = 1;
+ void foo() { char *p = (char [i]){ "" }; } /* { dg-error "variable-sized object" } */
+--- a/gcc/testsuite/gcc.dg/vla-init-5.c
++++ b/gcc/testsuite/gcc.dg/vla-init-5.c
+@@ -2,6 +2,7 @@
+ /* Origin: Joseph Myers <jsm@polyomino.org.uk> */
+ /* { dg-do compile } */
+ /* { dg-options "" } */
++/* { dg-additional-options "-fno-allow-const-var-array-size" { target *-*-darwin* } } */
+ 
+ const int i = 1;
+ void foo() { void *p = (char [][i]){ "" }; } /* { dg-error "variable-sized object" } */
+--- a/gcc/testsuite/c-c++-common/pr58346-3.c
++++ b/gcc/testsuite/c-c++-common/pr58346-3.c
+@@ -1,5 +1,6 @@
+ /* PR c/58346 */
+ /* { dg-do compile } */
++/* { dg-additional-options "-fno-allow-const-var-array-size" { target *-*-darwin* } } */
+ 
+ void
+ foo (void)

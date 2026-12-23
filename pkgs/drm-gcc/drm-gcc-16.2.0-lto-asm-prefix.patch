@@ -1,0 +1,54 @@
+--- a/gcc/asm-toplevel.cc
++++ b/gcc/asm-toplevel.cc
+@@ -25,6 +25,7 @@
+ #include "tree.h"
+ #include "tree-pass.h"
+ #include "cgraph.h"
++#include "output.h"
+ 
+ /* This symbol must be available and cannot be renamed.
+    Marks the symbol and symbols that reference it.  */
+@@ -136,18 +137,19 @@
+   if (!anode)
+     return;
+ 
+-  symtab_node* snode;
+-  if (flag_wpa)
+-    {
+-      FOR_EACH_SYMBOL (snode)
+-	if (TREE_PUBLIC (snode->decl))
+-	    map.put (snode->asm_name (), snode);
+-    }
+-  else
+-    {
+-      FOR_EACH_SYMBOL (snode)
+-	map.put (snode->asm_name (), snode);
+-    }
++  /* Explicit asm names bypass the target's user label prefix.  */
++  hash_map<nofree_string_hash, symtab_node *> explicit_names;
++  size_t prefix_len = strlen (user_label_prefix);
++  symtab_node *snode;
++  FOR_EACH_SYMBOL (snode)
++    if (!flag_wpa || TREE_PUBLIC (snode->decl))
++      {
++	const char *name = snode->asm_name ();
++	if (*name == '*')
++	  explicit_names.put (name + 1, snode);
++	else
++	  map.put (name, snode);
++      }
+ 
+   auto_vec<char> ident;
+ 
+@@ -179,7 +181,10 @@
+ 	  else if (ident.length ())
+ 	    {
+ 	      ident.safe_push ('\0');
+-	      symtab_node **n_ = map.get (ident.begin ());
++	      const char *name = ident.begin ();
++	      symtab_node **n_ = explicit_names.get (name);
++	      if (!n_ && !strncmp (name, user_label_prefix, prefix_len))
++		n_ = map.get (name + prefix_len);
+ 
+ 	      if (n_)
+ 		{

@@ -1,0 +1,15 @@
+--- a/gcc/testsuite/gcc.dg/callgraph-info-1.c
++++ b/gcc/testsuite/gcc.dg/callgraph-info-1.c
+@@ -2,6 +2,12 @@
+ /* { dg-options "-fcallgraph-info" } */
+ 
+ void f() {}
++#ifdef __APPLE__
++/* Mach-O does not support strong aliases.  Keep the alias node live.  */
++static void g() __attribute__ ((__weakref__ ("f")));
++void h() { g(); }
++#else
+ void g() __attribute__ ((__alias__ ("f")));
++#endif
+ 
+ /* { dg-final { scan-dump-times "ci" "triangle" 1 "ci" {{}} } } */

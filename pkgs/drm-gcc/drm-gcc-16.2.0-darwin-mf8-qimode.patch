@@ -1,0 +1,17 @@
+--- a/gcc/config/aarch64/aarch64.h
++++ b/gcc/config/aarch64/aarch64.h
+@@ -56,9 +56,13 @@
+ 
+ /* Target machine storage layout.  */
+ 
++/* On Darwin keep scalar __mfp8 in QImode for both SSA values and
++   FP/SIMD arguments and results.  */
+ #define PROMOTE_MODE(MODE, UNSIGNEDP, TYPE)	\
+   if (GET_MODE_CLASS (MODE) == MODE_INT		\
+-      && GET_MODE_SIZE (MODE) < 4)		\
++      && GET_MODE_SIZE (MODE) < 4		\
++      && !(TARGET_MACHO				\
++           && TYPE_MAIN_VARIANT (TYPE) == aarch64_mfp8_type_node))		\
+     {						\
+       if (MODE == QImode || MODE == HImode)	\
+ 	{					\

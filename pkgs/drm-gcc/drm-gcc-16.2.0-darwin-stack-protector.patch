@@ -1,0 +1,89 @@
+--- a/gcc/testsuite/gcc.target/aarch64/stack-protector-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/stack-protector-1.c
+@@ -21,6 +21,23 @@
+ #define CHECK(REG) "\tcmp\tx0, " #REG "\n\tbeq\t1f\n"
+ 
+ asm (
++#ifdef __APPLE__
++"	.data\n"
++"	.align	3\n"
++"	.globl	_stack_chk_guard_ptr\n"
++"_stack_chk_guard_ptr:\n"
++"	.quad	___stack_chk_guard\n"
++"	.globl	___stack_chk_guard\n"
++"___stack_chk_guard:\n"
++"	.word	0xdead4321\n"
++"	.word	0xbeef8765\n"
++"	.text\n"
++"	.globl	_main\n"
++"_main:\n"
++"	bl	_get_ptr\n"
++"	str	x0, [sp, #-16]!\n"
++"	bl	_f\n"
++#else
+ "	.pushsection .data\n"
+ "	.align	3\n"
+ "	.globl	stack_chk_guard_ptr\n"
+@@ -41,6 +58,7 @@
+ "	bl	get_ptr\n"
+ "	str	x0, [sp, #-16]!\n"
+ "	bl	f\n"
++#endif
+ "	str	x0, [sp, #8]\n"
+ "	ldr	x0, [sp]\n"
+ #if __ILP32__
+@@ -81,9 +99,15 @@
+ "	ldr	x1, [sp]\n"
+ 	CHECK (x1)
+ "	mov	x0, #0\n"
++#ifdef __APPLE__
++"	b	_exit\n"
++"1:\n"
++"	b	_abort\n"
++#else
+ "	b	exit\n"
+ "1:\n"
+ "	b	abort\n"
+ "	.size	main, .-main\n"
+ "	.popsection"
++#endif
+ );
+--- a/gcc/testsuite/gcc.target/aarch64/stack-protector-3.c
++++ b/gcc/testsuite/gcc.target/aarch64/stack-protector-3.c
+@@ -16,6 +16,20 @@
+ #define CHECK(REG) "\tcmp\tx0, " #REG "\n\tbeq\t1f\n"
+ 
+ asm (
++#ifdef __APPLE__
++"	.data\n"
++"	.align	3\n"
++"	.globl	_stack_chk_guard_ptr\n"
++"_stack_chk_guard_ptr:\n"
++"	.quad	___stack_chk_guard\n"
++"	.globl	___stack_chk_guard\n"
++"___stack_chk_guard:\n"
++"	.word	0xdead4321\n"
++"	.word	0xbeef8765\n"
++"	.text\n"
++"	.globl	___stack_chk_fail\n"
++"___stack_chk_fail:\n"
++#else
+ "	.pushsection .data\n"
+ "	.align	3\n"
+ "stack_chk_guard_ptr:\n"
+@@ -31,10 +45,15 @@
+ "	.text\n"
+ "	.type	__stack_chk_fail, %function\n"
+ "__stack_chk_fail:\n"
++#endif
+ "	mov	x0, #0\n"
++#ifdef __APPLE__
++"	b	_exit\n"
++#else
+ "	b	exit\n"
+ "	.size	__stack_chk_fail, .-__stack_chk_fail\n"
+ "	.popsection"
++#endif
+ );
+ 
+ int

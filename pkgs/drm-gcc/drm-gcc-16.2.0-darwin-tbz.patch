@@ -1,0 +1,97 @@
+--- a/gcc/testsuite/gcc.target/aarch64/tbz_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/tbz_1.c
+@@ -1,5 +1,7 @@
+ /* { dg-do compile } */
+ /* { dg-additional-options "-O2 -std=c99  -fno-unwind-tables -fno-asynchronous-unwind-tables" } */
++/* The Darwin body scanner uses LFB/LFE unwind labels.  */
++/* { dg-additional-options "-fasynchronous-unwind-tables" { target *-*-darwin* } } */
+ /* { dg-final { check-function-bodies "**" "" "" { target { le } } } } */
+ 
+ #include <stdbool.h>
+@@ -7,8 +9,14 @@
+ void h(void);
+ 
+ /*
+-** g1:
++** g1: { target { ! *-*-darwin* } }
+ ** 	tbnz	w[0-9]+, #?0, .L([0-9]+)
++** 	ret
++**	...
++*/
++/*
++** g1: { target *-*-darwin* }
++** 	tbnz	[wx][0-9]+, #?0, .L([0-9]+)
+ ** 	ret
+ **	...
+ */
+@@ -19,8 +27,14 @@
+ }
+ 
+ /*
+-** g2:
++** g2: { target { ! *-*-darwin* } }
+ ** 	tbz	w[0-9]+, #?0, .L([0-9]+)
++** 	b	h
++**	...
++*/
++/*
++** g2: { target *-*-darwin* }
++** 	tbz	[wx][0-9]+, #?0, .L([0-9]+)
+ ** 	b	h
+ **	...
+ */
+--- a/gcc/testsuite/gcc.target/aarch64/tbz_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/tbz_2.c
+@@ -1,5 +1,7 @@
+ /* { dg-do compile } */
+ /* { dg-additional-options "-O2 -std=c99  -fno-unwind-tables -fno-asynchronous-unwind-tables" } */
++/* The Darwin body scanner uses LFB/LFE unwind labels.  */
++/* { dg-additional-options "-fasynchronous-unwind-tables" { target *-*-darwin* } } */
+ /* { dg-final { check-function-bodies "**" "" "" { target { le } } } } */
+ 
+ #include <stdbool.h>
+@@ -55,9 +57,15 @@
+ }
+ 
+ /* 
+-** g5:
++** g5: { target { ! *-*-darwin* } }
+ ** 	tst	[wx]0, 255
+ ** 	bne	.L[0-9]+
++** 	ret
++** 	...
++*/
++/*
++** g5: { target *-*-darwin* }
++** 	cbnz	w0, .L[0-9]+
+ ** 	ret
+ ** 	...
+ */
+@@ -93,8 +101,14 @@
+ }
+ 
+ /* 
+-** g8:
++** g8: { target { { ! *-*-darwin* } || unsigned_char } }
+ ** 	tbnz	[wx]0, 7, .L[0-9]+
++** 	ret
++** 	...
++*/
++/*
++** g8: { target { *-*-darwin* && { ! unsigned_char } } }
++** 	tbnz	w0, #?31, .L[0-9]+
+ ** 	ret
+ ** 	...
+ */
+--- a/gcc/testsuite/gcc.target/aarch64/tbz_3.c
++++ b/gcc/testsuite/gcc.target/aarch64/tbz_3.c
+@@ -15,4 +15,8 @@
+     }
+ }
+ 
+-/* { dg-final { scan-assembler-times {and\t} 1 } } */
++/* { dg-final { scan-assembler-times {and\t} 1 { target { ! *-*-darwin* } } } } */
++
++/* The caller has already extended the boolean argument.  */
++/* { dg-final { scan-assembler-not {\tand\t} { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler-times {\torr\tw[0-9]+, w1, w0, lsr 31} 1 { target *-*-darwin* } } } */

@@ -1,0 +1,26 @@
+--- a/gcc/testsuite/gcc.dg/darwin-segaddr.c
++++ b/gcc/testsuite/gcc.dg/darwin-segaddr.c
+@@ -3,6 +3,10 @@
+ /* { dg-options "-O0 -segaddr __TEST 0x200000 -fno-pie" { target { *-*-darwin* && { ! lp64 } } } } */
+ /* { dg-options "-O0 -segaddr __TEST 0x110000000 -fno-pie" { target { *-*-darwin* && lp64 } } } */
+ /* { dg-prune-output "-no_pie is deprecated when targeting new OS versions" } */
++
++#ifdef __aarch64__
++#include <mach-o/dyld.h>
++#endif
+ 
+ extern void abort ();
+ 
+@@ -10,7 +14,11 @@
+ 
+ int main (void)
+ {
+-#ifdef __LP64__
++#ifdef __aarch64__
++  /* Darwin arm64 executables remain PIE even with -fno-pie.  */
++  if ((unsigned long long) &t - _dyld_get_image_vmaddr_slide (0)
++      != 0x110000000ULL)
++#elif defined (__LP64__)
+   if ((unsigned long long) &t != 0x110000000ULL)
+ #else
+   if ((unsigned long) &t != 0x200000UL)

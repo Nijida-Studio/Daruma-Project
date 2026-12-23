@@ -1,0 +1,12 @@
+--- a/gcc/testsuite/lib/target-supports.exp
++++ b/gcc/testsuite/lib/target-supports.exp
+@@ -9340,7 +9340,8 @@
+     # FIXME: 32bit powerpc: guaranteed only if MASK_ALIGN_NATURAL/POWER.
+     # FIXME: m68k has -malign-int
+     return [check_cached_effective_target natural_alignment_32 {
+-      if { ([istarget *-*-darwin*] && [is-effective-target lp64])
++      if { ([istarget *-*-darwin*] && ![istarget aarch64-*-darwin*]
++	    && [is-effective-target lp64])
+ 	   || [istarget avr-*-*]
+ 	   || [istarget m68k-*-linux*]
+ 	   || [istarget pru-*-*]

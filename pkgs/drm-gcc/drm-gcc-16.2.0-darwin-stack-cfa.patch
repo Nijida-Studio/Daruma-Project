@@ -1,0 +1,27 @@
+--- a/gcc/testsuite/gcc.target/aarch64/stack-check-cfa-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/stack-check-cfa-1.c
+@@ -1,5 +1,6 @@
+ /* { dg-do compile } */
+ /* { dg-options "-O2 -fstack-clash-protection --param stack-clash-protection-guard-size=16 -funwind-tables -fno-stack-protector" } */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ /* { dg-require-effective-target supports_stack_clash_protection } */
+ 
+ #define SIZE 128*1024
+--- a/gcc/testsuite/gcc.target/aarch64/stack-check-cfa-2.c
++++ b/gcc/testsuite/gcc.target/aarch64/stack-check-cfa-2.c
+@@ -1,5 +1,6 @@
+ /* { dg-do compile } */
+ /* { dg-options "-O2 -fstack-clash-protection --param stack-clash-protection-guard-size=16 -funwind-tables -fno-stack-protector" } */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ /* { dg-require-effective-target supports_stack_clash_protection } */
+ 
+ #define SIZE 1280*1024 + 512
+--- a/gcc/testsuite/gcc.target/aarch64/stack-check-cfa-3.c
++++ b/gcc/testsuite/gcc.target/aarch64/stack-check-cfa-3.c
+@@ -1,5 +1,6 @@
+ /* { dg-do compile } */
+ /* { dg-options "-O3 -fopenmp-simd -march=armv8-a+sve -fstack-clash-protection --param stack-clash-protection-guard-size=16 -funwind-tables" } */
++/* { dg-additional-options "-fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ /* { dg-require-effective-target supports_stack_clash_protection } */
+ 
+ #include "stack-check-prologue-16.c"

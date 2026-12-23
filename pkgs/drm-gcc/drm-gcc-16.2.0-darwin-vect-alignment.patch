@@ -1,0 +1,48 @@
+--- a/gcc/testsuite/gcc.dg/vect/pr25413a.c
++++ b/gcc/testsuite/gcc.dg/vect/pr25413a.c
+@@ -126,5 +126,7 @@
+ /* The second loop in octfapg_universe requires long multiply to do the vectorization. */
+ /* { dg-final { scan-tree-dump-times "vectorized 1 loops" 1 "vect" { target { ! vect_long_mult } } } } */
+ /* { dg-final { scan-tree-dump-times "vectorized 2 loops" 1 "vect" { target vect_long_mult  } } } */
+-/* { dg-final { scan-tree-dump-times "vector alignment may not be reachable" 1 "vect" { target { ! vector_alignment_reachable  } } } } */
+-/* { dg-final { scan-tree-dump-times "Alignment of access forced using versioning" 1 "vect" { target { ! vector_alignment_reachable } } } } */
++/* { dg-final { scan-tree-dump-times "vector alignment may not be reachable" 1 "vect" { target { { ! vector_alignment_reachable } && { ! aarch64*-*-darwin* }  } } } } */
++/* { dg-final { scan-tree-dump-times "vector alignment may not be reachable" 0 "vect" { target { aarch64*-*-darwin*  } } } } */
++/* { dg-final { scan-tree-dump-times "Alignment of access forced using versioning" 1 "vect" { target { { ! vector_alignment_reachable } && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-tree-dump-times "Alignment of access forced using versioning" 0 "vect" { target { aarch64*-*-darwin* } } } } */
+--- a/gcc/testsuite/gcc.dg/vect/pr31699.c
++++ b/gcc/testsuite/gcc.dg/vect/pr31699.c
+@@ -34,5 +34,7 @@
+ }
+ 
+ /* { dg-final { scan-tree-dump-times "vectorized 1 loops" 2 "vect" { target vect_intfloat_cvt } } } */
+-/* { dg-final { scan-tree-dump-times "vector alignment may not be reachable" 1 "vect" { target { ! vector_alignment_reachable } } } } */
+-/* { dg-final { scan-tree-dump-times "Alignment of access forced using versioning" 1 "vect" { target { ! vector_alignment_reachable } } } } */
++/* { dg-final { scan-tree-dump-times "vector alignment may not be reachable" 1 "vect" { target { { ! vector_alignment_reachable } && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-tree-dump-times "vector alignment may not be reachable" 0 "vect" { target { aarch64*-*-darwin* } } } } */
++/* { dg-final { scan-tree-dump-times "Alignment of access forced using versioning" 1 "vect" { target { { ! vector_alignment_reachable } && { ! aarch64*-*-darwin* } } } } } */
++/* { dg-final { scan-tree-dump-times "Alignment of access forced using versioning" 0 "vect" { target { aarch64*-*-darwin* } } } } */
+--- a/gcc/testsuite/gcc.dg/vect/section-anchors-vect-69.c
++++ b/gcc/testsuite/gcc.dg/vect/section-anchors-vect-69.c
+@@ -125,4 +125,5 @@
+ /* { dg-final { scan-tree-dump-times "vectorized 4 loops" 1 "vect" { target vect_int } } } */
+ /* Alignment forced using versioning until the pass that increases alignment
+   is extended to handle structs.  */
+-/* { dg-final { scan-tree-dump-times "Alignment of access forced using versioning" 4 "vect" { target {vect_int && {! vector_alignment_reachable} } } } } */
++/* { dg-final { scan-tree-dump-times "Alignment of access forced using versioning" 4 "vect" { target {vect_int && {{ ! vector_alignment_reachable } && { ! aarch64*-*-darwin* }} } } } } */
++/* { dg-final { scan-tree-dump-times "Alignment of access forced using versioning" 0 "vect" { target {vect_int && {aarch64*-*-darwin*} } } } } */
+--- a/gcc/testsuite/gcc.dg/vect/vect-86.c
++++ b/gcc/testsuite/gcc.dg/vect/vect-86.c
+@@ -7,7 +7,12 @@
+ 
+ #define N 16
+ 
++#if defined (__APPLE__) && defined (__aarch64__)
++/* Give the shared array the alignment assumed by the access check.  */
++int a[N] __attribute__ ((aligned (16)));
++#else
+ int a[N];
++#endif
+ 
+ __attribute__ ((noinline))
+ int main1 (int n)

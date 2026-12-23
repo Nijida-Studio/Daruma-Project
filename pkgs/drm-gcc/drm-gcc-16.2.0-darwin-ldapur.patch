@@ -1,0 +1,28 @@
+--- a/gcc/testsuite/gcc.target/aarch64/ldapur.c
++++ b/gcc/testsuite/gcc.target/aarch64/ldapur.c
+@@ -12,6 +12,17 @@
+ atomic_ushort u16;
+ atomic_uchar u8[2]; /* Force an offset for u8 */
+ 
++#ifdef __APPLE__
++/* Mach-O can fold the offset into PAGEOFF.  Use a pointer argument
++   to expose a nonzero displacement to the acquire load.  */
++#define TEST(name, ldsize, rettype)				\
++rettype								\
++test_##name (__typeof__ (ldsize) *base)			\
++{								\
++  return atomic_load_explicit (&base[1], memory_order_acquire);	\
++}
++
++#else
+ #define TEST(name, ldsize, rettype)				\
+ rettype								\
+ test_##name (void)						\
+@@ -19,6 +30,7 @@
+   return atomic_load_explicit (&ldsize, memory_order_acquire);	\
+ }								\
+ 
++#endif
+ 
+ /*
+ ** test_u8_u64:

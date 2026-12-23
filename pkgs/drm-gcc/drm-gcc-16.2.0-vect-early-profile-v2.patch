@@ -1,0 +1,80 @@
+--- a/gcc/predict.cc
++++ b/gcc/predict.cc
+@@ -4462,6 +4462,14 @@
+ void
+ rebuild_frequencies (void)
+ {
++  rebuild_frequencies (false);
++}
++
++/* PRESERVE_LOOPS is for callers inside an active loop pipeline.  */
++
++void
++rebuild_frequencies (bool preserve_loops)
++{
+   /* If we have no profile, do nothing.  Note that after inlining
+      profile_status_for_fn may not represent the actual presence/absence of
+      profile.  */
+@@ -4567,11 +4575,17 @@
+       return;
+     }
+ 
+-  loop_optimizer_init (LOOPS_HAVE_MARKED_IRREDUCIBLE_REGIONS);
++  /* A caller inside the loop pipeline owns its loop state.  */
++  gcc_assert (!preserve_loops || current_loops);
++  if (!preserve_loops)
++    loop_optimizer_init (LOOPS_HAVE_MARKED_IRREDUCIBLE_REGIONS);
++  else if (!loops_state_satisfies_p (LOOPS_HAVE_MARKED_IRREDUCIBLE_REGIONS))
++    mark_irreducible_loops ();
+   connect_infinite_loops_to_exit ();
+   estimate_bb_frequencies ();
+   remove_fake_exit_edges ();
+-  loop_optimizer_finalize ();
++  if (!preserve_loops)
++    loop_optimizer_finalize ();
+   if (dump_file)
+     fprintf (dump_file, "Rebuilt basic block counts\n");
+ 
+--- a/gcc/predict.h
++++ b/gcc/predict.h
+@@ -97,6 +97,7 @@
+ extern tree build_predict_expr (enum br_predictor, enum prediction);
+ extern const char *predictor_name (enum br_predictor);
+ extern void rebuild_frequencies (void);
++extern void rebuild_frequencies (bool preserve_loops);
+ extern void report_predictor_hitrates (void);
+ extern void force_edge_cold (edge, bool);
+ extern void propagate_unlikely_bbs_forward (void);
+--- a/gcc/tree-vectorizer.cc
++++ b/gcc/tree-vectorizer.cc
+@@ -1264,6 +1264,7 @@
+ {
+   unsigned int i;
+   unsigned int num_vectorized_loops = 0;
++  bool vectorized_early_break = false;
+   unsigned int vect_loops_num;
+   hash_table<simduid_to_vf> *simduid_to_vf_htab = NULL;
+   hash_table<simd_array_to_simduid> *simd_array_to_simduid_htab = NULL;
+@@ -1410,6 +1411,7 @@
+       if (!loop || !loop->aux)
+ 	continue;
+       loop_vinfo = (loop_vec_info) loop->aux;
++      vectorized_early_break |= LOOP_VINFO_EARLY_BREAKS (loop_vinfo);
+       has_mask_store = LOOP_VINFO_HAS_MASK_STORE (loop_vinfo);
+       delete loop_vinfo;
+       if (has_mask_store
+@@ -1430,6 +1432,14 @@
+ 
+       loop->aux = NULL;
+     }
++
++  /* Peeling a loop with early exits can leave inconsistent estimated
++     counts at the joins between vector and scalar iterations.  Check
++     these once after all loops have been transformed.  */
++  if (vectorized_early_break
++      && profile_status_for_fn (fun) == PROFILE_GUESSED
++      && !loops_state_satisfies_p (LOOPS_NEED_FIXUP))
++    rebuild_frequencies (true);
+ 
+   vect_slp_fini ();
+ 

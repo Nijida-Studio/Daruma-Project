@@ -1,0 +1,17 @@
+--- a/gcc/testsuite/gcc.target/aarch64/shadow_call_stack_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/shadow_call_stack_1.c
+@@ -4,5 +4,13 @@
+ int i;
+ 
+ /* aarch64-*-vxworks has x18 as a fixed register.  */
+-/* { dg-error "'-fsanitize=shadow-call-stack' requires '-ffixed-x18'" "" { target { aarch64*-*-* && { ! aarch64-*-vxworks* } } } 0 } */
++/* { dg-error "'-fsanitize=shadow-call-stack' requires '-ffixed-x18'" "" { target { aarch64*-*-* && { ! { aarch64-*-vxworks* *-*-darwin* } } } } 0 } */
+ /* { dg-message "sorry, unimplemented: '-fsanitize=shadow-call-stack' conflicts with the use of register x18" "" { target { aarch64-*-vxworks* } } 0 } */
++
++/* Darwin fixes x18 implicitly.  Check code generation only.  */
++#ifdef __APPLE__
++extern int other (void);
++int caller (void) { return other () + 1; }
++#endif
++/* { dg-final { scan-assembler {str\tx30, \[x18\], 8} { target *-*-darwin* } } } */
++/* { dg-final { scan-assembler {ldr\tx30, \[x18, -8\]!} { target *-*-darwin* } } } */

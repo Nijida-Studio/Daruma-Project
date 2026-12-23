@@ -1,0 +1,14 @@
+--- a/libobjc/sendmsg.c
++++ b/libobjc/sendmsg.c
+@@ -898,7 +898,10 @@
+   if (__objc_responds_to (object, frwd_sel))
+     {
+       imp = get_implementation (object, object->class_pointer, frwd_sel);
+-      return (*imp) (object, frwd_sel, sel, args);
++      /* The selector and frame are fixed arguments of -forward::.
++         A variadic IMP would pass them on the stack on Darwin arm64.  */
++      typedef retval_t (*forward_imp) (id, SEL, SEL, arglist_t);
++      return ((forward_imp) imp) (object, frwd_sel, sel, args);
+     }
+ 
+   /* If the object recognizes the doesNotRecognize: method then we're

@@ -1,0 +1,37 @@
+--- a/gcc/testsuite/gcc.target/aarch64/popcnt-vec.c
++++ b/gcc/testsuite/gcc.target/aarch64/popcnt-vec.c
+@@ -1,5 +1,7 @@
+ /* { dg-do compile } */
+ /* { dg-options "-O2 -fno-vect-cost-model" } */
++/* Test pairwise reductions without the dot-product alternative.  */
++/* { dg-additional-options "-march=armv8-a" { target *-*-darwin* } } */
+ 
+ /* This function should produce cnt v.16b.  */
+ void
+--- a/gcc/testsuite/gcc.target/aarch64/pr109078.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr109078.c
+@@ -6,12 +6,23 @@
+ #include <stdbool.h>
+ 
+ /*
+-** simple_gemm:
++** simple_gemm: { target { ! *-*-darwin* } }
+ **	...
+ **	tbnz	[^\n]+
+ **	ld1	[^\n]+
+ **	fadd	[^\n]+
+ **	fadd	[^\n]+
++**	st1	[^\n]+
++**	ret
++*/
++/*
++** simple_gemm: { target *-*-darwin* }
++**	...
++**	tbnz	[^\n]+, L([0-9]+)
++**	ld1	[^\n]+
++**	fadd	[^\n]+
++**	fadd	[^\n]+
++**L\1:
+ **	st1	[^\n]+
+ **	ret
+ */

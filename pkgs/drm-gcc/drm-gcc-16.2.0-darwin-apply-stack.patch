@@ -1,0 +1,47 @@
+--- a/gcc/testsuite/gcc.dg/torture/stackalign/builtin-apply-2.c
++++ b/gcc/testsuite/gcc.dg/torture/stackalign/builtin-apply-2.c
+@@ -21,6 +21,10 @@
+    E, F and G are passed on stack.  So the size of the stack argument
+    data is 20.  */
+ #define STACK_ARGUMENTS_SIZE  20
++#elif defined __aarch64__ && defined __APPLE__
++/* Darwin passes all four anonymous arguments in eight-byte slots.
++   Use the same calling convention on both sides of __builtin_apply.  */
++#define STACK_ARGUMENTS_SIZE 32
+ #elif defined __aarch64__ || defined __arc__ || defined __MMIX__
+ /* No parameters on stack for bar.  */
+ #define STACK_ARGUMENTS_SIZE 0
+@@ -30,15 +34,33 @@
+ 
+ extern void abort(void);
+ 
++#if defined __aarch64__ && defined __APPLE__
++void foo(char *name, ...)
++{
++  __builtin_va_list ap;
++  __builtin_va_start (ap, name);
++  double d = __builtin_va_arg (ap, double);
++  double e = __builtin_va_arg (ap, double);
++  double f = __builtin_va_arg (ap, double);
++  int g = __builtin_va_arg (ap, int);
++  __builtin_va_end (ap);
++  if (d != 5.444567 || e != 8.90765 || f != 4.567789)
++    abort ();
++#else
+ void foo(char *name, double d, double e, double f, int g)
+ {
++#endif
+   if (g != INTEGER_ARG)
+     abort();
+ }
+ 
+ void bar(char *name, ...)
+ {
++#if defined __aarch64__ && defined __APPLE__
++  __builtin_apply ((void (*)()) foo, __builtin_apply_args (), STACK_ARGUMENTS_SIZE);
++#else
+   __builtin_apply(foo, __builtin_apply_args(), STACK_ARGUMENTS_SIZE);
++#endif
+ }
+ 
+ int main(void)

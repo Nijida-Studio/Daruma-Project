@@ -1,0 +1,76 @@
+--- a/gcc/testsuite/gcc.target/aarch64/saturating_arithmetic_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/saturating_arithmetic_1.c
+@@ -3,7 +3,7 @@
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+ /*
+-** uadd:
++** uadd: { target { ! *-*-darwin* } }
+ **	dup	v([0-9]+).8b, w[01]
+ **	dup	v([0-9]+).8b, w[01]
+ **	uqadd	b([0-9]+), (?:b\2, b\1|b\1, b\2)
+@@ -11,9 +11,25 @@
+ **	ret
+ */
+ /*
+-** uadd2:
++** uadd: { target *-*-darwin* }
++**	fmov	s([0-9]+), w[01]
++**	fmov	s([0-9]+), w[01]
++**	uqadd	b([0-9]+), (?:b\2, b\1|b\1, b\2)
++**	umov	w0, v\3.b\[0\]
++**	ret
++*/
++/*
++** uadd2: { target { ! *-*-darwin* } }
+ **	dup	v([0-9]+).8b, w[01]
+ **	dup	v([0-9]+).8b, w[01]
++**	uqadd	b([0-9]+), (?:b\2, b\1|b\1, b\2)
++**	umov	w0, v\3.b\[0\]
++**	ret
++*/
++/*
++** uadd2: { target *-*-darwin* }
++**	fmov	s([0-9]+), w[01]
++**	fmov	s([0-9]+), w[01]
+ **	uqadd	b([0-9]+), (?:b\2, b\1|b\1, b\2)
+ **	umov	w0, v\3.b\[0\]
+ **	ret
+--- a/gcc/testsuite/gcc.target/aarch64/saturating_arithmetic_2.c
++++ b/gcc/testsuite/gcc.target/aarch64/saturating_arithmetic_2.c
+@@ -3,7 +3,7 @@
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+ /*
+-** uadd:
++** uadd: { target { ! *-*-darwin* } }
+ **	dup	v([0-9]+).4h, w[01]
+ **	dup	v([0-9]+).4h, w[01]
+ **	uqadd	h([0-9]+), (?:h\2, h\1|h\1, h\2)
+@@ -11,9 +11,25 @@
+ **	ret
+ */
+ /*
+-** uadd2:
++** uadd: { target *-*-darwin* }
++**	fmov	s([0-9]+), w[01]
++**	fmov	s([0-9]+), w[01]
++**	uqadd	h([0-9]+), (?:h\2, h\1|h\1, h\2)
++**	umov	w0, v\3.h\[0\]
++**	ret
++*/
++/*
++** uadd2: { target { ! *-*-darwin* } }
+ **	dup	v([0-9]+).4h, w[01]
+ **	dup	v([0-9]+).4h, w[01]
++**	uqadd	h([0-9]+), (?:h\2, h\1|h\1, h\2)
++**	umov	w0, v\3.h\[0\]
++**	ret
++*/
++/*
++** uadd2: { target *-*-darwin* }
++**	fmov	s([0-9]+), w[01]
++**	fmov	s([0-9]+), w[01]
+ **	uqadd	h([0-9]+), (?:h\2, h\1|h\1, h\2)
+ **	umov	w0, v\3.h\[0\]
+ **	ret

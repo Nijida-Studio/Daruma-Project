@@ -1,0 +1,46 @@
+--- a/gcc/testsuite/g++.target/aarch64/pr94515-1.C
++++ b/gcc/testsuite/g++.target/aarch64/pr94515-1.C
+@@ -2,6 +2,9 @@
+ /* { dg-do run } */
+ /* { dg-require-effective-target lp64 } */
+ /* { dg-additional-options "-O2 --save-temps" } */
++/* Use separate AUTIASP and RET instructions so both epilogues
++   expose the return address state changes to the assembler.  */
++/* { dg-additional-options "-march=armv8-a -fdwarf2-cfi-asm" { target *-*-darwin* } } */
+ 
+ volatile int zero = 0;
+ 
+--- a/gcc/testsuite/g++.target/aarch64/spaceship_1.C
++++ b/gcc/testsuite/g++.target/aarch64/spaceship_1.C
+@@ -102,7 +102,14 @@
+ SPACESHIP_FN(int32_t);
+ 
+ /*
+-** _Z10ss_int64_tll:
++** _Z10ss_int64_tll: { target { ! *-*-darwin* } }
++**	cmp	x0, x1
++**	cset	(w[0-9]+), gt
++**	csinv	w0, \1, wzr, ge
++**	ret
++*/
++/*
++** _Z10ss_int64_txx: { target *-*-darwin* }
+ **	cmp	x0, x1
+ **	cset	(w[0-9]+), gt
+ **	csinv	w0, \1, wzr, ge
+@@ -120,7 +127,14 @@
+ SPACESHIP_FN(uint32_t);
+ 
+ /*
+-** _Z11ss_uint64_tmm:
++** _Z11ss_uint64_tmm: { target { ! *-*-darwin* } }
++**	cmp	x0, x1
++**	cset	(w[0-9]+), hi
++**	csinv	w0, \1, wzr, cs
++**	ret
++*/
++/*
++** _Z11ss_uint64_tyy: { target *-*-darwin* }
+ **	cmp	x0, x1
+ **	cset	(w[0-9]+), hi
+ **	csinv	w0, \1, wzr, cs

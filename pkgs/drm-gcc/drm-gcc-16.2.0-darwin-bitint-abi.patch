@@ -1,0 +1,885 @@
+--- a/gcc/testsuite/gcc.target/aarch64/bitfield-bitint-abi-align16.c
++++ b/gcc/testsuite/gcc.target/aarch64/bitfield-bitint-abi-align16.c
+@@ -8,20 +8,35 @@
+ // f1-f16 are all the same
+ 
+ /*
+-** f1:
++** f1: { target { ! *-*-darwin* } }
+ **	and	x0, x2, 1
+ **	ret
+ */
+ /*
+-** f8:
++** f1: { target *-*-darwin* }
++**	and	x0, x1, 1
++**	ret
++*/
++/*
++** f8: { target { ! *-*-darwin* } }
+ **	and	x0, x2, 1
+ **	ret
+ */
+ /*
+-** f16:
++** f8: { target *-*-darwin* }
++**	and	x0, x1, 1
++**	ret
++*/
++/*
++** f16: { target { ! *-*-darwin* } }
+ **	and	x0, x2, 1
+ **	ret
+ */
++/*
++** f16: { target *-*-darwin* }
++**	and	x0, x1, 1
++**	ret
++*/
+ 
+ /* fp seems to be unable to optimize away stack-usage, TODO: to fix.  */
+ 
+@@ -45,14 +60,19 @@
+ **	ret
+ */
+ /*
+-** f16p:
++** f16p: { target { ! *-*-darwin* } }
+ **	and	x0, x2, 1
+ **	ret
+ */
++/*
++** f16p: { target *-*-darwin* }
++**	and	x0, x1, 1
++**	ret
++*/
+ 
+ // g1-g16 are all the same
+ /*
+-** g1:
++** g1: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x4, \1, 9223372036854775807
+@@ -60,9 +80,18 @@
+ **	mov	x3, 0
+ **	b	f1
+ */
+-
+-/*
+-** g8:
++/*
++** g1: { target *-*-darwin* }
++**	mov	(w[0-9]+), w1
++**	and	x3, x0, 9223372036854775807
++**	and	x1, x0, 1
++**	mov	x2, 0
++**	mov	w0, \1
++**	b	f1
++*/
++
++/*
++** g8: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x4, \1, 9223372036854775807
+@@ -71,12 +100,30 @@
+ **	b	f8
+ */
+ /*
+-** g16:
++** g8: { target *-*-darwin* }
++**	mov	(w[0-9]+), w1
++**	and	x3, x0, 9223372036854775807
++**	and	x1, x0, 1
++**	mov	x2, 0
++**	mov	w0, \1
++**	b	f8
++*/
++/*
++** g16: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x4, \1, 9223372036854775807
+ **	and	x2, \1, 1
+ **	mov	x3, 0
++**	b	f16
++*/
++/*
++** g16: { target *-*-darwin* }
++**	mov	(w[0-9]+), w1
++**	and	x3, x0, 9223372036854775807
++**	and	x1, x0, 1
++**	mov	x2, 0
++**	mov	w0, \1
+ **	b	f16
+ */
+ 
+@@ -120,7 +167,7 @@
+ **	b	f8p
+ */
+ /*
+-** g16p:
++** g16p: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x4, \1, 9223372036854775807
+@@ -128,6 +175,15 @@
+ **	mov	x3, 0
+ **	b	f16p
+ */
++/*
++** g16p: { target *-*-darwin* }
++**	mov	(w[0-9]+), w1
++**	and	x3, x0, 9223372036854775807
++**	and	x1, x0, 1
++**	mov	x2, 0
++**	mov	w0, \1
++**	b	f16p
++*/
+ 
+ // f*_stack are all the same
+ /*
+@@ -177,7 +233,7 @@
+ */
+ 
+ /*
+-** gp_stack:
++** gp_stack: { target { ! *-*-darwin* } }
+ **...
+ **	mov	x([0-9]+), x0
+ **	sxtw	(x[0-9]+), w1
+@@ -201,6 +257,31 @@
+ **...
+ **	ret
+ */
++/*
++** gp_stack: { target *-*-darwin* }
++**...
++**	mov	x([0-9]+), x0
++**	sxtw	(x[0-9]+), w1
++**	mov	x0, \2
++**	and	x7, \2, 9223372036854775807
++**	mov	(w[0-9]+), 0
++**	bfi	\3, w\1, 0, 1
++**	strb	wzr, \[sp, 16\]
++**	mov	x6, x7
++**	mov	x5, x7
++**	mov	x4, x7
++**	mov	x3, x7
++**	mov	x2, x7
++**	str	xzr, \[x29, 16\]
++**	strb	\3, \[x29, 16\]
++**	ldr	(x[0-9]+), \[x29, 16\]
++**	stp	x7, \4, \[sp\]
++**	mov	x1, x7
++**	bl	fp_stack
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
+ 
+ /*
+ ** g1_stack:
+@@ -276,68 +357,154 @@
+ */
+ 
+ /*
+-** f1_stdarg:
++** f1_stdarg: { target { ! *-*-darwin* } }
+ **...
+ **	and	x0, x2, 1
+ **...
+ **	ret
+ */
+ /*
+-** f16_stdarg:
++** f1_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldr	x0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++/*
++** f16_stdarg: { target { ! *-*-darwin* } }
+ **...
+ **	and	x0, x2, 1
+ **...
+ **	ret
+ */
+-
+-/*
+-** fp_stdarg:
+-**...
+-**	and	x0, x1, 1
+-**...
+-**	ret
+-*/
+-
+-/*
+-** f1p_stdarg:
+-**...
+-**	and	x0, x1, 1
+-**...
+-**	ret
+-*/
+-/*
+-** f8p_stdarg:
+-**...
+-**	and	x0, x1, 1
+-**...
+-**	ret
+-*/
+-/*
+-** f16p_stdarg:
++/*
++** f16_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldr	x0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++
++/*
++** fp_stdarg: { target { ! *-*-darwin* } }
++**...
++**	and	x0, x1, 1
++**...
++**	ret
++*/
++/*
++** fp_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldrb	w0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++
++/*
++** f1p_stdarg: { target { ! *-*-darwin* } }
++**...
++**	and	x0, x1, 1
++**...
++**	ret
++*/
++/*
++** f1p_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldr	x0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++/*
++** f8p_stdarg: { target { ! *-*-darwin* } }
++**...
++**	and	x0, x1, 1
++**...
++**	ret
++*/
++/*
++** f8p_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldr	x0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++/*
++** f16p_stdarg: { target { ! *-*-darwin* } }
+ **...
+ **	and	x0, x2, 1
+ **...
+ **	ret
+ */
+-
+-/*
+-** g1_stdarg:
++/*
++** f16p_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldr	x0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++
++/*
++** g1_stdarg: { target { ! *-*-darwin* } }
+ **	and	x2, x0, 1
+ **	mov	x3, 0
+ **	mov	w0, w1
+ **	b	f1_stdarg
+ */
+-
+-/*
+-** g16_stdarg:
++/*
++** g1_stdarg: { target *-*-darwin* }
++**...
++**	mov	(x[0-9]+), 0
++**	sbfx	(x[0-9]+), x0, 0, 63
++**	bfi	\1, \2, 0, 1
++**	stp	\1, xzr, \[sp\]
++**	mov	w0, w1
++**	bl	f1_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
++
++/*
++** g16_stdarg: { target { ! *-*-darwin* } }
+ **	and	x2, x0, 1
+ **	mov	x3, 0
+ **	mov	w0, w1
+ **	b	f16_stdarg
+ */
+-
+-/*
+-** gp_stdarg:
++/*
++** g16_stdarg: { target *-*-darwin* }
++**...
++**	mov	(x[0-9]+), 0
++**	sbfx	(x[0-9]+), x0, 0, 63
++**	bfi	\1, \2, 0, 1
++**	stp	\1, xzr, \[sp\]
++**	mov	w0, w1
++**	bl	f16_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
++
++/*
++** gp_stdarg: { target { ! *-*-darwin* } }
+ **...
+ **	mov	x([0-9]+), x0
+ **	mov	w0, w1
+@@ -350,29 +517,84 @@
+ **...
+ **	b	fp_stdarg
+ */
+-
+-/*
+-** g1p_stdarg:
++/*
++** gp_stdarg: { target *-*-darwin* }
++**...
++**	mov	(w[0-9]+), 0
++**	bfi	\1, w0, 0, 1
++**	strb	wzr, \[sp, 8\]
++**	str	xzr, \[x29, 16\]
++**	strb	\1, \[x29, 16\]
++**	ldr	(x[0-9]+), \[x29, 16\]
++**	str	\2, \[sp\]
++**	mov	w0, w1
++**	bl	fp_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
++
++/*
++** g1p_stdarg: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x1, \1, 1
+ **	mov	x2, 0
+ **	b	f1p_stdarg
+ */
+-
+-/*
+-** g8p_stdarg:
++/*
++** g1p_stdarg: { target *-*-darwin* }
++**...
++**	mov	(x[0-9]+), 0
++**	sbfx	(x[0-9]+), x0, 0, 63
++**	bfi	\1, \2, 0, 1
++**	stp	\1, xzr, \[sp\]
++**	mov	w0, w1
++**	bl	f1p_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
++
++/*
++** g8p_stdarg: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x1, \1, 1
+ **	mov	x2, 0
+ **	b	f8p_stdarg
+ */
+-
+-/*
+-** g16p_stdarg:
++/*
++** g8p_stdarg: { target *-*-darwin* }
++**...
++**	mov	(x[0-9]+), 0
++**	sbfx	(x[0-9]+), x0, 0, 63
++**	bfi	\1, \2, 0, 1
++**	stp	\1, xzr, \[sp\]
++**	mov	w0, w1
++**	bl	f8p_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
++
++/*
++** g16p_stdarg: { target { ! *-*-darwin* } }
+ **	and	x2, x0, 1
+ **	mov	x3, 0
+ **	mov	w0, w1
+ **	b	f16p_stdarg
+ */
++/*
++** g16p_stdarg: { target *-*-darwin* }
++**...
++**	mov	(x[0-9]+), 0
++**	sbfx	(x[0-9]+), x0, 0, 63
++**	bfi	\1, \2, 0, 1
++**	stp	\1, xzr, \[sp\]
++**	mov	w0, w1
++**	bl	f16p_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
+--- a/gcc/testsuite/gcc.target/aarch64/bitfield-bitint-abi-align8.c
++++ b/gcc/testsuite/gcc.target/aarch64/bitfield-bitint-abi-align8.c
+@@ -18,10 +18,15 @@
+ **	ret
+ */
+ /*
+-** f16:
++** f16: { target { ! *-*-darwin* } }
+ **	and	x0, x2, 1
+ **	ret
+ */
++/*
++** f16: { target *-*-darwin* }
++**	and	x0, x1, 1
++**	ret
++*/
+ 
+ /* fp seems to be unable to optimize away stack-usage, TODO: to fix.  */
+ 
+@@ -45,8 +50,13 @@
+ **	ret
+ */
+ /*
+-** f16p:
++** f16p: { target { ! *-*-darwin* } }
+ **	and	x0, x2, 1
++**	ret
++*/
++/*
++** f16p: { target *-*-darwin* }
++**	and	x0, x1, 1
+ **	ret
+ */
+ 
+@@ -71,7 +81,7 @@
+ **	b	f8
+ */
+ /*
+-** g16:
++** g16: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x4, \1, 9223372036854775807
+@@ -79,6 +89,15 @@
+ **	mov	x3, 0
+ **	b	f16
+ */
++/*
++** g16: { target *-*-darwin* }
++**	mov	(w[0-9]+), w1
++**	and	x3, x0, 9223372036854775807
++**	and	x1, x0, 1
++**	mov	x2, 0
++**	mov	w0, \1
++**	b	f16
++*/
+ 
+ // again gp different from the rest
+ 
+@@ -120,7 +139,7 @@
+ **	b	f8p
+ */
+ /*
+-** g16p:
++** g16p: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x4, \1, 9223372036854775807
+@@ -128,6 +147,15 @@
+ **	mov	x3, 0
+ **	b	f16p
+ */
++/*
++** g16p: { target *-*-darwin* }
++**	mov	(w[0-9]+), w1
++**	and	x3, x0, 9223372036854775807
++**	and	x1, x0, 1
++**	mov	x2, 0
++**	mov	w0, \1
++**	b	f16p
++*/
+ 
+ // f*_stack are all the same
+ /*
+@@ -177,7 +205,7 @@
+ */
+ 
+ /*
+-** gp_stack:
++** gp_stack: { target { ! *-*-darwin* } }
+ **...
+ **	mov	x([0-9]+), x0
+ **	sxtw	(x[0-9]+), w1
+@@ -201,6 +229,31 @@
+ **...
+ **	ret
+ */
++/*
++** gp_stack: { target *-*-darwin* }
++**...
++**	mov	x([0-9]+), x0
++**	sxtw	(x[0-9]+), w1
++**	mov	x0, \2
++**	and	x7, \2, 9223372036854775807
++**	mov	(w[0-9]+), 0
++**	bfi	\3, w\1, 0, 1
++**	strb	wzr, \[sp, 16\]
++**	mov	x6, x7
++**	mov	x5, x7
++**	mov	x4, x7
++**	mov	x3, x7
++**	mov	x2, x7
++**	str	xzr, \[x29, 16\]
++**	strb	\3, \[x29, 16\]
++**	ldr	(x[0-9]+), \[x29, 16\]
++**	stp	x7, \4, \[sp\]
++**	mov	x1, x7
++**	bl	fp_stack
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
+ 
+ /* g1 and g8 are the same.  */
+ 
+@@ -277,69 +330,155 @@
+ */
+ 
+ /*
+-** f1_stdarg:
+-**...
+-**	and	x0, x1, 1
+-**...
+-**	ret
+-*/
+-/*
+-** f16_stdarg:
++** f1_stdarg: { target { ! *-*-darwin* } }
++**...
++**	and	x0, x1, 1
++**...
++**	ret
++*/
++/*
++** f1_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldr	x0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++/*
++** f16_stdarg: { target { ! *-*-darwin* } }
+ **...
+ **	and	x0, x2, 1
+ **...
+ **	ret
+ */
+-
+-/*
+-** fp_stdarg:
+-**...
+-**	and	x0, x1, 1
+-**...
+-**	ret
+-*/
+-
+-/*
+-** f1p_stdarg:
+-**...
+-**	and	x0, x1, 1
+-**...
+-**	ret
+-*/
+-/*
+-** f8p_stdarg:
+-**...
+-**	and	x0, x1, 1
+-**...
+-**	ret
+-*/
+-/*
+-** f16p_stdarg:
++/*
++** f16_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldr	x0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++
++/*
++** fp_stdarg: { target { ! *-*-darwin* } }
++**...
++**	and	x0, x1, 1
++**...
++**	ret
++*/
++/*
++** fp_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldrb	w0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++
++/*
++** f1p_stdarg: { target { ! *-*-darwin* } }
++**...
++**	and	x0, x1, 1
++**...
++**	ret
++*/
++/*
++** f1p_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldr	x0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++/*
++** f8p_stdarg: { target { ! *-*-darwin* } }
++**...
++**	and	x0, x1, 1
++**...
++**	ret
++*/
++/*
++** f8p_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldr	x0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++/*
++** f16p_stdarg: { target { ! *-*-darwin* } }
+ **...
+ **	and	x0, x2, 1
+ **...
+ **	ret
+ */
+-
+-/*
+-** g1_stdarg:
++/*
++** f16p_stdarg: { target *-*-darwin* }
++**	sub	sp, sp, #16
++**	add	(x[0-9]+), sp, 16
++**	str	\1, \[sp, 8\]
++**	ldr	x0, \[sp, 16\]
++**	and	x0, x0, 1
++**	add	sp, sp, 16
++**	ret
++*/
++
++/*
++** g1_stdarg: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x1, \1, 1
+ **	mov	x2, 0
+ **	b	f1_stdarg
+ */
+-
+-/*
+-** g16_stdarg:
++/*
++** g1_stdarg: { target *-*-darwin* }
++**...
++**	mov	(x[0-9]+), 0
++**	sbfx	(x[0-9]+), x0, 0, 63
++**	bfi	\1, \2, 0, 1
++**	stp	\1, xzr, \[sp\]
++**	mov	w0, w1
++**	bl	f1_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
++
++/*
++** g16_stdarg: { target { ! *-*-darwin* } }
+ **	and	x2, x0, 1
+ **	mov	x3, 0
+ **	mov	w0, w1
+ **	b	f16_stdarg
+ */
+-
+-/*
+-** gp_stdarg:
++/*
++** g16_stdarg: { target *-*-darwin* }
++**...
++**	mov	(x[0-9]+), 0
++**	sbfx	(x[0-9]+), x0, 0, 63
++**	bfi	\1, \2, 0, 1
++**	stp	\1, xzr, \[sp\]
++**	mov	w0, w1
++**	bl	f16_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
++
++/*
++** gp_stdarg: { target { ! *-*-darwin* } }
+ **...
+ **	mov	x([0-9]+), x0
+ **	mov	w0, w1
+@@ -352,29 +491,84 @@
+ **...
+ **	b	fp_stdarg
+ */
+-
+-/*
+-** g1p_stdarg:
++/*
++** gp_stdarg: { target *-*-darwin* }
++**...
++**	mov	(w[0-9]+), 0
++**	bfi	\1, w0, 0, 1
++**	strb	wzr, \[sp, 8\]
++**	str	xzr, \[x29, 16\]
++**	strb	\1, \[x29, 16\]
++**	ldr	(x[0-9]+), \[x29, 16\]
++**	str	\2, \[sp\]
++**	mov	w0, w1
++**	bl	fp_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
++
++/*
++** g1p_stdarg: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x1, \1, 1
+ **	mov	x2, 0
+ **	b	f1p_stdarg
+ */
+-
+-/*
+-** g8p_stdarg:
++/*
++** g1p_stdarg: { target *-*-darwin* }
++**...
++**	mov	(x[0-9]+), 0
++**	sbfx	(x[0-9]+), x0, 0, 63
++**	bfi	\1, \2, 0, 1
++**	stp	\1, xzr, \[sp\]
++**	mov	w0, w1
++**	bl	f1p_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
++
++/*
++** g8p_stdarg: { target { ! *-*-darwin* } }
+ **	mov	(x[0-9]+), x0
+ **	mov	w0, w1
+ **	and	x1, \1, 1
+ **	mov	x2, 0
+ **	b	f8p_stdarg
+ */
+-
+-/*
+-** g16p_stdarg:
++/*
++** g8p_stdarg: { target *-*-darwin* }
++**...
++**	mov	(x[0-9]+), 0
++**	sbfx	(x[0-9]+), x0, 0, 63
++**	bfi	\1, \2, 0, 1
++**	stp	\1, xzr, \[sp\]
++**	mov	w0, w1
++**	bl	f8p_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/
++
++/*
++** g16p_stdarg: { target { ! *-*-darwin* } }
+ **	and	x2, x0, 1
+ **	mov	x3, 0
+ **	mov	w0, w1
+ **	b	f16p_stdarg
+ */
++/*
++** g16p_stdarg: { target *-*-darwin* }
++**...
++**	mov	(x[0-9]+), 0
++**	sbfx	(x[0-9]+), x0, 0, 63
++**	bfi	\1, \2, 0, 1
++**	stp	\1, xzr, \[sp\]
++**	mov	w0, w1
++**	bl	f16p_stdarg
++**	sbfx	x0, x0, 0, 63
++**...
++**	ret
++*/

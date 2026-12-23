@@ -1,0 +1,23 @@
+--- a/gcc/testsuite/objc/execute/exceptions/finally-1.m
++++ b/gcc/testsuite/objc/execute/exceptions/finally-1.m
+@@ -40,6 +40,7 @@
+ int 
+ main(int ac, char *av[])
+ {
++  id caught = 0;
+   @try
+   {
+     thrower();
+@@ -47,8 +48,11 @@
+   @catch (id exc)
+   {
+     made_catch++;
+-    [exc free];
++    caught = exc;
+   }
++  /* The runtime can still message the exception at the end of
++     the catch handler.  Dispose of it only after that cleanup.  */
++  [caught free];
+   if (made_try != 1)
+     abort ();
+   if (made_finally != 1)

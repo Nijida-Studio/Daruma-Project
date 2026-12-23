@@ -1,0 +1,130 @@
+--- a/gcc/testsuite/gcc.target/aarch64/stack-protector-8.c
++++ b/gcc/testsuite/gcc.target/aarch64/stack-protector-8.c
+@@ -5,7 +5,7 @@
+ __SVBool_t *h(void *);
+ 
+ /*
+-** test1:
++** test1: { target { ! *-*-darwin* } }
+ **	sub	sp, sp, #288
+ **	stp	x29, x30, \[sp, #?272\]
+ **	add	x29, sp, #?272
+@@ -25,6 +25,29 @@
+ **	ret
+ **	bl	__stack_chk_fail
+ */
++
++/*
++** test1: { target *-*-darwin* }
++**	sub	sp, sp, #288
++**	stp	x29, x30, \[sp, #?272\]
++**	add	x29, sp, #?272
++**	mrs	(x[0-9]+), tpidr2_el0
++**	ldr	(x[0-9]+), \[\1, #?16\]
++**	str	\2, \[x29, #?-8\]
++**	mov	\2, #?0
++**	sub	x0, x29, #?264
++**	bl	g
++**	...
++**	mrs	.*
++**	...
++**	bne	.*
++**	...
++**	ldp	x29, x30, \[sp, #?272\]
++**	add	sp, sp, #?288
++**	ret
++**	L[0-9]+:
++**	bl	___stack_chk_fail
++*/
+ int test1() {
+   int y[0x40];
+   g(y);
+@@ -32,7 +55,7 @@
+ }
+ 
+ /*
+-** test2:
++** test2: { target { ! *-*-darwin* } }
+ **	stp	x29, x30, \[sp, #?-16\]!
+ **	mov	x29, sp
+ **	sub	sp, sp, #1040
+@@ -52,6 +75,29 @@
+ **	ret
+ **	bl	__stack_chk_fail
+ */
++
++/*
++** test2: { target *-*-darwin* }
++**	stp	x29, x30, \[sp, #?-16\]!
++**	mov	x29, sp
++**	sub	sp, sp, #1040
++**	mrs	(x[0-9]+), tpidr2_el0
++**	ldr	(x[0-9]+), \[\1, #?16\]
++**	str	\2, \[x29, #?-8\]
++**	mov	\2, #?0
++**	sub	x0, x29, #?1032
++**	bl	g
++**	...
++**	mrs	.*
++**	...
++**	bne	.*
++**	...
++**	mov	sp, x29
++**	ldp	x29, x30, \[sp\], #?16
++**	ret
++**	L[0-9]+:
++**	bl	___stack_chk_fail
++*/
+ int test2() {
+   int y[0x100];
+   g(y);
+@@ -61,7 +107,7 @@
+ #pragma GCC target "+sve"
+ 
+ /*
+-** test3:
++** test3: { target { ! *-*-darwin* } }
+ **	stp	x29, x30, \[sp, #?-16\]!
+ **	mov	x29, sp
+ **	addvl	sp, sp, #-18
+@@ -89,6 +135,40 @@
+ **	ret
+ **	bl	__stack_chk_fail
+ */
++
++/*
++** test3: { target *-*-darwin* }
++**	stp	x29, x30, \[sp, #?-16\]!
++**	mov	x29, sp
++**	addvl	sp, sp, #-18
++**	...
++**	str	p4, \[sp\]
++**	...
++**	sub	sp, sp, #272
++**	mrs	(x[0-9]+), tpidr2_el0
++**	addvl	(x[0-9]+), x29, #-18
++**	sub	\2, \2, #?8
++**	ldr	(x[0-9]+), \[\1, #?16\]
++**	str	\3, \[\2\]
++**	mov	\3, #?0
++**	addvl	x0, x29, #-18
++**	sub	x0, x0, #?264
++**	bl	h
++**	...
++**	mrs	.*
++**	...
++**	bne	.*
++**	...
++**	addvl	sp, x29, #-18
++**	...
++**	ldr	p4, \[sp\]
++**	...
++**	addvl	sp, sp, #18
++**	ldp	x29, x30, \[sp\], #?16
++**	ret
++**	L[0-9]+:
++**	bl	___stack_chk_fail
++*/
+ __SVBool_t test3() {
+   int y[0x40];
+   return *h(y);

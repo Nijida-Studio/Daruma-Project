@@ -1,0 +1,27 @@
+--- a/gcc/config/aarch64/darwin.h
++++ b/gcc/config/aarch64/darwin.h
+@@ -260,6 +260,24 @@
+ /* First available SYMBOL flag bit for use by subtargets.  */
+ #define SYMBOL_FLAG_SUBT_DEP (SYMBOL_FLAG_MACH_DEP)
+ 
++/* aarch64_output_casesi adds a signed instruction displacement to
++   Lrtx.  Darwin uses L-prefixed labels and four-byte table entries
++   for both SI and unoptimized DI tables.  */
++#define ASM_OUTPUT_ADDR_DIFF_ELT(STREAM, BODY, VALUE, REL)		\
++  do {									\
++    const char *directive;						\
++    switch (GET_MODE (BODY))						\
++      {									\
++      case E_QImode: directive = ".byte"; break;			\
++      case E_HImode: directive = ".short"; break;			\
++      case E_SImode:							\
++      case E_DImode: directive = ".long"; break;			\
++      default: gcc_unreachable ();					\
++      }									\
++    fprintf (STREAM, "\t%s\t(L%d - Lrtx%d) / 4\n", directive,		\
++	     (VALUE), (REL));						\
++  } while (0)
++
+ #undef ASM_OUTPUT_DEF_FROM_DECLS
+ 
+ #undef CLEAR_INSN_CACHE

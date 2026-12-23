@@ -1,0 +1,193 @@
+--- a/gcc/testsuite/gcc.target/aarch64/mv-1.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-1.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ __attribute__ ((target_version ("default"))) int
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols1.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols1.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ // Basic case of fmv correctness with all functions and use in one TU.
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols2.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols2.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ // FMV correctness with definitions but no call
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols3.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols3.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ // FMV correctness with declarations but no implementation
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols4.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols4.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ // FMV correctness with a default implementation and declarations of other
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols5.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols5.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ // FMV correctness with default declaration, and implementations of other
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols6.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols6.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ __attribute__ ((target_version ("default"))) int
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols7.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols7.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ __attribute__ ((target_version ("dotprod"))) int
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols8.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols8.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ __attribute__ ((target_version ("dotprod"))) int
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols9.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols9.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ __attribute__ ((target_version ("dotprod"))) int
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols10.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols10.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ int
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols11.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols11.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ // Check that types can be combined
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols12.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols12.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ __attribute__ ((target_version ("default"))) int
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols13.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols13.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ __attribute__ ((target_version ("default"))) int
+--- a/gcc/testsuite/gcc.target/aarch64/mv-symbols14.c
++++ b/gcc/testsuite/gcc.target/aarch64/mv-symbols14.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ int foo ();
+--- a/gcc/testsuite/gcc.target/aarch64/mvc-symbols1.c
++++ b/gcc/testsuite/gcc.target/aarch64/mvc-symbols1.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ __attribute__ ((target_clones ("default", "dotprod", "sve+sve2"))) int
+--- a/gcc/testsuite/gcc.target/aarch64/mvc-symbols2.c
++++ b/gcc/testsuite/gcc.target/aarch64/mvc-symbols2.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ __attribute__ ((target_clones ("default", "dotprod", "sve+sve2"))) int
+--- a/gcc/testsuite/gcc.target/aarch64/mvc-symbols3.c
++++ b/gcc/testsuite/gcc.target/aarch64/mvc-symbols3.c
+@@ -1,4 +1,5 @@
+ /* { dg-do compile } */
++/* { dg-require-ifunc "" } */
+ /* { dg-options "-O0" } */
+ 
+ __attribute__ ((target_clones ("default", "dotprod", "sve+sve2"))) int
+--- a/gcc/testsuite/gcc.target/aarch64/pr124167.c
++++ b/gcc/testsuite/gcc.target/aarch64/pr124167.c
+@@ -3,5 +3,6 @@
+ /* Check there is no ICE.  */
+ 
+ __attribute__ ((target_version ("default"))) int foo ();
++/* { dg-error "the call requires 'ifunc', which is not supported by this target" "" { target *-*-darwin* } .-1 } */
+ 
+ int bar () { return foo (); }
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/aarch64/darwin-fmv-ifunc-1.c
+@@ -0,0 +1,20 @@
++/* { dg-do compile { target *-*-darwin* } } */
++/* { dg-options "-O0" } */
++
++__attribute__ ((target_version ("default"))) int
++foo (void) /* { dg-error "the call requires 'ifunc', which is not supported by this target" } */
++{
++  return 1;
++}
++
++__attribute__ ((target_version ("dotprod"))) int
++foo (void)
++{
++  return 2;
++}
++
++int
++bar (void)
++{
++  return foo ();
++}
+--- /dev/null
++++ b/gcc/testsuite/gcc.target/aarch64/darwin-fmv-ifunc-2.c
+@@ -0,0 +1,14 @@
++/* { dg-do compile { target *-*-darwin* } } */
++/* { dg-options "-O0" } */
++
++__attribute__ ((target_clones ("default", "dotprod"))) int
++foo (void) /* { dg-error "the call requires 'ifunc', which is not supported by this target" } */
++{
++  return 1;
++}
++
++int
++bar (void)
++{
++  return foo ();
++}

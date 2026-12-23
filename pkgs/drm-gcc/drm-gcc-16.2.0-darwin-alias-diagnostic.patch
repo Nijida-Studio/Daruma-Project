@@ -1,0 +1,38 @@
+--- a/gcc/varasm.cc
++++ b/gcc/varasm.cc
+@@ -6687,13 +6687,22 @@
+       TREE_ASM_WRITTEN (decl) = 1;
+       return;
+ # else
+-      if (!DECL_WEAK (decl))
++      /* Mach-O can weaken declarations, but cannot define aliases.  */
++#  ifdef TARGET_MACHO
++      const bool macho = TARGET_MACHO;
++#  else
++      const bool macho = false;
++#  endif
++      if (macho || !DECL_WEAK (decl))
+ 	{
+ 	  /* NB: ifunc_resolver isn't set when an error is detected.  */
+ 	  if (TREE_CODE (decl) == FUNCTION_DECL
+ 	      && lookup_attribute ("ifunc", DECL_ATTRIBUTES (decl)))
+ 	    error_at (DECL_SOURCE_LOCATION (decl),
+ 		      "%qs is not supported in this configuration", "ifunc");
++	  else if (macho)
++	    error_at (DECL_SOURCE_LOCATION (decl),
++		      "alias definitions not supported in this configuration");
+ 	  else
+ 	    error_at (DECL_SOURCE_LOCATION (decl),
+ 		      "only weak aliases are supported in this configuration");
+diff --git a/gcc/testsuite/gcc.dg/darwin-alias-diag.c b/gcc/testsuite/gcc.dg/darwin-alias-diag.c
+new file mode 100644
+index 0000000..c34bf84
+--- /dev/null
++++ b/gcc/testsuite/gcc.dg/darwin-alias-diag.c
+@@ -0,0 +1,6 @@
++/* { dg-do compile { target aarch64*-*-darwin* } } */
++/* { dg-options "-fcallgraph-info" } */
++
++void f (void) {}
++void g (void) __attribute__ ((weak, alias ("f"))); /* { dg-error "alias definitions not supported" } */
++void h (void) __attribute__ ((alias ("f"))); /* { dg-error "alias definitions not supported" } */

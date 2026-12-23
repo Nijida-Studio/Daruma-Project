@@ -1,0 +1,43 @@
+--- a/gcc/testsuite/gcc.target/aarch64/popcnt-le-3.c
++++ b/gcc/testsuite/gcc.target/aarch64/popcnt-le-3.c
+@@ -6,10 +6,17 @@
+ #pragma GCC target "+nocssc"
+ 
+ /*
+-** le16:
++** le16: { target { ! *-*-darwin* } }
+ **	sub	w([0-9]+), w0, #1
+ **	and	w([0-9]+), (?:w0, w\1|w\1, w0)
+ **	tst	w\2, 65535
++**	cset	w0, eq
++**	ret
++*/
++/*
++** le16: { target *-*-darwin* }
++**	sub	w([0-9]+), w0, #1
++**	tst	(?:w0, w\1|w\1, w0)
+ **	cset	w0, eq
+ **	ret
+ */
+@@ -19,13 +26,20 @@
+ }
+ 
+ /*
+-** gt16:
++** gt16: { target { ! *-*-darwin* } }
+ **	sub	w([0-9]+), w0, #1
+ **	and	w([0-9]+), (?:w0, w\1|w\1, w0)
+ **	tst	w\2, 65535
+ **	cset	w0, ne
+ **	ret
+ */
++/*
++** gt16: { target *-*-darwin* }
++**	sub	w([0-9]+), w0, #1
++**	tst	(?:w0, w\1|w\1, w0)
++**	cset	w0, ne
++**	ret
++*/
+ unsigned gt16 (const unsigned short a) {
+   return __builtin_popcountg (a) > 1;
+ }

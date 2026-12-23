@@ -1,0 +1,13 @@
+--- a/gcc/testsuite/g++.dg/pr99966.C
++++ b/gcc/testsuite/g++.dg/pr99966.C
+@@ -2,6 +2,10 @@
+ // { dg-require-effective-target c++17 }
+ // { dg-options "-O2 -fdump-tree-vrp1" }
+ // { dg-skip-if "requires hosted libstdc++ for cassert" { ! hostedlib } }
++
++// Darwin assert uses __builtin_expect.  Keep the range proof
++// independent of branch prediction in the SDK macro.
++// { dg-additional-options "-fno-guess-branch-probability" { target aarch64*-*-darwin* } }
+ 
+ // Test we can remove a range bound after the assert.
+ 

@@ -1,0 +1,14 @@
+--- a/libsanitizer/sanitizer_common/sanitizer_procmaps_mac.cpp
++++ b/libsanitizer/sanitizer_common/sanitizer_procmaps_mac.cpp
+@@ -67,7 +67,10 @@
+   InternalMmapVector<LoadedModule::AddressRange> segments;
+   for (uptr i = 0; i < modules.size(); ++i) {
+     for (auto& range : modules[i].ranges()) {
+-      segments.push_back(range);
++      // Empty Mach-O sections occupy no addresses.  Their starting
++      // address may lie inside a section of another shared-cache image.
++      if (range.beg != range.end)
++        segments.push_back(range);
+     }
+   }
+ 

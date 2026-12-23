@@ -1,0 +1,68 @@
+--- a/gcc/testsuite/gcc.target/aarch64/erratas_opt_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/erratas_opt_1.c
+@@ -7,6 +7,9 @@
+   return 0;
+ }
+ 
+-/* { dg-message "-mfix-cortex-a53-835769" "note" { target *-*-* } 0 } */
+-/* { dg-message "--fix-cortex-a53-835769" "note" { target *-*-* } 0 } */
++/* { dg-message "-mfix-cortex-a53-835769" "note" { target { ! *-*-darwin* } } 0 } */
++/* Darwin defaults to an Apple CPU.  */
++/* { dg-message "-mno-fix-cortex-a53-835769" "note" { target *-*-darwin* } 0 } */
++/* { dg-message "--fix-cortex-a53-835769" "note" { target { ! *-*-darwin* } } 0 } */
++/* { dg-bogus "--fix-cortex-a53-835769" "note" { target *-*-darwin* } 0 } */
+ /* { dg-excess-errors "" } */
+--- a/gcc/testsuite/gcc.target/aarch64/erratas_opt_13.c
++++ b/gcc/testsuite/gcc.target/aarch64/erratas_opt_13.c
+@@ -8,5 +8,6 @@
+ }
+ 
+ /* { dg-message "-mfix-cortex-a53-843419" "note" { target *-*-* } 0 } */
+-/* { dg-message "--fix-cortex-a53-843419" "note" { target *-*-* } 0 } */
++/* { dg-message "--fix-cortex-a53-843419" "note" { target { ! *-*-darwin* } } 0 } */
++/* { dg-bogus "--fix-cortex-a53-843419" "note" { target *-*-darwin* } 0 } */
+ /* { dg-excess-errors "" } */
+--- a/gcc/testsuite/gcc.target/aarch64/erratas_opt_14.c
++++ b/gcc/testsuite/gcc.target/aarch64/erratas_opt_14.c
+@@ -8,5 +8,6 @@
+ }
+ 
+ /* { dg-message "-mfix-cortex-a53-843419" "note" { target *-*-* } 0 } */
+-/* { dg-message "--fix-cortex-a53-843419" "note" { target *-*-* } 0 } */
++/* { dg-message "--fix-cortex-a53-843419" "note" { target { ! *-*-darwin* } } 0 } */
++/* { dg-bogus "--fix-cortex-a53-843419" "note" { target *-*-darwin* } 0 } */
+ /* { dg-excess-errors "" } */
+--- a/gcc/testsuite/gcc.target/aarch64/erratas_opt_5.c
++++ b/gcc/testsuite/gcc.target/aarch64/erratas_opt_5.c
+@@ -8,5 +8,6 @@
+ }
+ 
+ /* { dg-message "-mfix-cortex-a53-835769" "note" { target *-*-* } 0 } */
+-/* { dg-message "--fix-cortex-a53-835769" "note" { target *-*-* } 0 } */
++/* { dg-message "--fix-cortex-a53-835769" "note" { target { ! *-*-darwin* } } 0 } */
++/* { dg-bogus "--fix-cortex-a53-835769" "note" { target *-*-darwin* } 0 } */
+ /* { dg-excess-errors "" } */
+--- a/gcc/testsuite/gcc.target/aarch64/erratas_opt_6.c
++++ b/gcc/testsuite/gcc.target/aarch64/erratas_opt_6.c
+@@ -8,5 +8,6 @@
+ }
+ 
+ /* { dg-message "-mfix-cortex-a53-835769" "note" { target *-*-* } 0 } */
+-/* { dg-message "--fix-cortex-a53-835769" "note" { target *-*-* } 0 } */
++/* { dg-message "--fix-cortex-a53-835769" "note" { target { ! *-*-darwin* } } 0 } */
++/* { dg-bogus "--fix-cortex-a53-835769" "note" { target *-*-darwin* } 0 } */
+ /* { dg-excess-errors "" } */
+--- a/gcc/testsuite/gcc.target/aarch64/erratas_opt_9.c
++++ b/gcc/testsuite/gcc.target/aarch64/erratas_opt_9.c
+@@ -7,6 +7,9 @@
+   return 0;
+ }
+ 
+-/* { dg-message "-mfix-cortex-a53-843419" "note" { target *-*-* } 0 } */
+-/* { dg-message "--fix-cortex-a53-843419" "note" { target *-*-* } 0 } */
++/* { dg-message "-mfix-cortex-a53-843419" "note" { target { ! *-*-darwin* } } 0 } */
++/* Darwin defaults to an Apple CPU.  */
++/* { dg-message "-mno-fix-cortex-a53-843419" "note" { target *-*-darwin* } 0 } */
++/* { dg-message "--fix-cortex-a53-843419" "note" { target { ! *-*-darwin* } } 0 } */
++/* { dg-bogus "--fix-cortex-a53-843419" "note" { target *-*-darwin* } 0 } */
+ /* { dg-excess-errors "" } */

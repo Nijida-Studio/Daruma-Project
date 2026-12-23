@@ -1,0 +1,9 @@
+--- a/gcc/config/aarch64/darwin.h
++++ b/gcc/config/aarch64/darwin.h
+@@ -262,2 +262,6 @@
+ 
++/* Compact tables in Mach-O text can end between instructions.  */
++#define ASM_OUTPUT_CASE_END(FILE, NUM, TABLE) \
++  do { ASM_OUTPUT_ALIGN (FILE, 2); } while (0)
++
+ #undef ASM_OUTPUT_DEF_FROM_DECLS

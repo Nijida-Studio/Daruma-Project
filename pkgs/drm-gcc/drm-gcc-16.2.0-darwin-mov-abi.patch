@@ -1,0 +1,34 @@
+--- a/gcc/testsuite/gcc.target/aarch64/movhi_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/movhi_1.c
+@@ -48,7 +48,13 @@
+ }
+ 
+ /*
+-** fpr_to_gpr:
++** fpr_to_gpr: { target *-*-darwin* }
++**	fmov	w0, s0
++**	and	w0, w0, 65535
++**	ret
++*/
++/*
++** fpr_to_gpr: { target { ! *-*-darwin* } }
+ **	fmov	w0, s0
+ **	ret
+ */
+--- a/gcc/testsuite/gcc.target/aarch64/movqi_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/movqi_1.c
+@@ -48,7 +48,13 @@
+ }
+ 
+ /*
+-** fpr_to_gpr:
++** fpr_to_gpr: { target *-*-darwin* }
++**	fmov	w0, s0
++**	and	w0, w0, 255
++**	ret
++*/
++/*
++** fpr_to_gpr: { target { ! *-*-darwin* } }
+ **	fmov	w0, s0
+ **	ret
+ */

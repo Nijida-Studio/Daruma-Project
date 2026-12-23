@@ -1,0 +1,440 @@
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clasta_mf8.c
+@@ -33,16 +33,8 @@
+ 		z0 = svclasta (p0, z1, z2))
+ 
+ /*
+-** clasta_x0_mf8: { target { ! *-*-darwin* } }
++** clasta_x0_mf8:
+ **	clasta	b0, p0, b0, z2\.b
+-**	ret
+-*/
+-
+-/*
+-** clasta_x0_mf8: { target *-*-darwin* }
+-**	clasta	b0, p0, b0, z2\.b
+-**	umov	w0, v0\.b\[0\]
+-**	fmov	s0, w0
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x0_mf8, mfloat8_t, svmfloat8_t,
+@@ -50,17 +42,9 @@
+ 		  x0 = svclasta (p0, x0, z0))
+ 
+ /*
+-** clasta_x1_mf8: { target { ! *-*-darwin* } }
++** clasta_x1_mf8:
+ **	clasta	b1, p0, b1, z2\.b
+ **	dup	b0, v1.b\[0\]
+-**	ret
+-*/
+-
+-/*
+-** clasta_x1_mf8: { target *-*-darwin* }
+-**	clasta	b1, p0, b1, z2\.b
+-**	umov	w0, v1\.b\[0\]
+-**	fmov	s0, w0
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clasta_x1_mf8, mfloat8_t, svmfloat8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/clastb_mf8.c
+@@ -33,16 +33,8 @@
+ 		z0 = svclastb (p0, z1, z2))
+ 
+ /*
+-** clastb_x0_mf8: { target { ! *-*-darwin* } }
++** clastb_x0_mf8:
+ **	clastb	b0, p0, b0, z2\.b
+-**	ret
+-*/
+-
+-/*
+-** clastb_x0_mf8: { target *-*-darwin* }
+-**	clastb	b0, p0, b0, z2\.b
+-**	umov	w0, v0\.b\[0\]
+-**	fmov	s0, w0
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x0_mf8, mfloat8_t, svmfloat8_t,
+@@ -50,17 +42,9 @@
+ 		  x0 = svclastb (p0, x0, z0))
+ 
+ /*
+-** clastb_x1_mf8: { target { ! *-*-darwin* } }
++** clastb_x1_mf8:
+ **	clastb	b1, p0, b1, z2\.b
+ **	dup	b0, v1.b\[0\]
+-**	ret
+-*/
+-
+-/*
+-** clastb_x1_mf8: { target *-*-darwin* }
+-**	clastb	b1, p0, b1, z2\.b
+-**	umov	w0, v1\.b\[0\]
+-**	fmov	s0, w0
+ **	ret
+ */
+ TEST_FOLD_LEFT_X (clastb_x1_mf8, mfloat8_t, svmfloat8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lasta_mf8.c
+@@ -3,16 +3,8 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lasta_x0_mf8: { target { ! *-*-darwin* } }
++** lasta_x0_mf8:
+ **	lasta	b0, p0, z0\.b
+-**	ret
+-*/
+-
+-/*
+-** lasta_x0_mf8: { target *-*-darwin* }
+-**	lasta	b([0-9]+), p0, z0\.b
+-**	umov	w0, v\1\.b\[0\]
+-**	fmov	s0, w0
+ **	ret
+ */
+ TEST_REDUCTION_X (lasta_x0_mf8, mfloat8_t, svmfloat8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_mf8.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/acle/asm/lastb_mf8.c
+@@ -3,16 +3,8 @@
+ #include "test_sve_acle.h"
+ 
+ /*
+-** lastb_x0_mf8: { target { ! *-*-darwin* } }
++** lastb_x0_mf8:
+ **	lastb	b0, p0, z0\.b
+-**	ret
+-*/
+-
+-/*
+-** lastb_x0_mf8: { target *-*-darwin* }
+-**	lastb	b([0-9]+), p0, z0\.b
+-**	umov	w0, v\1\.b\[0\]
+-**	fmov	s0, w0
+ **	ret
+ */
+ TEST_REDUCTION_X (lastb_x0_mf8, mfloat8_t, svmfloat8_t,
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4.c
+@@ -156,23 +156,12 @@
+ CALLER (u8, __SVUint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	add	(x[0-9]+), x29, 31
+-**	st1	\{v0\.b\}\[0\], \[\1\]
+-**	ldr	b0, \[x29, 31\]
+-**	ldp	x29, x30, \[sp\], 32
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, __SVMfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4_128.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4_128.c
+@@ -143,22 +143,12 @@
+ CALLER (u8, __SVUint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	str	z0, \[x29, #1, mul vl\]
+-**	ldr	b0, \[x29, 16\]
+-**	ldp	x29, x30, \[sp\], 32
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, __SVMfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4_256.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4_256.c
+@@ -156,23 +156,12 @@
+ CALLER (u8, __SVUint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	add	(x[0-9]+), x29, 16
+-**	str	z0, \[\1\]
+-**	ldr	b0, \[x29, 16\]
+-**	ldp	x29, x30, \[sp\], 48
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, __SVMfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4_512.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4_512.c
+@@ -156,23 +156,12 @@
+ CALLER (u8, __SVUint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	add	(x[0-9]+), x29, 16
+-**	str	z0, \[\1\]
+-**	ldr	b0, \[x29, 16\]
+-**	ldp	x29, x30, \[sp\], 80
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, __SVMfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4_1024.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4_1024.c
+@@ -156,23 +156,12 @@
+ CALLER (u8, __SVUint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	add	(x[0-9]+), x29, 16
+-**	str	z0, \[\1\]
+-**	ldr	b0, \[x29, 16\]
+-**	ldp	x29, x30, \[sp\], 144
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, __SVMfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4_2048.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_4_2048.c
+@@ -156,23 +156,12 @@
+ CALLER (u8, __SVUint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	add	(x[0-9]+), x29, 16
+-**	str	z0, \[\1\]
+-**	ldr	b0, \[x29, 16\]
+-**	ldp	x29, x30, \[sp\], 272
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, __SVMfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5.c
+@@ -156,23 +156,12 @@
+ CALLER (u8, svuint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	add	(x[0-9]+), x29, 31
+-**	st1	\{v0\.b\}\[0\], \[\1\]
+-**	ldr	b0, \[x29, 31\]
+-**	ldp	x29, x30, \[sp\], 32
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, svmfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5_128.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5_128.c
+@@ -143,22 +143,12 @@
+ CALLER (u8, svuint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	str	z0, \[x29, #1, mul vl\]
+-**	ldr	b0, \[x29, 16\]
+-**	ldp	x29, x30, \[sp\], 32
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, svmfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5_256.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5_256.c
+@@ -156,23 +156,12 @@
+ CALLER (u8, svuint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	add	(x[0-9]+), x29, 16
+-**	str	z0, \[\1\]
+-**	ldr	b0, \[x29, 16\]
+-**	ldp	x29, x30, \[sp\], 48
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, svmfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5_512.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5_512.c
+@@ -156,23 +156,12 @@
+ CALLER (u8, svuint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	add	(x[0-9]+), x29, 16
+-**	str	z0, \[\1\]
+-**	ldr	b0, \[x29, 16\]
+-**	ldp	x29, x30, \[sp\], 80
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, svmfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5_1024.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5_1024.c
+@@ -156,23 +156,12 @@
+ CALLER (u8, svuint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	add	(x[0-9]+), x29, 16
+-**	str	z0, \[\1\]
+-**	ldr	b0, \[x29, 16\]
+-**	ldp	x29, x30, \[sp\], 144
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, svmfloat8_t)
+ 
+ /*
+--- a/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5_2048.c
++++ b/gcc/testsuite/gcc.target/aarch64/sve/pcs/return_5_2048.c
+@@ -156,23 +156,12 @@
+ CALLER (u8, svuint8_t)
+ 
+ /*
+-** caller_mf8: { target { ! *-*-darwin* } }
++** caller_mf8:
+ **	...
+ **	bl	callee_mf8
+ **	ldp	x29, x30, \[sp\], 16
+ **	ret
+ */
+-
+-/*
+-** caller_mf8: { target *-*-darwin* }
+-**	...
+-**	bl	callee_mf8
+-**	add	(x[0-9]+), x29, 16
+-**	str	z0, \[\1\]
+-**	ldr	b0, \[x29, 16\]
+-**	ldp	x29, x30, \[sp\], 272
+-**	ret
+-*/
+ CALLER_NON_NUMERIC (mf8, svmfloat8_t)
+ 
+ /*

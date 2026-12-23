@@ -1,0 +1,11 @@
+--- a/gcc/testsuite/gfortran.dg/include_2.f90
++++ b/gcc/testsuite/gfortran.dg/include_2.f90
+@@ -24,6 +24,8 @@
+ ! PR debug/33739
+ ! { dg-do link }
+ ! { dg-options "-fpreprocessed -g3" }
++! Keep verbose macro debug information when Darwin defaults to -g2.
++! { dg-additional-options "-gstrict-dwarf" { target *-*-darwin* } }
+     call a
+     call b
+ end

@@ -1,0 +1,158 @@
+--- a/gcc/testsuite/gcc.target/aarch64/preserve_none_1.c
++++ b/gcc/testsuite/gcc.target/aarch64/preserve_none_1.c
+@@ -9,10 +9,17 @@
+ #pragma GCC target "+sve"
+ 
+ /*
+-** preserve_none_caller1:
++** preserve_none_caller1: { target { ! *-*-darwin* } }
+ ** ?#APP
+ **	nop
+ ** ?#NO_APP
++**	ret
++*/
++/*
++** preserve_none_caller1: { target *-*-darwin* }
++** ?; [0-9]+ ".*" 1
++**	nop
++** ?; 0 "" 2
+ **	ret
+ */
+ void preserve_none_caller1() [[gnu::preserve_none]]
+@@ -47,12 +54,22 @@
+ }
+ 
+ /*
+-** preserve_none_caller3:
++** preserve_none_caller3: { target { ! *-*-darwin* } }
+ **	stp	x29, x30, \[sp, #?-32\]!
+ **	mov	x29, sp
+ **	str	w20, \[sp, #?[0-9]+\]
+ **	bl	preserve_none_callee
+ **	ldr	w0, \[sp, #?[0-9]+\]
++**	ldp	x29, x30, \[sp\], #?32
++**	ret
++*/
++/*
++** preserve_none_caller3: { target *-*-darwin* }
++**	stp	x29, x30, \[sp, #?-32\]!
++**	mov	x29, sp
++**	str	w20, \[x29, 28\]
++**	bl	_preserve_none_callee
++**	ldr	w0, \[x29, 28\]
+ **	ldp	x29, x30, \[sp\], #?32
+ **	ret
+ */
+--- a/gcc/testsuite/gcc.target/aarch64/preserve_none_5.c
++++ b/gcc/testsuite/gcc.target/aarch64/preserve_none_5.c
+@@ -9,7 +9,7 @@
+ /* Check preserve_none falls back to AAPCS for variadic functions. */
+ 
+ /*
+-** bar:
++** bar: { target { ! *-*-darwin* } }
+ ** ...
+ **	mov	w0, 23
+ **	mov	w7, 7
+@@ -55,6 +55,60 @@
+ **	add	w0, w0, 1
+ ** ...
+ */
++/*
++** bar: { target *-*-darwin* }
++** ...
++**	mov	w0, 23
++**	str	wzr, \[sp\]
++**	str	w0, \[sp, 184\]
++**	mov	w0, 22
++**	str	w0, \[sp, 176\]
++**	mov	w0, 21
++**	str	w0, \[sp, 168\]
++**	mov	w0, 20
++**	str	w0, \[sp, 160\]
++**	mov	w0, 19
++**	str	w0, \[sp, 152\]
++**	mov	w0, 18
++**	str	w0, \[sp, 144\]
++**	mov	w0, 17
++**	str	w0, \[sp, 136\]
++**	mov	w0, 16
++**	str	w0, \[sp, 128\]
++**	mov	w0, 15
++**	str	w0, \[sp, 120\]
++**	mov	w0, 14
++**	str	w0, \[sp, 112\]
++**	mov	w0, 13
++**	str	w0, \[sp, 104\]
++**	mov	w0, 12
++**	str	w0, \[sp, 96\]
++**	mov	w0, 11
++**	str	w0, \[sp, 88\]
++**	mov	w0, 10
++**	str	w0, \[sp, 80\]
++**	mov	w0, 9
++**	str	w0, \[sp, 72\]
++**	mov	w0, 8
++**	str	w0, \[sp, 64\]
++**	mov	w0, 7
++**	str	w0, \[sp, 56\]
++**	mov	w0, 6
++**	str	w0, \[sp, 48\]
++**	mov	w0, 5
++**	str	w0, \[sp, 40\]
++**	mov	w0, 4
++**	str	w0, \[sp, 32\]
++**	mov	w0, 3
++**	str	w0, \[sp, 24\]
++**	mov	w0, 2
++**	str	w0, \[sp, 16\]
++**	mov	w0, 1
++**	str	w0, \[sp, 8\]
++**	bl	_foo
++**	add	w0, w0, 1
++** ...
++*/
+ int bar [[gnu::preserve_none]] ()
+ {
+   return foo (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+--- a/gcc/testsuite/gcc.target/aarch64/eh_return-3.c
++++ b/gcc/testsuite/gcc.target/aarch64/eh_return-3.c
+@@ -3,7 +3,7 @@
+ /* { dg-final { check-function-bodies "**" "" "" } } */
+ 
+ /*
+-**foo:
++**foo: { target { ! *-*-darwin* } }
+ **	hint	25 // paciasp
+ **	...
+ **	cbz	w2, .*
+@@ -23,6 +23,29 @@
+ **	mov	x6, x1
+ **	b	.*
+ */
++/*
++**foo: { target *-*-darwin* }
++**	hint	25 // paciasp
++**	...
++**	cbz	w2, L([0-9]+)
++**	mov	x4, 0
++**	...
++**	cbz	x4, L([0-9]+)
++**	add	sp, sp, x5
++**	br	x6
++**L\2:
++** (
++**	hint	29 // autiasp
++**	ret
++** |
++**	retaa
++** )
++**L\1:
++**	mov	x5, x0
++**	mov	x4, 1
++**	mov	x6, x1
++**	b	.*
++*/
+ void
+ foo (unsigned long off, void *handler, int c)
+ {

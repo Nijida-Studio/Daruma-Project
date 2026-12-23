@@ -1,0 +1,11 @@
+--- a/gcc/testsuite/g++.dg/abi/aarch64_guard1.C
++++ b/gcc/testsuite/g++.dg/abi/aarch64_guard1.C
+@@ -12,5 +12,7 @@
+   return &x;
+ }
+ 
+-// { dg-final { scan-assembler _ZGVZ3foovE1x,8,8 } }
++// { dg-final { scan-assembler _ZGVZ3foovE1x,8,8 { target { ! *-*-darwin* } } } }
++// Mach-O .zerofill gives alignment as a power of two.
++// { dg-final { scan-assembler {\.zerofill\s+__DATA,__bss,__ZGVZ3foovE1x,8,3\n} { target *-*-darwin* } } }
+ // { dg-final { scan-tree-dump "& 1" "original" } }
