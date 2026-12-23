@@ -9,12 +9,14 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #103
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/103
 # ODTS Task: #14
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/14
 
 Name:           daruma-build-system
 Version:        0.1.0
-Release:        2
+Release:        3
 Summary:        Daruma build system helpers
 License:        Apache-2.0
 BuildArch:      noarch

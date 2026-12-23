@@ -9,6 +9,10 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #103
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/103
 # ODTS Task: #18
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/18
 
@@ -41,9 +45,9 @@
 %_defaultdocdir %{_datadir}/doc
 %_defaultlicensedir %{_datadir}/licenses
 
-# Build tools selected during Stage 3.
+# ODTS #103: resolve build tools through the Daruma prefix.
 %__make         %{_bindir}/make
-%__tar          /usr/bin/tar
+%__tar          %{_bindir}/bsdtar
 %__gzip         %{_bindir}/gzip
 
 # Tools supplied by Daruma.
@@ -53,3 +57,11 @@
 %__file         %{_bindir}/file
 %__cmake        %{_bindir}/cmake
 %__pkg_config   %{_bindir}/pkg-config
+
+# ODTS #98, #103: Stage 4 package compilers. Keep the host's unversioned commands intact.
+%__cc           %{_bindir}/gcc-16
+%__cxx          %{_bindir}/g++-16
+%__fc           %{_bindir}/gfortran-16
+%daruma_compilers \
+export CC="%{__cc}" CXX="%{__cxx}" FC="%{__fc}" F77="%{__fc}" \
+export CPLUS_INCLUDE_PATH="%{_includedir}"
