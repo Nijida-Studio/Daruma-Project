@@ -9,6 +9,10 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
@@ -16,7 +20,7 @@
 
 Name:           drm-sqlite
 Version:        3.55.0
-Release:        2
+Release:        3
 Summary:        SQLite embedded SQL database engine and command-line shell
 License:        blessing
 URL:            https://sqlite.org/
@@ -37,6 +41,8 @@ BuildRequires:  %{__tar}
 Provides:       sqlite = %{version}-%{release}
 Provides:       sqlite3 = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 SQLite is a self-contained, transactional SQL database engine. This package
 provides the shared library, command-line shell, development headers,
@@ -54,7 +60,8 @@ unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 export PKG_CONFIG="%{__pkg_config}"
 export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64"
 export CPPFLAGS="-I%{_includedir}"
@@ -77,6 +84,7 @@ test -d "$SDKROOT/usr/include"
     LDFLAGS="-arch arm64 -L. -L%{_libdir}"
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
@@ -92,6 +100,7 @@ https://sqlite.org/copyright.html
 NOTICE
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH

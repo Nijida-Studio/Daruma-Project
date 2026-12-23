@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-libarchive
 Version:        3.8.11
-Release:        2
+Release:        3
 Summary:        Multi-format archive library and BSD archive tools
 License:        BSD-2-Clause
 URL:            https://www.libarchive.org/
@@ -40,6 +44,8 @@ BuildRequires:  %{__tar}
 
 Provides:       libarchive = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 libarchive provides a streaming multi-format archive library and the BSD
 archive tools bsdtar, bsdcpio, bsdcat and bsdunzip. This bootstrap package
@@ -55,7 +61,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64"
 export CPPFLAGS="-I%{_includedir}"
@@ -101,6 +108,7 @@ test -d "$SDKROOT/usr/include"
 %{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 %{__make} install DESTDIR="%{buildroot}"
@@ -112,6 +120,7 @@ rm -f "%{buildroot}%{_libdir}/libarchive.la"
 /usr/bin/install -m 0644 COPYING "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 %{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)" check

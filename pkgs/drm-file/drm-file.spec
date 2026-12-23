@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-file
 Version:        5.48
-Release:        2
+Release:        3
 Summary:        File type identification utility and libmagic library
 License:        BSD-2-Clause-Darwin AND BSD-2-Clause AND LicenseRef-Public-Domain
 URL:            https://www.darwinsys.com/file/
@@ -39,6 +43,8 @@ BuildRequires:  %{__tar}
 Provides:       file = %{version}-%{release}
 Provides:       libmagic = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 The file utility and libmagic library identify file types using a compiled
 magic database. This package provides Daruma's file command, shared library,
@@ -54,7 +60,8 @@ export LC_ALL=C
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH MAGIC
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64"
 export CPPFLAGS="-I%{_includedir}"
@@ -84,6 +91,7 @@ test -d "$SDKROOT/usr/include"
 %{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
@@ -96,6 +104,7 @@ rm -f "%{buildroot}%{_libdir}/libmagic.la"
 /usr/bin/install -m 0644 COPYING "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH MAGIC

@@ -9,6 +9,10 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
@@ -16,7 +20,7 @@
 
 Name:           drm-cmake
 Version:        4.5.1
-Release:        2
+Release:        3
 Summary:        Cross-platform build system generator and build tools
 License:        BSD-3-Clause AND LicenseRef-CMake-Bundled-Libraries
 URL:            https://cmake.org/
@@ -27,6 +31,7 @@ Requires:       daruma-skeleton
 Requires:       drm-libarchive
 Requires:       drm-zlib
 Requires:       drm-openssl
+Requires:       drm-gcc >= 16.2.0
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-libarchive
@@ -39,6 +44,8 @@ BuildRequires:  %{__tar}
 
 Provides:       cmake = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 CMake generates native build systems and includes the cmake, ctest and
 cpack command-line tools. This bootstrap package uses Daruma's libarchive,
@@ -48,6 +55,23 @@ is required. The package is intended for Stage 1 of the Daruma bootstrap.
 
 %prep
 %setup -q -n cmake-%{version}
+# ODTS #104: use the upstream NXGetArchInfo fallback without the Clang builtin.
+/usr/bin/sed -i '' 's/^#if __MAC_OS_X_VERSION_MIN_REQUIRED >= 130000$/#if __MAC_OS_X_VERSION_MIN_REQUIRED >= 130000 \&\& __has_builtin(__builtin_available)/' Source/cmMachO.cxx
+test "$(/usr/bin/grep -c '__has_builtin(__builtin_available)' Source/cmMachO.cxx)" = 2
+
+# ODTS #104: retain Apple SecTrust without pulling in unrelated XPC headers.
+for file in Utilities/cmcurl/lib/vtls/apple.c Utilities/cmcurl/lib/vtls/vtls.c; do
+    /usr/bin/sed -i '' '/^#include <Security\/Security.h>$/c\
+#include <Security/SecCertificate.h>\
+#include <Security/SecPolicy.h>\
+#include <Security/SecTrust.h>
+' "$file"
+    grep -F '#include <Security/SecTrust.h>' "$file"
+done
+
+# ODTS #104: the Xcode generator only needs LSOpenCFURLRef from LaunchServices.
+/usr/bin/sed -i '' 's|<ApplicationServices/ApplicationServices.h>|<CoreServices/../Frameworks/LaunchServices.framework/Headers/LSOpen.h>|' Source/cmGlobalXCodeGenerator.cxx
+grep -F 'Headers/LSOpen.h' Source/cmGlobalXCodeGenerator.cxx
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -56,8 +80,8 @@ unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_P
 unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 unset CMAKE_PREFIX_PATH CMAKE_MODULE_PATH CMAKE_TOOLCHAIN_FILE CMAKE_GENERATOR
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export PKG_CONFIG="%{__pkg_config}"
 export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
@@ -107,6 +131,7 @@ test -d "$SDKROOT/usr/include"
 %{__make} -j4
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
@@ -125,6 +150,7 @@ while IFS= read -r notice; do
 done
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
@@ -152,7 +178,7 @@ int main(void) { return 0; }
 C
 "$cmake" -S daruma-cmake-test -B daruma-cmake-test/build \
     -G "Unix Makefiles" \
-    -DCMAKE_C_COMPILER=/usr/bin/clang \
+    -DCMAKE_C_COMPILER=%{__cc} \
     -DCMAKE_MAKE_PROGRAM=%{__make} \
     -DCMAKE_OSX_ARCHITECTURES=arm64 \
     -DCMAKE_OSX_SYSROOT="$SDKROOT"

@@ -9,6 +9,10 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
@@ -16,7 +20,7 @@
 
 Name:           drm-openssl
 Version:        3.5.10
-Release:        2
+Release:        3
 Summary:        OpenSSL cryptographic and TLS libraries
 License:        Apache-2.0
 URL:            https://openssl-library.org/
@@ -34,6 +38,8 @@ Provides:       openssl = %{version}-%{release}
 Provides:       libcrypto = %{version}-%{release}
 Provides:       libssl = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 OpenSSL provides general-purpose cryptography and TLS support. This
 package builds the OpenSSL 3.5 LTS CLI, libraries, providers, engines,
@@ -50,7 +56,8 @@ export LC_ALL=C
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH OPENSSL_CONF OPENSSL_MODULES OPENSSL_ENGINES
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export PERL=/usr/bin/perl
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 test "$(/usr/bin/uname -m)" = arm64
@@ -67,6 +74,7 @@ test -x "$PERL"
 %{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
@@ -90,6 +98,7 @@ chmod 0700 "%{buildroot}%{ssl_dir}/private"
 /usr/bin/install -m 0644 LICENSE.txt "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH OPENSSL_CONF OPENSSL_MODULES OPENSSL_ENGINES

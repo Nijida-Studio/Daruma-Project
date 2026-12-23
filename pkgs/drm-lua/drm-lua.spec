@@ -9,6 +9,10 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
@@ -16,7 +20,7 @@
 
 Name:           drm-lua
 Version:        5.4.9
-Release:        2
+Release:        3
 Summary:        Lua scripting language and embeddable shared library
 License:        MIT
 URL:            https://www.lua.org/
@@ -33,6 +37,8 @@ BuildRequires:  %{__tar}
 Provides:       lua = %{version}-%{release}
 Provides:       lua5.4 = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 Lua is a lightweight, embeddable scripting language. This package provides
 the Lua interpreter, bytecode compiler, versioned shared library, C API
@@ -43,6 +49,8 @@ it retains the Lua 5.4 ABI and does not depend on GNU Readline.
 %setup -q -n lua-%{version}
 
 %build
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
@@ -55,22 +63,23 @@ test -d "$SDKROOT/usr/include"
 # Compile the upstream core and standard libraries as position-independent
 # objects. Do not select the upstream macosx target, which enables readline.
 %{__make} -C src -j"$(/usr/sbin/sysctl -n hw.logicalcpu)" \
-    CC=/usr/bin/clang SYSCFLAGS="-DLUA_USE_MACOSX" \
+    CC=%{__cc} SYSCFLAGS="-DLUA_USE_MACOSX" \
     MYCFLAGS="-O2 -arch arm64 -fPIC" \
     liblua.a lua.o luac.o
 
 # The upstream Makefile builds a static archive. Turn it into a versioned
 # Mach-O library and link both programs against that exact library.
-/usr/bin/clang -arch arm64 -dynamiclib \
+%{__cc} -arch arm64 -dynamiclib \
     -Wl,-force_load,src/liblua.a \
     -install_name "%{_libdir}/liblua.%{lua_abi}.dylib" \
     -compatibility_version "%{lua_abi}" -current_version "%{version}" \
     -o "src/liblua.%{version}.dylib" -lm
 
-/usr/bin/clang -arch arm64 -o src/lua src/lua.o "src/liblua.%{version}.dylib" -lm
-/usr/bin/clang -arch arm64 -o src/luac src/luac.o "src/liblua.%{version}.dylib" -lm
+%{__cc} -arch arm64 -o src/lua src/lua.o "src/liblua.%{version}.dylib" -lm
+%{__cc} -arch arm64 -o src/luac src/luac.o "src/liblua.%{version}.dylib" -lm
 
 %install
+%{daruma_compilers}
 /usr/bin/install -d "%{buildroot}%{_bindir}" \
     "%{buildroot}%{_libdir}/pkgconfig" \
     "%{buildroot}%{_includedir}/lua%{lua_abi}" \
@@ -117,6 +126,7 @@ PC
 ln -s lua.pc "%{buildroot}%{_libdir}/pkgconfig/lua%{lua_abi}.pc"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
@@ -146,7 +156,7 @@ int main(void) {
     return failed;
 }
 C
-/usr/bin/clang -arch arm64 \
+%{__cc} -arch arm64 \
     -I"%{buildroot}%{_includedir}/lua%{lua_abi}" \
     daruma-lua-test.c "%{buildroot}%{_libdir}/liblua.%{version}.dylib" \
     -o daruma-lua-test

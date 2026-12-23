@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #18
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/18
 
 Name:           drm-make
 Version:        4.4.1
-Release:        2
+Release:        3
 Summary:        GNU Make build automation tool
 License:        GPL-3.0-or-later AND GFDL-1.3-or-later
 URL:            https://www.gnu.org/software/make/
@@ -32,6 +36,8 @@ BuildRequires:  /usr/bin/perl
 Provides:       make = %{version}-%{release}
 Provides:       gmake = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 GNU Make determines which parts of a program need recompilation and
 executes the appropriate commands. This package provides native GNU Make
@@ -46,9 +52,11 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export CFLAGS="-O2 -arch arm64"
+# ODTS #104: Make 4.4.1 declares getenv() without a prototype in fnmatch.c.
+export CFLAGS="-O2 -arch arm64 -std=gnu17"
 export LDFLAGS="-arch arm64"
 
 test "$(/usr/bin/uname -m)" = arm64
@@ -69,6 +77,7 @@ test -d "$SDKROOT/usr/include"
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 ./make install DESTDIR="%{buildroot}"
@@ -84,6 +93,7 @@ mkdir -p "%{buildroot}%{_defaultdocdir}/packages/%{name}"
     "%{buildroot}%{_defaultdocdir}/packages/%{name}/"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 ./make check

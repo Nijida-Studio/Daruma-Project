@@ -9,6 +9,10 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #16
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/16
 
@@ -17,7 +21,7 @@
 
 Name:           drm-rpm
 Version:        4.20.1
-Release:        2
+Release:        3
 Summary:        RPM package manager and package build tools for Daruma
 License:        GPL-2.0-or-later
 URL:            https://rpm.org/
@@ -62,6 +66,8 @@ BuildRequires:  %{__tar}
 Provides:       rpm = %{version}-%{release}
 Provides:       rpm-build = %{version}-%{release}
 Provides:       rpmbuild = %{version}-%{release}
+
+BuildRequires:  drm-gcc >= 16.2.0
 
 %description
 RPM manages software packages and builds binary and source packages from
@@ -126,7 +132,8 @@ unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 unset CMAKE_PREFIX_PATH CMAKE_MODULE_PATH CMAKE_TOOLCHAIN_FILE CMAKE_GENERATOR
 unset RPM_CONFIGDIR
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export PKG_CONFIG="%{__pkg_config}"
 export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
@@ -136,7 +143,7 @@ test -r "%{daruma_macrofile}"
 
 "%{__cmake}" -S . -B _build -G "Unix Makefiles" \
     -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_C_COMPILER=/usr/bin/clang \
+    -DCMAKE_C_COMPILER=%{__cc} \
     -DCMAKE_MAKE_PROGRAM=%{__make} \
     -DCMAKE_OSX_ARCHITECTURES=arm64 \
     -DCMAKE_OSX_SYSROOT="$SDKROOT" \
@@ -208,6 +215,7 @@ test -r "%{daruma_macrofile}"
 "%{__cmake}" --build _build --parallel 4
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
@@ -246,6 +254,7 @@ temporary build. Installation preserves the existing live database.
 DOC
 
 %check
+%{daruma_compilers}
 export LC_ALL=C
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 unset RPM_CONFIGDIR
