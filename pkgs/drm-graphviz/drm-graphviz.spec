@@ -15,7 +15,7 @@
 
 Name:           drm-graphviz
 Version:        16.1.2
-Release:        1
+Release:        2
 Summary:        Graphviz command-line layout engines for Daruma
 License:        EPL-2.0
 URL:            https://graphviz.org/
@@ -35,7 +35,7 @@ BuildRequires:  %{__tar}
 
 %description
 Graphviz renders DOT graphs, including GCC diagnostic control flow graphs.
-This Stage 3 package links the layout engines and SVG renderer directly
+This Stage 3 package links the layout engines, SVG and Quartz PNG renderers directly
 into dot so that no external plugin cache is required.
 
 %prep
@@ -54,7 +54,7 @@ export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
 # The default sfdp overlap removal needs GTS, outside Stage 3.
 ./configure --prefix="%{_prefix}" --libdir="%{_libdir}" \
     --enable-static --disable-shared --disable-ltdl --disable-swig \
-    --disable-man-pdfs --with-expat --without-x --without-qt \
+    --disable-man-pdfs --with-quartz=yes --with-expat --without-x --without-qt \
     --without-libgd --without-pangocairo --without-smyrna --without-sfdp \
     --without-gdk --without-gdk-pixbuf --without-rsvg --without-webp
 %{__make} -j4 -C lib
@@ -80,6 +80,12 @@ test "$(command -v dot)" = "%{buildroot}%{_bindir}/dot"
 dot -V
 echo 'digraph G { alpha [label=<<B>alpha</B>>]; alpha -> beta }' | dot -Tsvg > smoke.svg
 grep -q '<svg' smoke.svg
+echo 'digraph G { alpha -> beta }' > smoke.dot
+dot -O -Tpng smoke.dot
+test "$(/usr/bin/od -An -tx1 -N8 smoke.dot.png | tr -d '[:space:]')" = 89504e470d0a1a0a
+/usr/bin/sips -g pixelWidth -g pixelHeight smoke.dot.png > dimensions.txt
+grep -Eq 'pixelWidth: [1-9]' dimensions.txt
+grep -Eq 'pixelHeight: [1-9]' dimensions.txt
 grep -q 'alpha' smoke.svg
 grep -q 'beta' smoke.svg
 grep -q 'class="edge"' smoke.svg
