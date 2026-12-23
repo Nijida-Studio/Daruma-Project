@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #12
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/12
 
@@ -26,7 +28,7 @@
 
 Name:           daruma-base-system
 Version:        0.1.0
-Release:        2
+Release:        3
 Summary:        macOS host capabilities for Daruma
 License:        Apache-2.0
 BuildArch:      noarch
