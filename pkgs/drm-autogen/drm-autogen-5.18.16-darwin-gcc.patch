@@ -1,0 +1,121 @@
+# ODTS #105: Darwin timespec members and GCC 16 build compatibility.
+--- a/agen5/autogen.h
++++ b/agen5/autogen.h
+@@ -68,6 +68,7 @@
+ #include "ag-text.h"
+ #include "opts.h"
+ #include "expr.h"
++#define AG_USAGE_FP_EXTERN 1
+ #include "autoopts/autoopts.h"
+ #include "directive.h"
+ #include "snprintfv/printf.h"
+@@ -426,11 +427,11 @@
+        && (((_f).tv_nsec < (_s).tv_nsec)) )     \
+     )
+ #undef  st_atime
+-#define st_atime st_atim
++#define st_atime st_atimespec
+ #undef  st_mtime
+-#define st_mtime st_mtim
++#define st_mtime st_mtimespec
+ #undef  st_ctime
+-#define st_ctime st_ctim
++#define st_ctime st_ctimespec
+ #endif // HAVE_UTIMENSAT
+ 
+ /**
+--- a/autoopts/usage.c
++++ b/autoopts/usage.c
+@@ -1150,7 +1150,6 @@
+      */
+     if (displayEnum) {
+         int        ct     = opts->optCt;
+-        int        optNo  = 0;
+         tOptDesc * od     = opts->pOptDesc;
+ 
+         fputc(NL, option_usage_fp);
+@@ -1161,7 +1160,7 @@
+             case OPARG_TYPE_MEMBERSHIP:
+                 (*(od->pOptProc))(OPTPROC_EMIT_USAGE, od);
+             }
+-        } while (od++, optNo++, (--ct > 0));
++        } while (od++, (--ct > 0));
+     }
+ 
+     /*
+--- a/getdefs/getdefs.c
++++ b/getdefs/getdefs.c
+@@ -374,7 +374,7 @@
+     char * pzDef      = *ppzDef;
+     char * pzOut      = *ppzOut;
+ 
+-    char   def_bf[  MAXNAMELEN ];
++    char   def_bf[ 2 * MAXNAMELEN + 4 ];
+     char   name_bf[ MAXNAMELEN ];
+     char * def_str    = def_bf;
+     char * pzIfText   = NULL;
+@@ -385,7 +385,10 @@
+     *def_str++ = '`';
+     while (isalnum(*pzDef) || (*pzDef == '_') || (*pzDef == '.')
+           || (*pzDef == '[') || (*pzDef == ']'))
++    {
++        if (def_str - def_bf >= MAXNAMELEN) return FAILURE;
+         *def_str++ = *pzDef++;
++    }
+ 
+     *def_str = NUL;
+ 
+@@ -397,7 +400,10 @@
+     {
+         char * name_str = name_bf;
+         while (isalnum(*pzDef) || (*pzDef == '_'))
++        {
++            if (name_str - name_bf >= MAXNAMELEN - 1) return FAILURE;
+             *name_str++ = *pzDef++;
++        }
+         *name_str = NUL;
+     }
+ 
+--- a/pkg/libopts/mklibsrc.sh
++++ b/pkg/libopts/mklibsrc.sh
+@@ -50,7 +50,7 @@
+     fgrep '#include' libopts.c | \
+        sed -e 's,"$,,;s,#.*",,' )
+ 
+-for f in ${files} intprops.h verify.h
++for f in ${files} intprops.h
+ do
+   test -f ${f} &&
+     cp -f ${f} ${tagd}/${f} && continue
+@@ -68,7 +68,7 @@
+ 
+ cd ${top_srcdir}/compat
+ cp windows-config.h compat.h pathfind.c snprintf.c strdup.c strchr.c \
+-   ../config/snippet/_Noreturn.h ${tagd}/compat/.
++   ${tagd}/compat/.
+ #
+ #  END WORK IN SOURCE DIRECTORY
+ #
+@@ -110,8 +110,6 @@
+   printf '\n# Makefile fragment from gnulib-s stdnoreturn module:\n#\n'
+   sed '/^#/d;/^$/d;s/top_srcdir/srcdir/' \
+     ${top_srcdir}/pkg/libopts/stdnoreturn.mk
+-  sed '1,/^Makefile.am:/d;/^[A-Z][a-z0-9-]*:/,$d' \
+-    ${top_srcdir}/pkg/libopts/_Noreturn
+ 
+   printf '\nEXTRA_DIST += \\\n'
+   find $(ls -A) -type f \
+--- a/autoopts/autoopts.h
++++ b/autoopts/autoopts.h
+@@ -407,7 +407,11 @@
+ /**
+  *  File pointer for usage output
+  */
++#ifdef AG_USAGE_FP_EXTERN
++extern FILE * option_usage_fp;
++#else
+ FILE * option_usage_fp;
++#endif
+ /**
+  *  If provided in the option structure
+  */
