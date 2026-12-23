@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #20
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/20
 
 Name:           drm-mpc
 Version:        1.4.1
-Release:        1
+Release:        2
 Summary:        GNU Multiple Precision Complex Arithmetic Library
 License:        LGPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.multiprecision.org/mpc/
@@ -35,6 +39,8 @@ BuildRequires:  %{__tar}
 Provides:       mpc = %{version}-%{release}
 Provides:       mpc-devel = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 GNU MPC provides arbitrary precision complex arithmetic with correctly
 rounded results using Daruma's GMP and MPFR libraries. Both shared and
@@ -48,7 +54,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64 -std=gnu17"
 export CPPFLAGS="-I%{_includedir}"
@@ -73,6 +80,7 @@ test "$(/usr/bin/uname -m)" = arm64
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 %{__make} install DESTDIR="%{buildroot}"
@@ -88,6 +96,7 @@ rm -f "%{buildroot}%{_datadir}/info/dir" \
     "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH

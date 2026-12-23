@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #20
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/20
 
 Name:           drm-isl
 Version:        0.28
-Release:        1
+Release:        2
 Summary:        Integer Set Library for polyhedral optimization
 License:        MIT
 URL:            https://libisl.sourceforge.io/
@@ -33,6 +37,8 @@ BuildRequires:  %{__tar}
 Provides:       isl = %{version}-%{release}
 Provides:       isl-devel = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 The Integer Set Library manipulates sets and relations of integer points
 bounded by linear constraints. It supports GCC's Graphite loop optimization
@@ -47,8 +53,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64 -std=gnu17"
 export CXXFLAGS="-O2 -arch arm64 -std=gnu++17"
@@ -73,6 +79,7 @@ test "$(/usr/bin/uname -m)" = arm64
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 %{__make} install DESTDIR="%{buildroot}"
@@ -90,6 +97,7 @@ if [ -f doc/manual.pdf ]; then
 fi
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
