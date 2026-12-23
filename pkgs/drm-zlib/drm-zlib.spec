@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-zlib
 Version:        1.4
-Release:        2
+Release:        3
 Summary:        General-purpose lossless compression library
 License:        Zlib
 URL:            https://zlib.net/
@@ -30,6 +34,8 @@ BuildRequires:  %{__tar}
 
 Provides:       zlib = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 zlib is a general-purpose data compression library. This package provides
 Daruma's shared zlib library, headers, manual page and pkg-config metadata
@@ -43,7 +49,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64"
 export LDFLAGS="-arch arm64"
@@ -62,6 +69,7 @@ test -d "$SDKROOT/usr/include"
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 %{__make} install DESTDIR="%{buildroot}" LDCONFIG=:
 
@@ -74,6 +82,7 @@ rm -f "%{buildroot}%{_libdir}/libz.a"
 /usr/bin/install -m 0644 LICENSE "%{buildroot}%{_defaultlicensedir}/%{name}/LICENSE"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 %{__make} test

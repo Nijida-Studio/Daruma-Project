@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-bzip2
 Version:        1.0.8
-Release:        2
+Release:        3
 Summary:        Block-sorting lossless data compression tools and library
 License:        bzip2-1.0.6
 URL:            https://sourceware.org/bzip2/
@@ -30,6 +34,8 @@ BuildRequires:  %{__tar}
 Provides:       bzip2 = %{version}-%{release}
 Provides:       libbz2 = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 bzip2 provides block-sorting data compression and the libbz2 library.
 This package supplies the command line tools, a native macOS dynamic
@@ -43,6 +49,8 @@ library, the header and pkg-config metadata for Apple Silicon macOS.
 /usr/bin/grep -F 'MaybeUInt64_FMT "%%llu"' bzip2recover.c
 
 %build
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
@@ -53,7 +61,7 @@ test -d "$SDKROOT/usr/include"
 
 # The upstream shared-library Makefile is for ELF systems. Build Mach-O
 # directly from the same six library sources on macOS.
-/usr/bin/clang -O2 -arch arm64 -fPIC -D_FILE_OFFSET_BITS=64 \
+%{__cc} -O2 -arch arm64 -fPIC -D_FILE_OFFSET_BITS=64 \
     -dynamiclib \
     -install_name "%{_libdir}/libbz2.1.0.dylib" \
     -compatibility_version 1.0 -current_version %{version} \
@@ -64,12 +72,13 @@ ln -s libbz2.%{version}.dylib libbz2.1.0.dylib
 ln -s libbz2.%{version}.dylib libbz2.dylib
 
 # Link the command to the just-built library, not the SDK's libbz2.
-/usr/bin/clang -O2 -arch arm64 -D_FILE_OFFSET_BITS=64 \
+%{__cc} -O2 -arch arm64 -D_FILE_OFFSET_BITS=64 \
     bzip2.c ./libbz2.%{version}.dylib -o bzip2
-/usr/bin/clang -O2 -arch arm64 -D_FILE_OFFSET_BITS=64 \
+%{__cc} -O2 -arch arm64 -D_FILE_OFFSET_BITS=64 \
     -Werror=format bzip2recover.c -o bzip2recover
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 /usr/bin/install -d "%{buildroot}%{_bindir}" \
     "%{buildroot}%{_libdir}/pkgconfig" \
@@ -116,6 +125,7 @@ ln -s bzdiff.1 "%{buildroot}%{_mandir}/man1/bzcmp.1"
 /usr/bin/install -m 0644 LICENSE "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 export DYLD_LIBRARY_PATH="$PWD"

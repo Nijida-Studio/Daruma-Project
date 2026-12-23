@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-zstd
 Version:        1.6.0
-Release:        2
+Release:        3
 Summary:        Zstandard compression tools and library
 License:        (BSD-3-Clause OR GPL-2.0-only) AND BSD-2-Clause AND MIT
 URL:            https://meta.github.io/zstd/
@@ -35,6 +39,8 @@ BuildRequires:  %{__tar}
 Provides:       zstd = %{version}-%{release}
 Provides:       libzstd = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 Zstandard is a fast lossless compression algorithm. This package provides
 Zstandard command line tools, the shared libzstd library, development
@@ -50,7 +56,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64"
 export LDFLAGS="-arch arm64"
@@ -68,6 +75,7 @@ export LDFLAGS="-arch arm64 -L$PWD/lib -L%{_libdir}"
     ZSTD_LEGACY_SUPPORT=5 HAVE_ZLIB=1 HAVE_LZMA=1 HAVE_LZ4=0
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 %{__make} -C lib install-shared install-includes install-pc \
     DESTDIR="%{buildroot}" PREFIX="%{_prefix}" LIBDIR="%{_libdir}" \
@@ -86,6 +94,7 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
     > "%{buildroot}%{_defaultlicensedir}/%{name}/LICENSE.divsufsort"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 export DYLD_LIBRARY_PATH="$PWD/lib"

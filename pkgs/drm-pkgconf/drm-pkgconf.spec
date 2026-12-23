@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-pkgconf
 Version:        3.0.11
-Release:        2
+Release:        3
 Summary:        Package compiler and linker configuration tool
 License:        ISC
 URL:            https://github.com/pkgconf/pkgconf
@@ -30,6 +34,8 @@ BuildRequires:  %{__make}
 Provides:       pkgconf = %{version}-%{release}
 Provides:       pkg-config = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 pkgconf provides compiler and linker flags for libraries using pkg-config
 metadata. It is built for Apple Silicon macOS and searches the Daruma
@@ -44,7 +50,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64"
 export LDFLAGS="-arch arm64"
@@ -70,6 +77,7 @@ test -d "$SDKROOT/usr/include"
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 %{__make} install DESTDIR="%{buildroot}"
 
@@ -78,6 +86,7 @@ ln -s pkgconf.1 "%{buildroot}%{_mandir}/man1/pkg-config.1"
 rm -f "%{buildroot}%{_libdir}/libpkgconf.la"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 # The libtool wrapper runs the freshly built executable and library.

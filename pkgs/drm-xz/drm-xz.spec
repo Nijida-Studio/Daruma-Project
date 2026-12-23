@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
 Name:           drm-xz
 Version:        5.8.5
-Release:        2
+Release:        3
 Summary:        XZ compression tools and liblzma
 License:        0BSD AND GPL-2.0-or-later
 URL:            https://tukaani.org/xz/
@@ -32,6 +36,8 @@ BuildRequires:  %{__tar}
 Provides:       xz = %{version}-%{release}
 Provides:       liblzma = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 XZ Utils provides lossless data compression tools and the liblzma library.
 This package supplies the XZ command line tools, shared library, headers,
@@ -45,7 +51,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64"
 export LDFLAGS="-arch arm64"
@@ -70,12 +77,14 @@ test -d "$SDKROOT/usr/include"
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 %{__make} install DESTDIR="%{buildroot}"
 rm -f "%{buildroot}%{_libdir}/liblzma.la"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 %{__make} check
