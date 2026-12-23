@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #20
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/20
 
 Name:           drm-gmp
 Version:        6.3.0
-Release:        1
+Release:        2
 Summary:        GNU Multiple Precision Arithmetic Library
 License:        LGPL-3.0-or-later OR GPL-2.0-or-later
 URL:            https://gmplib.org/
@@ -32,6 +36,8 @@ BuildRequires:  %{__tar}
 Provides:       gmp = %{version}-%{release}
 Provides:       gmp-devel = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 GNU MP provides arbitrary precision integer, rational and floating-point
 arithmetic. Daruma supplies both the C and C++ interfaces, with shared and
@@ -40,14 +46,18 @@ MPFR, MPC and GCC.
 
 %prep
 %setup -q -n gmp-%{version}
+# ODTS #104: match the unsigned long argument consumed by va_arg in rand/rand.c.
+# Darwin arm64 stores variadic integers at their actual width.
+/usr/bin/sed -i '' 's/GMP_RAND_ALG_LC, /GMP_RAND_ALG_LC, (unsigned long) /' tests/rand/t-rand.c
+test "$(/usr/bin/grep -c 'GMP_RAND_ALG_LC, (unsigned long)' tests/rand/t-rand.c)" = 3
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 # GMP 6.3.0's release configure probes require pre-C23 C semantics.
 export CFLAGS="-O2 -arch arm64 -std=gnu17"
@@ -75,6 +85,7 @@ test "$(/usr/bin/uname -m)" = arm64
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export M4="%{_bindir}/m4"
@@ -92,6 +103,7 @@ rm -f "%{buildroot}%{_datadir}/info/dir" \
     "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export M4="%{_bindir}/m4"

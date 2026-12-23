@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #19
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/19
 
 Name:           drm-libtool
 Version:        2.6.2
-Release:        2
+Release:        3
 Summary:        GNU portable library build tools and dynamic loading library
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/libtool/
@@ -39,6 +43,8 @@ BuildRequires:  %{__tar}
 Provides:       libtool = %{version}-%{release}
 Provides:       libltdl = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 GNU Libtool provides a portable interface for building shared and static
 libraries and includes the libltdl dynamic loading library.
@@ -56,8 +62,8 @@ unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_P
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH LTDL_LIBRARY_PATH
 unset ACLOCAL_PATH PERL5LIB PERL5OPT
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64"
 export CXXFLAGS="-O2 -arch arm64"
@@ -85,6 +91,7 @@ test "$(uname -m)" = arm64
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export M4="%{_bindir}/m4"
@@ -106,8 +113,7 @@ rm -f "%{buildroot}%{_datadir}/info/dir" \
 
 %check
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export M4="%{_bindir}/m4"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH LTDL_LIBRARY_PATH

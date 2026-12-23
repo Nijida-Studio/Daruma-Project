@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #19
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/19
 
 Name:           drm-texinfo
 Version:        7.3
-Release:        3
+Release:        4
 Summary:        GNU documentation system and Info utilities
 License:        GPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/texinfo/
@@ -29,6 +33,8 @@ BuildRequires:  %{__xz}
 BuildRequires:  %{__tar}
 Provides:       texinfo = %{version}-%{release}
 Provides:       %{_bindir}/makeinfo
+
+BuildRequires:  drm-gcc >= 16.2.0
 
 %description
 GNU Texinfo converts documentation into Info, HTML and other formats.
@@ -47,8 +53,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export PERL=/usr/bin/perl
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -arch arm64 -std=gnu17"
@@ -73,6 +79,7 @@ test "$(/usr/bin/uname -m)" = arm64
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export PERL=/usr/bin/perl
@@ -102,6 +109,7 @@ if [ -d "%{buildroot}%{_datadir}/locale" ]; then
 fi
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export PERL=/usr/bin/perl

@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #19
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/19
 
 Name:           drm-dejagnu
 Version:        1.6.3
-Release:        1
+Release:        2
 Summary:        GNU framework for automated software testing
 License:        GPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/dejagnu/
@@ -31,6 +35,8 @@ BuildRequires:  %{__tar}
 
 Provides:       dejagnu = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 DejaGnu is an automated testing framework used by GCC and other GNU
 software. During Stage 3, the macOS Expect and Tcl tools are used as
@@ -44,8 +50,8 @@ closed Daruma build environment.
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export EXPECT=/usr/bin/expect
 export TCLSH=/usr/bin/tclsh
@@ -66,6 +72,7 @@ test -x "$TCLSH"
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 %{__make} install DESTDIR="%{buildroot}"
 rm -f "%{buildroot}%{_datadir}/info/dir"
@@ -78,6 +85,7 @@ rm -f "%{buildroot}%{_datadir}/info/dir"
     "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
 %check
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export EXPECT=/usr/bin/expect
