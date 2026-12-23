@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #19
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/19
 
 Name:           drm-automake
 Version:        1.19
-Release:        2
+Release:        3
 Summary:        GNU Makefile generator
 License:        GPL-2.0-or-later AND GFDL-1.3-or-later
 URL:            https://www.gnu.org/software/automake/
@@ -40,6 +44,8 @@ BuildRequires:  %{__tar}
 
 Provides:       automake = %{version}-%{release}
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 GNU Automake generates portable Makefile.in files from Makefile.am
 templates and includes aclocal for managing Autoconf macros.
@@ -56,8 +62,8 @@ unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_P
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 unset ACLOCAL_PATH PERL5LIB PERL5OPT
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export PERL=/usr/bin/perl
 export M4="%{_bindir}/m4"
@@ -78,6 +84,7 @@ test "$(uname -m)" = arm64
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export PERL=/usr/bin/perl
 export M4="%{_bindir}/m4"
@@ -98,11 +105,12 @@ find "%{buildroot}%{_defaultdocdir}/packages/%{name}" -type f ! -name COPYING \
 done > automake-docs.list
 
 %check
+# ODTS #104: link the mixed Objective-C++ test with the same GCC runtime.
+export OBJC="%{__cc}" OBJCXX="%{__cxx}"
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 unset ACLOCAL_PATH PERL5LIB PERL5OPT
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export PERL=/usr/bin/perl
 export M4="%{_bindir}/m4"

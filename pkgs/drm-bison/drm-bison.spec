@@ -9,12 +9,16 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #19
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/19
 
 Name:           drm-bison
 Version:        3.8.2
-Release:        1
+Release:        2
 Summary:        GNU parser generator
 License:        GPL-3.0-or-later AND GFDL-1.3-or-later AND GPL-3.0-or-later WITH Bison-exception-2.2
 URL:            https://www.gnu.org/software/bison/
@@ -35,6 +39,8 @@ BuildRequires:  %{__tar}
 Provides:       bison = %{version}-%{release}
 Provides:       yacc
 
+BuildRequires:  drm-gcc >= 16.2.0
+
 %description
 GNU Bison is a parser generator compatible with traditional Yacc.
 Daruma provides the native Apple Silicon build, including the yacc
@@ -49,8 +55,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export M4="%{_bindir}/m4"
 # Bison 3.8.2 predates the compiler's C23 default.
@@ -76,6 +82,7 @@ test "$(uname -m)" = arm64
 %{__make}
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export M4="%{_bindir}/m4"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
@@ -99,8 +106,7 @@ done > bison-docs.list
 
 %check
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+%{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export M4="%{_bindir}/m4"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
