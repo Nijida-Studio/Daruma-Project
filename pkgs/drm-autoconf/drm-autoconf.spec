@@ -17,6 +17,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/157
 # ODTS Task: #163
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/163
+# ODTS Task: #165
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/165
 # ODTS Task: #19
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/19
 
@@ -46,6 +48,8 @@ BuildRequires:  drm-sed
 BuildRequires:  drm-coreutils
 BuildRequires:  drm-diffutils
 BuildRequires:  drm-patch
+BuildRequires:  drm-texinfo
+BuildRequires:  %{__gzip}
 BuildRequires:  drm-libtool
 BuildRequires:  drm-gawk
 BuildRequires:  drm-grep
@@ -144,6 +148,7 @@ done
 %{_bindir}/ifnames
 %{_datadir}/autoconf/
 %{_datadir}/info/autoconf.info*
+%{_datadir}/info/standards.info*
 %{_mandir}/man1/*
 %dir %{_defaultdocdir}/packages/%{name}
 %license %{_defaultdocdir}/packages/%{name}/COPYING*
