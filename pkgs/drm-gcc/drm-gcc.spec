@@ -9,6 +9,10 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #98
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/98
+# ODTS Task: #104
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #24
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/24
 # ODTS Task: #25
@@ -100,7 +104,7 @@
 
 Name:           drm-gcc
 Version:        16.2.0
-Release:        5
+Release:        6
 Summary:        GNU Compiler Collection for Apple Silicon macOS
 License:        GPL-3.0-or-later AND GPL-3.0-or-later WITH GCC-exception-3.1 AND GFDL-1.3-no-invariants-or-later
 URL:            https://gcc.gnu.org/
@@ -502,12 +506,22 @@ BuildRequires:  drm-bison
 BuildRequires:  drm-texinfo
 BuildRequires:  drm-dejagnu
 BuildRequires:  drm-graphviz
+# ODTS #105: generate the fixincludes checks.
+BuildRequires:  drm-autogen
+# ODTS #106: run the gcov JSON tests.
+BuildRequires:  drm-python-pytest
+# ODTS #107: validate GCC diagnostic schemas.
+BuildRequires:  drm-python-jsonschema
+# ODTS #108: exercise the SARIF schema checks.
+BuildRequires:  drm-python-check-jsonschema
 BuildRequires:  %{__make}
 BuildRequires:  %{__xz}
 BuildRequires:  %{__tar}
 Provides:       gcc = %{version}-%{release}
 Provides:       gcc-c++ = %{version}-%{release}
 Provides:       gcc-fortran = %{version}-%{release}
+
+BuildRequires:  drm-gcc >= 16.2.0
 
 %description
 Native GNU C, C++, Objective-C, Objective-C++ and Fortran compilers
@@ -522,7 +536,10 @@ Native language support and clean build validation are deferred to
 subsequent Daruma stages.
 
 %prep
+# ODTS #104: bsdtar needs UTF-8 for non-ASCII GCC testsuite paths.
+export LC_ALL=en_US.UTF-8
 %setup -q -n gcc-%{version}
+export LC_ALL=C
 %patch -P 0 -p1
 %patch -P 1 -p1
 %patch -P 2 -p1
@@ -714,8 +731,8 @@ unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_P
 unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 unset LD MACOSX_DEPLOYMENT_TARGET
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
+# ODTS #98, #104: use the installed Daruma compiler configuration.
+%{daruma_compilers}
 export CPATH="%{_includedir}"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export CFLAGS="-O2 -g0"
@@ -797,6 +814,7 @@ echo "Resuming the completed GCC bootstrap; install and tests still run."
 %endif
 
 %install
+%{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export CPATH="%{_includedir}"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
@@ -807,6 +825,26 @@ cd ../gcc-obj
     BOOT_CFLAGS="-O2 -g0" \
     BOOT_LDFLAGS="-Wl,-headerpad_max_install_names" \
     LDFLAGS_FOR_TARGET="-Wl,-headerpad_max_install_names"
+
+# ODTS #104: remove only libcc1 search paths into the bootstrap tree.
+objdir="$(pwd -P)"
+find "%{buildroot}%{_libdir}" -type f \( -name 'libcc1.*.so' -o -name 'libcc1plugin.*.so' -o -name 'libcp1plugin.*.so' \) -print > daruma-plugins
+while IFS= read -r plugin; do
+    /usr/bin/otool -l "$plugin" > daruma-load-commands
+    /usr/bin/awk '$1 == "cmd" { rpath = ($2 == "LC_RPATH") }
+        rpath && $1 == "path" { print $2 }' daruma-load-commands > daruma-rpaths
+    set --
+    while IFS= read -r dir; do
+        case "$dir" in
+            "$objdir"/*) set -- "$@" -delete_rpath "$dir" ;;
+        esac
+    done < daruma-rpaths
+    if [ "$#" -gt 0 ]; then
+        /usr/bin/install_name_tool "$@" "$plugin"
+        /usr/bin/codesign --force --sign - "$plugin"
+        /usr/bin/codesign --verify --strict "$plugin"
+    fi
+done < daruma-plugins
 
 rm -f "%{buildroot}%{_datadir}/info/dir"
 test -x "%{buildroot}%{_bindir}/gcc-%{gcc_major}"
@@ -844,6 +882,10 @@ done
 rm -f gcc.files gcc-staged.paths
 
 %check
+%{daruma_compilers}
+# ODTS #106: use the RPM-managed test modules with the shared interpreter.
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="%{_libdir}/daruma/python"
 export PATH="%{?daruma_check_path:%{daruma_check_path}:}%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export CPATH="%{_includedir}"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
@@ -883,6 +925,8 @@ cd ../gcc-obj
 command -v autogen
 command -v dot
 dot -V
+# ODTS #108: require the CLI that DejaGNU probes separately.
+check-jsonschema --version
 python3 -c 'import pytest, jsonschema'
 test_status=0
 %{__make} -k -j4 check CFLAGS="-O2" CFLAGS_FOR_TARGET="-O2" RUNTEST="%{_bindir}/runtest" \
