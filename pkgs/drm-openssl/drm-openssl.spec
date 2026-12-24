@@ -16,18 +16,25 @@
 # ODTS Task: #15
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/15
 
+# ODTS Task: #150 — split development files and provide native symbols for #149.
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/150
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
 %global ssl_dir %{_sysconfdir}/ssl
 
 Name:           drm-openssl
 Version:        3.5.10
-Release:        3
+Release:        4
 Summary:        OpenSSL cryptographic and TLS libraries
 License:        Apache-2.0
 URL:            https://openssl-library.org/
 Source0:        https://github.com/openssl/openssl/releases/download/openssl-%{version}/openssl-%{version}.tar.gz
 # Source0 SHA256: 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
 
+Source99:       daruma-dsym-gnu.sh
 Requires:       daruma-skeleton
+Requires:       daruma-base-system
+Requires:       drm-zlib
+BuildRequires:  drm-zlib-devel
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  %{__make}
@@ -47,7 +54,24 @@ headers and development metadata for Apple Silicon macOS. Configuration
 and the certificate directory live in Daruma's /usr/local/etc/ssl.
 A trusted CA certificate bundle is not included in this bootstrap package.
 
+%package devel
+Summary:        Headers, linker interfaces and metadata for OpenSSL
+Requires:       %{name} = %{version}-%{release}
+Requires:       drm-zlib-devel
+
+%description devel
+Development files for OpenSSL applications.
+
+%package debug
+Summary:        Native symbols and matching OpenSSL sources
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM bundles and sources for the OpenSSL command, libraries and modules.
+
 %prep
+echo '809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03  %{SOURCE0}' | /usr/bin/shasum -a 256 -c -
 %setup -q -n openssl-%{version}
 
 %build
@@ -69,7 +93,8 @@ test -x "$PERL"
     --prefix="%{_prefix}" \
     --openssldir="%{ssl_dir}" \
     --libdir=lib \
-    shared no-zlib
+    shared zlib --with-zlib-include=%{_includedir} --with-zlib-lib=%{_libdir} \
+    -O2 -g -gdwarf-4 "-fdebug-prefix-map=$PWD=%{debug_path}/source" "-Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source"
 
 %{__make} -j"$(/usr/sbin/sysctl -n hw.logicalcpu)"
 
@@ -96,6 +121,8 @@ chmod 0700 "%{buildroot}%{ssl_dir}/private"
 /usr/bin/install -m 0644 README.md INSTALL.md NEWS.md CHANGES.md \
     "%{buildroot}%{_defaultdocdir}/packages/%{name}/"
 /usr/bin/install -m 0644 LICENSE.txt "%{buildroot}%{_defaultlicensedir}/%{name}/"
+
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
 
 %check
 %{daruma_compilers}
@@ -141,17 +168,10 @@ done
 %files
 %defattr(-,root,wheel,-)
 %{_bindir}/openssl
-%{_libdir}/libcrypto*.dylib
-%{_libdir}/libssl*.dylib
-%{_libdir}/libcrypto.a
-%{_libdir}/libssl.a
-%{_libdir}/pkgconfig/libcrypto.pc
-%{_libdir}/pkgconfig/libssl.pc
-%{_libdir}/pkgconfig/openssl.pc
-%{_libdir}/cmake/OpenSSL/
+%{_libdir}/libcrypto.3.dylib
+%{_libdir}/libssl.3.dylib
 %{_libdir}/engines-3/
 %{_libdir}/ossl-modules/
-%{_includedir}/openssl/
 %dir %{ssl_dir}
 %dir %{ssl_dir}/certs
 %attr(0700,root,wheel) %dir %{ssl_dir}/private
@@ -160,9 +180,25 @@ done
 %{ssl_dir}/openssl.cnf.dist
 %{ssl_dir}/ct_log_list.cnf.dist
 %{_mandir}/man1/*
-%{_mandir}/man3/*
 %{_mandir}/man5/*
 %{_mandir}/man7/*
 %doc %{_defaultdocdir}/packages/%{name}/
 %dir %{_defaultlicensedir}/%{name}
 %license %{_defaultlicensedir}/%{name}/LICENSE.txt
+
+%files devel
+%defattr(-,root,wheel,-)
+%{_libdir}/libssl.dylib
+%{_libdir}/libcrypto.dylib
+%{_libdir}/libcrypto.a
+%{_libdir}/libssl.a
+%{_libdir}/pkgconfig/libcrypto.pc
+%{_libdir}/pkgconfig/libssl.pc
+%{_libdir}/pkgconfig/openssl.pc
+%{_libdir}/cmake/OpenSSL/
+%{_includedir}/openssl/
+%{_mandir}/man3/*
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}
