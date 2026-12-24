@@ -15,6 +15,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/104
 # ODTS Task: #157
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/157
+# ODTS Task: #163
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/163
 # ODTS Task: #19
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/19
 
@@ -26,6 +28,8 @@ License:        GPL-3.0-or-later AND (GPL-3.0-or-later WITH Autoconf-exception-3
 URL:            https://www.gnu.org/software/autoconf/
 Source0:        https://ftp.gnu.org/gnu/autoconf/autoconf-%{version}.tar.xz
 # Source0 SHA256: 9fd672b1c8425fac2fa67fa0477b990987268b90ff36d5f016dae57be0d6b52e
+Patch0:         drm-autoconf-%{version}-gettext-lib-ld.patch
+# Patch0 SHA256: a6914d9b0a44bde0c879f9b3d7dae236fa6a86bfbd30819c132d0e2dde69fc73
 BuildArch:      noarch
 
 Requires:       daruma-skeleton
@@ -41,6 +45,7 @@ BuildRequires:  drm-perl
 BuildRequires:  drm-sed
 BuildRequires:  drm-coreutils
 BuildRequires:  drm-diffutils
+BuildRequires:  drm-patch
 BuildRequires:  drm-libtool
 BuildRequires:  drm-gawk
 BuildRequires:  drm-grep
@@ -60,7 +65,10 @@ GNU Autoconf generates portable configure scripts from macro templates.
 Daruma supplies its own GNU M4 and Perl interpreter.
 
 %prep
+echo "9fd672b1c8425fac2fa67fa0477b990987268b90ff36d5f016dae57be0d6b52e  %{SOURCE0}" | %{_bindir}/sha256sum --check -
+echo "a6914d9b0a44bde0c879f9b3d7dae236fa6a86bfbd30819c132d0e2dde69fc73  %{PATCH0}" | %{_bindir}/sha256sum --check -
 %setup -q -n autoconf-%{version}
+%{__patch} --batch --fuzz=0 -p1 < "%{PATCH0}"
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -99,7 +107,7 @@ unset PERL5LIB PERL5OPT PERL_LOCAL_LIB_ROOT PERL_MM_OPT PERL_MB_OPT
 
 rm -f "%{buildroot}%{_datadir}/info/dir"
 mkdir -p "%{buildroot}%{_defaultdocdir}/packages/%{name}"
-/usr/bin/install -m 0644 AUTHORS NEWS README COPYING* \
+%{_bindir}/install -m 0644 AUTHORS NEWS README COPYING* \
     "%{buildroot}%{_defaultdocdir}/packages/%{name}/"
 
 %check
@@ -116,12 +124,14 @@ unset PERL5LIB PERL5OPT PERL_LOCAL_LIB_ROOT PERL_MM_OPT PERL_MB_OPT
 unset GFORTRAN_UNBUFFERED_ALL
 %{__make} check TESTSUITEFLAGS=-j4
 
-# Ensure the generated package uses the Daruma M4 and Daruma Perl.
-test -x "%{buildroot}%{_bindir}/autoconf"
-test -x "%{buildroot}%{_bindir}/autom4te"
-/usr/bin/head -n 1 "%{buildroot}%{_bindir}/autom4te" | /usr/bin/grep -F '%{_bindir}/perl'
-/usr/bin/grep -R -F '%{_bindir}/m4' \
-    "%{buildroot}%{_bindir}" "%{buildroot}%{_datadir}/autoconf" >/dev/null
+# Verify the actual interpreter and M4 defaults of the staged tools.
+for tool in autoconf autoheader autom4te autoreconf autoscan autoupdate ifnames; do
+    program="%{buildroot}%{_bindir}/$tool"
+    test -x "$program"
+    test "$(%{_bindir}/head -n 1 "$program")" = '#! %{_bindir}/perl'
+done
+%{_bindir}/grep -F "my \$m4 = \$ENV{\"M4\"} || '%{_bindir}/m4';" \
+    "%{buildroot}%{_bindir}/autom4te" >/dev/null
 
 %files
 %defattr(-,root,wheel,-)

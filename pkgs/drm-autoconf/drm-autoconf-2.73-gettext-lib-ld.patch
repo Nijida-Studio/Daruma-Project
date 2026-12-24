@@ -1,0 +1,44 @@
+Subject: [PATCH] Use grep -E for legacy Gettext linker probes
+Daruma ODTS #163, https://github.com/Nijida-Studio/Daruma-Project/issues/163
+
+Gettext 0.11 through 0.12.1 ship lib-ld.m4 with two literal egrep
+invocations.  They bypass AC_PROG_EGREP, warn with newer GNU Grep and
+can misclassify GNU linkers on systems without the obsolete utility.
+
+Update the two historic tests in macro definitions loaded before AC_INIT.
+Keep the same extended expression, redirections and status semantics.
+Leave other commands, newer macros and the Gettext archive alone.
+Revisit when upgrading Autoconf or retiring these Gettext versions.
+
+--- a/lib/autoconf/general.m4
++++ b/lib/autoconf/general.m4
+@@ -1451,6 +1451,20 @@
+ ])
+
+
++# _AC_INIT_GETTEXT_LD(MACRO, LINKER, REDIRECT)
++# --------------------------------------------
++# Gettext 0.11 through 0.12.1 hard-code egrep in lib-ld.m4.  Packages
++# may pin these versions even on hosts that no longer supply egrep.
++# Modernize only the two complete linker tests loaded by aclocal.
++# Preserve the original macro quoting, diagnostics and redirections.
++m4_define([_AC_INIT_GETTEXT_LD],
++[m4_ifdef([$1],
++  [m4_if(m4_index(m4_defn([$1]), [| egrep '(GNU|with BFD)']), [-1], [],
++    [m4_define([$1], m4_bpatsubst(m4_dquote(m4_defn([$1])),
++      [^\( *if $2 -v 2>&1 < */dev/null | \)egrep\( '(GNU|with BFD)' $3; then\)$],
++      [\1grep -E\2]))])])])
++
++
+ # AU::AC_INIT([UNIQUE-FILE-IN-SOURCE-DIR])
+ # ----------------------------------------
+ # This macro is used only for Autoupdate.
+@@ -1514,6 +1528,8 @@
+ dnl
+ dnl Backward compatibility with old Makefiles and old macros.
+ _AC_INIT_ECHO_N
++_AC_INIT_GETTEXT_LD([AC_LIB_PROG_LD], ["$acl_cv_path_LD"], [> /dev/null])dnl
++_AC_INIT_GETTEXT_LD([AC_LIB_PROG_LD_GNU], [$LD], [1>&5])dnl
+ dnl
+ AC_LANG_PUSH(C)
+ dnl
