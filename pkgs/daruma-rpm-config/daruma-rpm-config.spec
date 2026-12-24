@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #148
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/148
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #103
@@ -18,13 +20,14 @@
 
 Name:           daruma-rpm-config
 Version:        0.1.0
-Release:        7
+Release:        8
 Summary:        Daruma RPM configuration
 License:        Apache-2.0
 BuildArch:      noarch
 Source0:        macros.daruma
 
 Requires:       daruma-skeleton
+Requires:       drm-patch
 
 %description
 Central RPM macros for the Daruma build environment.
@@ -32,6 +35,10 @@ Central RPM macros for the Daruma build environment.
 %install
 /usr/bin/install -d "%{buildroot}%{etcroot}/macros.d"
 /usr/bin/install -m 0644 "%{SOURCE0}" "%{buildroot}%{etcroot}/macros.d/macros.daruma"
+
+%check
+config="%{buildroot}%{etcroot}/macros.d/macros.daruma"
+test "$(/usr/local/bin/rpm --load "$config" --eval '%%{__patch}')" = "%{_bindir}/patch"
 
 %files
 %defattr(-,root,wheel,-)

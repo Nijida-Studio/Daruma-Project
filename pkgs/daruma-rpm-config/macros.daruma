@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #148
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/148
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #103
@@ -49,6 +51,9 @@
 %__make         %{_bindir}/make
 %__tar          %{_bindir}/bsdtar
 %__gzip         %{_bindir}/gzip
+
+# ODTS #148: apply RPM patches with the Daruma GNU Patch package.
+%__patch        %{_bindir}/patch
 
 # Tools supplied by Daruma.
 %__bzip2        %{_bindir}/bzip2
