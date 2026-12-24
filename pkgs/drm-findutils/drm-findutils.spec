@@ -21,6 +21,7 @@ URL:            https://www.gnu.org/software/findutils/
 Source0:        https://ftp.gnu.org/gnu/findutils/findutils-%{version}.tar.xz
 # Source0 SHA256: bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd
 Source99:       daruma-dsym-gnu.sh
+Patch0:         darwin-tests.patch
 
 Requires:       daruma-skeleton
 Requires:       daruma-base-system
@@ -63,6 +64,7 @@ Matching dSYM bundles and sources from this build of %{name}.
 %prep
 echo 'bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd  %{SOURCE0}' | /usr/bin/shasum -a 256 -c -
 %setup -q -n findutils-%{version}
+%patch -P 0 -p1
 
 %build
 %{daruma_compilers}
