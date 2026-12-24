@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #172
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/172
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
@@ -18,10 +20,11 @@
 
 Name:           drm-bison
 Version:        3.8.2
-Release:        2
+Release:        3
 Summary:        GNU parser generator
 License:        GPL-3.0-or-later AND GFDL-1.3-or-later AND GPL-3.0-or-later WITH Bison-exception-2.2
 URL:            https://www.gnu.org/software/bison/
+Source99:       daruma-dsym.sh
 Source0:        https://ftp.gnu.org/gnu/bison/bison-%{version}.tar.xz
 # Source0 SHA256: 9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2
 
@@ -29,9 +32,13 @@ Requires:       daruma-skeleton
 Requires:       daruma-base-system
 Requires:       drm-m4
 Requires:       drm-libiconv
+Requires:       drm-gettext
 BuildRequires:  daruma-base-system
 BuildRequires:  drm-m4
-BuildRequires:  drm-libiconv
+BuildRequires:  drm-libiconv-devel
+BuildRequires:  drm-gettext-devel
+BuildRequires:  drm-gettext
+BuildRequires:  daruma-rpm-config
 BuildRequires:  %{__make}
 BuildRequires:  %{__xz}
 BuildRequires:  %{__tar}
@@ -41,13 +48,31 @@ Provides:       yacc
 
 BuildRequires:  drm-gcc >= 16.2.0
 
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
 %description
 GNU Bison is a parser generator compatible with traditional Yacc.
 Daruma provides the native Apple Silicon build, including the yacc
-wrapper, parser skeletons, examples and liby.a. Native language support
-is temporarily disabled until Daruma supplies GNU Gettext.
+wrapper, parser skeletons, examples and native-language support.
+
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name} = %{version}-%{release}
+
+%description devel
+The static yacc compatibility library for consumer development.
+
+%package debug
+Summary:        Mach-O symbols and matching sources for %{name}
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM bundles and source files from the same build of %{name}.
 
 %prep
+printf '%%s  %%s\n' 9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2 "%{SOURCE0}" | /usr/bin/shasum -a 256 -c -
+printf '%%s  %%s\n' fecf0552e5963769371211fdc986c3c95b827c2b1670f444406c67f282aa034e "%{SOURCE99}" | /usr/bin/shasum -a 256 -c -
 %setup -q -n bison-%{version}
 
 %build
@@ -60,8 +85,8 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export M4="%{_bindir}/m4"
 # Bison 3.8.2 predates the compiler's C23 default.
-export CFLAGS="-O2 -arch arm64 -std=gnu11"
-export CXXFLAGS="-O2 -arch arm64"
+export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64 -std=gnu11"
+export CXXFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64"
 export CPPFLAGS="-I%{_includedir}"
 export LDFLAGS="-arch arm64 -L%{_libdir}"
 
@@ -77,9 +102,10 @@ test "$(uname -m)" = arm64
     --sysconfdir="%{_sysconfdir}" \
     --docdir="%{_defaultdocdir}/packages/%{name}" \
     --with-libiconv-prefix="%{_prefix}" \
-    --disable-nls
+    --with-libintl-prefix="%{_prefix}" \
+    --enable-nls
 
-%{__make}
+%{__make} -j4
 
 %install
 %{daruma_compilers}
@@ -104,6 +130,8 @@ find "$doc" -mindepth 1 ! -path "$doc/COPYING" \
     fi
 done > bison-docs.list
 
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
+
 %check
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 %{daruma_compilers}
@@ -126,10 +154,18 @@ fi
 %defattr(-,root,wheel,-)
 %{_bindir}/bison
 %{_bindir}/yacc
-%{_libdir}/liby.a
+%{_datadir}/locale/*/LC_MESSAGES/bison*.mo
 %{_datadir}/aclocal/bison-i18n.m4
 %{_datadir}/bison/
 %{_datadir}/info/bison.info*
 %{_mandir}/man1/*
 %dir %{_defaultdocdir}/packages/%{name}
 %license %{_defaultdocdir}/packages/%{name}/COPYING
+
+%files devel
+%defattr(-,root,wheel,-)
+%{_libdir}/liby.a
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}
