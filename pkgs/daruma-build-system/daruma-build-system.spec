@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #141
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/141
 # ODTS Task: #103
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/103
 # ODTS Task: #14
@@ -16,7 +18,7 @@
 
 Name:           daruma-build-system
 Version:        0.1.0
-Release:        3
+Release:        4
 Summary:        Daruma build system helpers
 License:        Apache-2.0
 BuildArch:      noarch
@@ -56,6 +58,7 @@ DARUMA_DOC="/usr/local/share/doc/packages/daruma-build-system/README.md"
 
 usage() {
     echo "usage: dbs {build [-c] <specfile>|clean-build|help}"
+    echo "  build produces binary RPMs in RPMS/ and a source RPM in SRPMS/."
     echo "  build NAME        Build SPECS/NAME.spec directly."
     echo "  build -c NAME     Copy from the current directory first."
     echo "  build PATH        Copy an explicitly specified path first."
@@ -104,6 +107,10 @@ case "${1:-}" in
     destination="$DARUMA_BUILD/SPECS/$name"
 
     check_access
+    if [ ! -d "$DARUMA_BUILD/SRPMS" ] || [ ! -w "$DARUMA_BUILD/SRPMS" ]; then
+        echo "Source RPM directory is missing or not writable: $DARUMA_BUILD/SRPMS" >&2
+        exit 1
+    fi
     if [ -L "$destination" ] || [ -d "$destination" ]; then
         echo "Invalid SPEC destination: $destination" >&2
         exit 1
@@ -158,7 +165,7 @@ case "${1:-}" in
 
     build_tmp=$(mktemp -d "$DARUMA_TMP/dbs.XXXXXXXX")
     LC_ALL=C "%{_bindir}/rpmbuild" \
-        --define "_tmppath $build_tmp" -bb "$destination"
+        --define "_tmppath $build_tmp" -ba "$destination"
     ;;
 
   clean-build)
@@ -218,10 +225,10 @@ cat > %{buildroot}/usr/local/share/doc/packages/daruma-build-system/README.md <<
 The `daruma-build-system` package provides the `dbs` build helper for
 Daruma's RPM build environment on macOS.
 
-Stage 2 uses Daruma's `rpmbuild` directly. RPM automatically loads
+DBS uses Daruma's `rpmbuild` directly. RPM automatically loads
 `/etc/opt/daruma.org.d/macros.d/macros.daruma` from the
 `daruma-rpm-config` package. If RPM preserves local settings and writes
-a `macros.daruma.rpmnew` file, merge the Stage 2 macro definitions into
+a `macros.daruma.rpmnew` file, merge the Daruma macro definitions into
 the active file before building. The build PATH contains the Daruma
 and macOS standard binary directories.
 
@@ -293,7 +300,10 @@ with a `.spec` suffix, replacing any older copy. A SPEC file already
 at its destination is used directly. Without `-c` or a path, no
 copying or overwriting occurs.
 
-Binary RPMs are written to the `RPMS` directory.
+Each successful build runs `rpmbuild -ba` once. Binary packages, including
+any subpackages, go to `RPMS/<architecture>/`. The matching source RPM
+goes to `SRPMS/`. Both directories must be writable. A failed build may
+leave partial outputs. Check the exit status before using any artifacts.
 
 Do not run simultaneous builds or clean operations in the shared build
 workspace. To clean the build and buildroot directories:
@@ -315,6 +325,15 @@ DARUMA_README
 chmod 0755 %{buildroot}/usr/local/bin/dbs
 chmod 0755 %{buildroot}/opt/daruma.org/tools/daruma-build-permissions
 chmod 0644 %{buildroot}/usr/local/share/doc/packages/daruma-build-system/README.md
+
+%check
+helper="%{buildroot}%{_bindir}/dbs"
+/bin/sh -n "$helper"
+"$helper" help | /usr/bin/grep -F 'SRPMS/'
+if "$helper" build; then
+    echo "Expected a missing SPEC argument to fail" >&2
+    exit 1
+fi
 
 %pre
 if ! /usr/sbin/dseditgroup -o read -n /Local/Default daruma-build >/dev/null 2>&1; then
