@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #153
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/153
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
@@ -18,7 +20,7 @@
 
 Name:           drm-dejagnu
 Version:        1.6.3
-Release:        2
+Release:        3
 Summary:        GNU framework for automated software testing
 License:        GPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/dejagnu/
@@ -26,6 +28,10 @@ Source0:        https://ftp.gnu.org/gnu/dejagnu/dejagnu-%{version}.tar.gz
 # Source0 SHA256: 87daefacd7958b4a69f88c6856dbd1634261963c414079d0c371f589cd66a2e3
 BuildArch:      noarch
 
+Requires:       drm-expect
+Requires:       drm-tcl
+BuildRequires:  drm-expect
+BuildRequires:  drm-tcl
 Requires:       daruma-skeleton
 Requires:       daruma-base-system
 BuildRequires:  daruma-base-system
@@ -39,11 +45,16 @@ BuildRequires:  drm-gcc >= 16.2.0
 
 %description
 DejaGnu is an automated testing framework used by GCC and other GNU
-software. During Stage 3, the macOS Expect and Tcl tools are used as
-temporary test infrastructure. Their replacement is tracked for the
-closed Daruma build environment.
+software.
+
+%package devel
+Summary:        DejaGNU C and C++ test interface
+Requires:       %{name} = %{version}-%{release}
+%description devel
+Header for applications using the DejaGNU test interface.
 
 %prep
+echo '87daefacd7958b4a69f88c6856dbd1634261963c414079d0c371f589cd66a2e3  %{SOURCE0}' | /usr/bin/shasum -a 256 -c -
 %setup -q -n dejagnu-%{version}
 
 %build
@@ -53,8 +64,8 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 # ODTS #98, #104: use the installed Daruma compiler configuration.
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export EXPECT=/usr/bin/expect
-export TCLSH=/usr/bin/tclsh
+export EXPECT=/usr/local/bin/expect
+export TCLSH=/usr/local/bin/tclsh
 
 test -x "$EXPECT"
 test -x "$TCLSH"
@@ -88,9 +99,10 @@ rm -f "%{buildroot}%{_datadir}/info/dir"
 %{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export EXPECT=/usr/bin/expect
-export TCLSH=/usr/bin/tclsh
-%{__make} check
+export EXPECT=/usr/local/bin/expect
+export TCLSH=/usr/local/bin/tclsh
+"$EXPECT" -c 'puts [list [info nameofexecutable] [info patchlevel] [info library] [package require Expect]]'
+%{__make} check EXPECT="$EXPECT" TCLSH="$TCLSH"
 
 DEJAGNULIBS="%{buildroot}%{_datadir}/dejagnu" \
     "%{buildroot}%{_bindir}/runtest" --version
@@ -99,7 +111,6 @@ DEJAGNULIBS="%{buildroot}%{_datadir}/dejagnu" \
 %defattr(-,root,wheel,-)
 %{_bindir}/dejagnu
 %{_bindir}/runtest
-%{_includedir}/dejagnu.h
 %{_datadir}/dejagnu/
 %{_datadir}/info/dejagnu.info*
 %{_mandir}/man1/dejagnu*.1*
@@ -107,3 +118,7 @@ DEJAGNULIBS="%{buildroot}%{_datadir}/dejagnu" \
 %doc %{_defaultdocdir}/packages/%{name}/
 %dir %{_defaultlicensedir}/%{name}
 %license %{_defaultlicensedir}/%{name}/COPYING
+
+%files devel
+%defattr(-,root,wheel,-)
+%{_includedir}/dejagnu.h
