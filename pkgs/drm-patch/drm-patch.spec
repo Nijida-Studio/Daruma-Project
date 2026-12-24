@@ -30,6 +30,7 @@ BuildRequires:  drm-gcc >= 16.2.0
 BuildRequires:  %{__make}
 BuildRequires:  %{__tar}
 BuildRequires:  %{__xz}
+BuildRequires:  drm-diffutils
 Provides:       patch = %{version}-%{release}
 %global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
 
