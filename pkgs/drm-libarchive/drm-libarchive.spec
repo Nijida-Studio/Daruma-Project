@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #137
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/137
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
@@ -18,10 +20,11 @@
 
 Name:           drm-libarchive
 Version:        3.8.11
-Release:        3
+Release:        4
 Summary:        Multi-format archive library and BSD archive tools
 License:        BSD-2-Clause
 URL:            https://www.libarchive.org/
+Source99:       daruma-dsym.sh
 Source0:        https://www.libarchive.org/downloads/libarchive-%{version}.tar.xz
 # Source0 SHA256: a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2
 
@@ -34,11 +37,11 @@ Requires:       drm-libiconv
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-pkgconf
-BuildRequires:  drm-zlib
-BuildRequires:  drm-bzip2
-BuildRequires:  drm-xz
-BuildRequires:  drm-zstd
-BuildRequires:  drm-libiconv
+BuildRequires:  %{_includedir}/zlib.h
+BuildRequires:  %{_includedir}/bzlib.h
+BuildRequires:  %{_includedir}/lzma.h
+BuildRequires:  %{_includedir}/zstd.h
+BuildRequires:  %{_includedir}/iconv.h
 BuildRequires:  %{__make}
 BuildRequires:  %{__tar}
 
@@ -46,12 +49,26 @@ Provides:       libarchive = %{version}-%{release}
 
 BuildRequires:  drm-gcc >= 16.2.0
 
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
 %description
-libarchive provides a streaming multi-format archive library and the BSD
-archive tools bsdtar, bsdcpio, bsdcat and bsdunzip. This bootstrap package
-uses Daruma's own zlib, bzip2, xz, zstd and GNU libiconv libraries on Apple
-Silicon macOS. Optional external XML, LZ4 and additional crypto libraries
-are not used in this stage 1 build.
+Multi-format archive library and bsdtar, bsdcpio, bsdcat and bsdunzip
+with support for zlib, bzip2, XZ, Zstandard and GNU libiconv.
+
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name} = %{version}-%{release}
+
+%description devel
+Development interfaces for software using %{name}.
+
+%package debug
+Summary:        Mach-O symbols and matching sources for %{name}
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM bundles and source files from the same build of %{name}.
 
 %prep
 %setup -q -n libarchive-%{version}
@@ -64,7 +81,7 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 # ODTS #98, #104: use the installed Daruma compiler configuration.
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export CFLAGS="-O2 -arch arm64"
+export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64"
 export CPPFLAGS="-I%{_includedir}"
 export LDFLAGS="-arch arm64 -L%{_libdir}"
 export PKG_CONFIG="%{__pkg_config}"
@@ -119,6 +136,8 @@ rm -f "%{buildroot}%{_libdir}/libarchive.la"
 /usr/bin/install -m 0644 README.md "%{buildroot}%{_defaultdocdir}/packages/%{name}/"
 /usr/bin/install -m 0644 COPYING "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
+
 %check
 %{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -161,10 +180,7 @@ done
 %{_bindir}/bsdcpio
 %{_bindir}/bsdcat
 %{_bindir}/bsdunzip
-%{_libdir}/libarchive*.dylib
-%{_libdir}/pkgconfig/libarchive.pc
-%{_includedir}/archive.h
-%{_includedir}/archive_entry.h
+%{_libdir}/libarchive.[0-9]*.dylib
 %{_mandir}/man1/bsdtar.1*
 %{_mandir}/man1/bsdcpio.1*
 %{_mandir}/man1/bsdcat.1*
@@ -179,3 +195,14 @@ done
 %doc %{_defaultdocdir}/packages/%{name}/README.md
 %dir %{_defaultlicensedir}/%{name}
 %license %{_defaultlicensedir}/%{name}/COPYING
+
+%files devel
+%defattr(-,root,wheel,-)
+%{_libdir}/libarchive.dylib
+%{_libdir}/pkgconfig/libarchive.pc
+%{_includedir}/archive.h
+%{_includedir}/archive_entry.h
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}

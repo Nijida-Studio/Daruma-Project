@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #132
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/132
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
@@ -18,10 +20,11 @@
 
 Name:           drm-zlib
 Version:        1.4
-Release:        3
+Release:        4
 Summary:        General-purpose lossless compression library
 License:        Zlib
 URL:            https://zlib.net/
+Source99:       daruma-dsym.sh
 Source0:        https://zlib.net/fossils/zlib-%{version}.tar.gz
 # Source0 SHA256: 02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
 
@@ -36,10 +39,25 @@ Provides:       zlib = %{version}-%{release}
 
 BuildRequires:  drm-gcc >= 16.2.0
 
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
 %description
-zlib is a general-purpose data compression library. This package provides
-Daruma's shared zlib library, headers, manual page and pkg-config metadata
-for Apple Silicon macOS. It does not replace the macOS SDK or system zlib.
+Daruma’s shared zlib library and manual page for Apple Silicon macOS.
+
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name} = %{version}-%{release}
+
+%description devel
+Development interfaces for software using %{name}.
+
+%package debug
+Summary:        Mach-O symbols and matching sources for %{name}
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM bundles and source files from the same build of %{name}.
 
 %prep
 %setup -q -n zlib-%{version}
@@ -52,7 +70,7 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 # ODTS #98, #104: use the installed Daruma compiler configuration.
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export CFLAGS="-O2 -arch arm64"
+export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64"
 export LDFLAGS="-arch arm64"
 
 test "$(/usr/bin/uname -m)" = arm64
@@ -81,6 +99,8 @@ rm -f "%{buildroot}%{_libdir}/libz.a"
 /usr/bin/install -d "%{buildroot}%{_defaultlicensedir}/%{name}"
 /usr/bin/install -m 0644 LICENSE "%{buildroot}%{_defaultlicensedir}/%{name}/LICENSE"
 
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
+
 %check
 %{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -99,14 +119,21 @@ fi
 
 %files
 %defattr(-,root,wheel,-)
-%{_libdir}/libz.dylib
 %{_libdir}/libz.1.dylib
 %{_libdir}/libz.%{version}.dylib
-%{_libdir}/pkgconfig/zlib.pc
-%{_includedir}/zlib.h
-%{_includedir}/zconf.h
 %{_mandir}/man3/zlib.3*
 %dir %{_defaultdocdir}/packages/%{name}
 %doc %{_defaultdocdir}/packages/%{name}/README
 %dir %{_defaultlicensedir}/%{name}
 %license %{_defaultlicensedir}/%{name}/LICENSE
+
+%files devel
+%defattr(-,root,wheel,-)
+%{_libdir}/libz.dylib
+%{_libdir}/pkgconfig/zlib.pc
+%{_includedir}/zlib.h
+%{_includedir}/zconf.h
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}

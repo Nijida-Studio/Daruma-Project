@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #136
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/136
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
@@ -18,10 +20,11 @@
 
 Name:           drm-zstd
 Version:        1.6.0
-Release:        3
+Release:        4
 Summary:        Zstandard compression tools and library
 License:        (BSD-3-Clause OR GPL-2.0-only) AND BSD-2-Clause AND MIT
 URL:            https://meta.github.io/zstd/
+Source99:       daruma-dsym.sh
 Source0:        https://github.com/meta/zstd/releases/download/v%{version}/zstd-%{version}.tar.gz
 # Source0 SHA256: 2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8
 
@@ -30,8 +33,8 @@ Requires:       drm-zlib
 Requires:       drm-xz
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
-BuildRequires:  drm-zlib
-BuildRequires:  drm-xz
+BuildRequires:  %{_includedir}/zlib.h
+BuildRequires:  %{_includedir}/lzma.h
 BuildRequires:  %{__make}
 BuildRequires:  %{__gzip}
 BuildRequires:  %{__tar}
@@ -41,12 +44,25 @@ Provides:       libzstd = %{version}-%{release}
 
 BuildRequires:  drm-gcc >= 16.2.0
 
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
 %description
-Zstandard is a fast lossless compression algorithm. This package provides
-Zstandard command line tools, the shared libzstd library, development
-headers and pkg-config metadata for Apple Silicon macOS. The CLI supports
-Zstandard, gzip and XZ using Daruma libraries. LZ4 and contrib tools are
-not included in this stage 1 bootstrap package.
+Zstandard tools and shared library with gzip and XZ support in the CLI.
+
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name} = %{version}-%{release}
+
+%description devel
+Development interfaces for software using %{name}.
+
+%package debug
+Summary:        Mach-O symbols and matching sources for %{name}
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM bundles and source files from the same build of %{name}.
 
 %prep
 %setup -q -n zstd-%{version}
@@ -59,7 +75,7 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 # ODTS #98, #104: use the installed Daruma compiler configuration.
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export CFLAGS="-O2 -arch arm64"
+export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64"
 export LDFLAGS="-arch arm64"
 test "$(/usr/bin/uname -m)" = arm64
 test -d "$SDKROOT/usr/include"
@@ -92,6 +108,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 # Retain the MIT notice for the bundled divsufsort implementation.
 /usr/bin/awk '{ print } /\*\// { exit }' lib/dictBuilder/divsufsort.c \
     > "%{buildroot}%{_defaultlicensedir}/%{name}/LICENSE.divsufsort"
+
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
 
 %check
 %{daruma_compilers}
@@ -129,11 +147,7 @@ done
 %{_bindir}/zstdmt
 %{_bindir}/zstdless
 %{_bindir}/zstdgrep
-%{_libdir}/libzstd*.dylib
-%{_libdir}/pkgconfig/libzstd.pc
-%{_includedir}/zstd.h
-%{_includedir}/zstd_errors.h
-%{_includedir}/zdict.h
+%{_libdir}/libzstd.[0-9]*.dylib
 %{_mandir}/man1/zstd*.1*
 %{_mandir}/man1/unzstd.1*
 %dir %{_defaultdocdir}/packages/%{name}
@@ -142,3 +156,15 @@ done
 %license %{_defaultlicensedir}/%{name}/LICENSE
 %license %{_defaultlicensedir}/%{name}/COPYING
 %license %{_defaultlicensedir}/%{name}/LICENSE.divsufsort
+
+%files devel
+%defattr(-,root,wheel,-)
+%{_libdir}/libzstd.dylib
+%{_libdir}/pkgconfig/libzstd.pc
+%{_includedir}/zstd.h
+%{_includedir}/zstd_errors.h
+%{_includedir}/zdict.h
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}

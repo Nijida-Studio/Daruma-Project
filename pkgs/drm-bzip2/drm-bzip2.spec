@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #133
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/133
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
@@ -18,10 +20,11 @@
 
 Name:           drm-bzip2
 Version:        1.0.8
-Release:        3
+Release:        4
 Summary:        Block-sorting lossless data compression tools and library
 License:        bzip2-1.0.6
 URL:            https://sourceware.org/bzip2/
+Source99:       daruma-dsym.sh
 Source0:        https://sourceware.org/pub/bzip2/bzip2-%{version}.tar.gz
 # Source0 SHA256: ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
 
@@ -36,10 +39,25 @@ Provides:       libbz2 = %{version}-%{release}
 
 BuildRequires:  drm-gcc >= 16.2.0
 
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
 %description
-bzip2 provides block-sorting data compression and the libbz2 library.
-This package supplies the command line tools, a native macOS dynamic
-library, the header and pkg-config metadata for Apple Silicon macOS.
+Block-sorting compression tools and the libbz2 shared library for macOS.
+
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name} = %{version}-%{release}
+
+%description devel
+Development interfaces for software using %{name}.
+
+%package debug
+Summary:        Mach-O symbols and matching sources for %{name}
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM bundles and source files from the same build of %{name}.
 
 %prep
 %setup -q -n bzip2-%{version}
@@ -61,21 +79,21 @@ test -d "$SDKROOT/usr/include"
 
 # The upstream shared-library Makefile is for ELF systems. Build Mach-O
 # directly from the same six library sources on macOS.
-%{__cc} -O2 -arch arm64 -fPIC -D_FILE_OFFSET_BITS=64 \
-    -dynamiclib \
+%{__cc} -O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64 -fPIC -D_FILE_OFFSET_BITS=64 -c blocksort.c huffman.c crctable.c randtable.c compress.c decompress.c bzlib.c bzip2.c bzip2recover.c -Werror=format
+%{__cc} -dynamiclib \
     -install_name "%{_libdir}/libbz2.1.0.dylib" \
     -compatibility_version 1.0 -current_version %{version} \
-    blocksort.c huffman.c crctable.c randtable.c compress.c decompress.c bzlib.c \
+    blocksort.o huffman.o crctable.o randtable.o compress.o decompress.o bzlib.o \
     -o libbz2.%{version}.dylib
 
 ln -s libbz2.%{version}.dylib libbz2.1.0.dylib
 ln -s libbz2.%{version}.dylib libbz2.dylib
 
 # Link the command to the just-built library, not the SDK's libbz2.
-%{__cc} -O2 -arch arm64 -D_FILE_OFFSET_BITS=64 \
-    bzip2.c ./libbz2.%{version}.dylib -o bzip2
-%{__cc} -O2 -arch arm64 -D_FILE_OFFSET_BITS=64 \
-    -Werror=format bzip2recover.c -o bzip2recover
+%{__cc} -O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64 -D_FILE_OFFSET_BITS=64 \
+    bzip2.o ./libbz2.%{version}.dylib -o bzip2
+%{__cc} -O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64 -D_FILE_OFFSET_BITS=64 \
+    bzip2recover.o -o bzip2recover
 
 %install
 %{daruma_compilers}
@@ -124,6 +142,8 @@ ln -s bzdiff.1 "%{buildroot}%{_mandir}/man1/bzcmp.1"
 /usr/bin/install -m 0644 README CHANGES "%{buildroot}%{_defaultdocdir}/packages/%{name}/"
 /usr/bin/install -m 0644 LICENSE "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
+
 %check
 %{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -169,11 +189,8 @@ done
 %{_bindir}/bzless
 %{_bindir}/bzdiff
 %{_bindir}/bzcmp
-%{_libdir}/libbz2.dylib
 %{_libdir}/libbz2.1.0.dylib
 %{_libdir}/libbz2.%{version}.dylib
-%{_libdir}/pkgconfig/bzip2.pc
-%{_includedir}/bzlib.h
 %{_mandir}/man1/bzip2.1*
 %{_mandir}/man1/bzip2recover.1*
 %{_mandir}/man1/bunzip2.1*
@@ -190,3 +207,13 @@ done
 %doc %{_defaultdocdir}/packages/%{name}/CHANGES
 %dir %{_defaultlicensedir}/%{name}
 %license %{_defaultlicensedir}/%{name}/LICENSE
+
+%files devel
+%defattr(-,root,wheel,-)
+%{_libdir}/libbz2.dylib
+%{_libdir}/pkgconfig/bzip2.pc
+%{_includedir}/bzlib.h
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}

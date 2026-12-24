@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #139
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/139
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
@@ -18,10 +20,11 @@
 
 Name:           drm-make
 Version:        4.4.1
-Release:        3
+Release:        4
 Summary:        GNU Make build automation tool
 License:        GPL-3.0-or-later AND GFDL-1.3-or-later
 URL:            https://www.gnu.org/software/make/
+Source99:       daruma-dsym.sh
 Source0:        https://ftp.gnu.org/gnu/make/make-%{version}.tar.gz
 # Source0 SHA256: dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3
 Patch0:         drm-make-4.4.1-darwin-archive-tests.patch
@@ -38,10 +41,26 @@ Provides:       gmake = %{version}-%{release}
 
 BuildRequires:  drm-gcc >= 16.2.0
 
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
 %description
-GNU Make determines which parts of a program need recompilation and
-executes the appropriate commands. This package provides native GNU Make
-for Apple Silicon macOS, with its loadable-module header and documentation.
+GNU Make builds targets according to the dependencies in a makefile.
+The loadable module header is provided by drm-make-devel.
+
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name} = %{version}-%{release}
+
+%description devel
+Development interfaces for software using %{name}.
+
+%package debug
+Summary:        Mach-O symbols and matching sources for %{name}
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM bundles and source files from the same build of %{name}.
 
 %prep
 %setup -q -n make-%{version}
@@ -56,7 +75,7 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 # ODTS #104: Make 4.4.1 declares getenv() without a prototype in fnmatch.c.
-export CFLAGS="-O2 -arch arm64 -std=gnu17"
+export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64 -std=gnu17"
 export LDFLAGS="-arch arm64"
 
 test "$(/usr/bin/uname -m)" = arm64
@@ -92,6 +111,8 @@ mkdir -p "%{buildroot}%{_defaultdocdir}/packages/%{name}"
 /usr/bin/install -m 0644 AUTHORS NEWS README COPYING \
     "%{buildroot}%{_defaultdocdir}/packages/%{name}/"
 
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
+
 %check
 %{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -115,7 +136,6 @@ fi
 %defattr(-,root,wheel,-)
 %{_bindir}/make
 %{_bindir}/gmake
-%{_includedir}/gnumake.h
 %{_mandir}/man1/make.1*
 %{_datadir}/info/make.info*
 %dir %{_defaultdocdir}/packages/%{name}
@@ -123,3 +143,11 @@ fi
 %doc %{_defaultdocdir}/packages/%{name}/AUTHORS
 %doc %{_defaultdocdir}/packages/%{name}/NEWS
 %doc %{_defaultdocdir}/packages/%{name}/README
+
+%files devel
+%defattr(-,root,wheel,-)
+%{_includedir}/gnumake.h
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}

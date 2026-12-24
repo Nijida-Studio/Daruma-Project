@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #140
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/140
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
@@ -18,10 +20,11 @@
 
 Name:           drm-pkgconf
 Version:        3.0.11
-Release:        3
+Release:        4
 Summary:        Package compiler and linker configuration tool
 License:        ISC
 URL:            https://github.com/pkgconf/pkgconf
+Source99:       daruma-dsym.sh
 Source0:        https://distfiles.ariadne.space/pkgconf/pkgconf-%{version}.tar.xz
 # Source0 SHA256: d0cd841bc8e55b9da888106c00dc256d05b7d1d8e5a46f4be4eb4c5125bd2dc4
 
@@ -36,10 +39,27 @@ Provides:       pkg-config = %{version}-%{release}
 
 BuildRequires:  drm-gcc >= 16.2.0
 
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
 %description
 pkgconf provides compiler and linker flags for libraries using pkg-config
 metadata. It is built for Apple Silicon macOS and searches the Daruma
 /usr/local hierarchy by default.
+
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name} = %{version}-%{release}
+
+%description devel
+Development interfaces for software using %{name}.
+
+%package debug
+Summary:        Mach-O symbols and matching sources for %{name}
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM bundles and source files from the same build of %{name}.
 
 %prep
 %setup -q -n pkgconf-%{version}
@@ -53,7 +73,7 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 # ODTS #98, #104: use the installed Daruma compiler configuration.
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export CFLAGS="-O2 -arch arm64"
+export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64"
 export LDFLAGS="-arch arm64"
 
 test "$(/usr/bin/uname -m)" = arm64
@@ -74,7 +94,7 @@ test -d "$SDKROOT/usr/include"
     --with-system-libdir="/usr/lib" \
     --disable-static
 
-%{__make}
+%{__make} -j4
 
 %install
 %{daruma_compilers}
@@ -84,6 +104,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 ln -s pkgconf "%{buildroot}%{__pkg_config}"
 ln -s pkgconf.1 "%{buildroot}%{_mandir}/man1/pkg-config.1"
 rm -f "%{buildroot}%{_libdir}/libpkgconf.la"
+
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
 
 %check
 %{daruma_compilers}
@@ -113,10 +135,7 @@ done
 %{_bindir}/bomtool
 %{_bindir}/pccritic
 %{_bindir}/spdxtool
-%{_libdir}/libpkgconf*.dylib
-%{_libdir}/pkgconfig/libpkgconf.pc
-%{_includedir}/pkgconf/
-%{_datadir}/aclocal/pkg.m4
+%{_libdir}/libpkgconf.[0-9]*.dylib
 %{_mandir}/man1/pkgconf.1*
 %{_mandir}/man1/pkg-config.1*
 %{_mandir}/man1/bomtool.1*
@@ -131,3 +150,14 @@ done
 %doc %{_defaultdocdir}/packages/%{name}/DCO
 %doc %{_defaultdocdir}/packages/%{name}/README.md
 %license %{_defaultdocdir}/packages/%{name}/COPYING
+
+%files devel
+%defattr(-,root,wheel,-)
+%{_libdir}/libpkgconf.dylib
+%{_libdir}/pkgconfig/libpkgconf.pc
+%{_includedir}/pkgconf/
+%{_datadir}/aclocal/pkg.m4
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}

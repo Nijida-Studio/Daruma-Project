@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #134
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/134
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
@@ -18,10 +20,11 @@
 
 Name:           drm-libiconv
 Version:        1.19.1
-Release:        3
+Release:        4
 Summary:        GNU character encoding conversion library and tools
 License:        GPL-3.0-or-later AND LGPL-2.0-or-later
 URL:            https://www.gnu.org/software/libiconv/
+Source99:       daruma-dsym.sh
 Source0:        https://ftp.gnu.org/gnu/libiconv/libiconv-%{version}.tar.gz
 # Source0 SHA256: 9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab
 
@@ -37,11 +40,25 @@ Provides:       libcharset = %{version}-%{release}
 
 BuildRequires:  drm-gcc >= 16.2.0
 
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
 %description
-GNU libiconv provides character encoding conversion. This package supplies
-Daruma's own iconv command and shared libiconv and libcharset libraries,
-headers, manual pages and pkg-config metadata for Apple Silicon macOS.
-The macOS system implementation is not replaced.
+The GNU iconv command and shared libiconv and libcharset libraries for macOS.
+
+%package devel
+Summary:        Development files for %{name}
+Requires:       %{name} = %{version}-%{release}
+
+%description devel
+Development interfaces for software using %{name}.
+
+%package debug
+Summary:        Mach-O symbols and matching sources for %{name}
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM bundles and source files from the same build of %{name}.
 
 %prep
 %setup -q -n libiconv-%{version}
@@ -54,7 +71,7 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 # ODTS #98, #104: use the installed Daruma compiler configuration.
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export CFLAGS="-O2 -arch arm64"
+export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64"
 export LDFLAGS="-arch arm64"
 test "$(/usr/bin/uname -m)" = arm64
 test -d "$SDKROOT/usr/include"
@@ -76,7 +93,7 @@ test -d "$SDKROOT/usr/include"
     --without-libiconv-prefix \
     --without-libintl-prefix
 
-%{__make}
+%{__make} -j4
 
 %install
 %{daruma_compilers}
@@ -111,11 +128,13 @@ PC
 /usr/bin/install -m 0644 README NEWS "%{buildroot}%{_defaultdocdir}/packages/%{name}/"
 /usr/bin/install -m 0644 COPYING COPYING.LIB "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
+
 %check
 %{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-%{__make} check
+%{__make} -j4 check
 
 # Test the staged GNU iconv command with our own libraries.
 export DYLD_LIBRARY_PATH="%{buildroot}%{_libdir}"
@@ -141,15 +160,24 @@ done
 %files
 %defattr(-,root,wheel,-)
 %{_bindir}/iconv
-%{_libdir}/libiconv*.dylib
-%{_libdir}/libcharset*.dylib
-%{_libdir}/pkgconfig/libiconv.pc
-%{_includedir}/iconv.h
-%{_includedir}/libcharset.h
-%{_includedir}/localcharset.h
+%{_libdir}/libiconv.[0-9]*.dylib
+%{_libdir}/libcharset.[0-9]*.dylib
 %{_mandir}/man1/iconv.1*
 %{_mandir}/man3/iconv*.3*
 %doc %{_defaultdocdir}/packages/%{name}/
 %dir %{_defaultlicensedir}/%{name}
 %license %{_defaultlicensedir}/%{name}/COPYING
 %license %{_defaultlicensedir}/%{name}/COPYING.LIB
+
+%files devel
+%defattr(-,root,wheel,-)
+%{_libdir}/libiconv.dylib
+%{_libdir}/libcharset.dylib
+%{_libdir}/pkgconfig/libiconv.pc
+%{_includedir}/iconv.h
+%{_includedir}/libcharset.h
+%{_includedir}/localcharset.h
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}
