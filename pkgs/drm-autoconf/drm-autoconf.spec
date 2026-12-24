@@ -13,12 +13,14 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/104
+# ODTS Task: #157
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/157
 # ODTS Task: #19
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/19
 
 Name:           drm-autoconf
 Version:        2.73
-Release:        2
+Release:        3
 Summary:        GNU configure script generator
 License:        GPL-3.0-or-later AND (GPL-3.0-or-later WITH Autoconf-exception-3.0) AND GFDL-1.3-or-later
 URL:            https://www.gnu.org/software/autoconf/
@@ -29,10 +31,22 @@ BuildArch:      noarch
 Requires:       daruma-skeleton
 Requires:       daruma-base-system
 Requires:       drm-m4
-Requires:       /usr/bin/perl
+Requires:       drm-perl
+Requires:       drm-gawk
+Requires:       drm-sed
+Requires:       drm-grep
 BuildRequires:  daruma-base-system
 BuildRequires:  drm-m4
-BuildRequires:  /usr/bin/perl
+BuildRequires:  drm-perl
+BuildRequires:  drm-sed
+BuildRequires:  drm-coreutils
+BuildRequires:  drm-diffutils
+BuildRequires:  drm-libtool
+BuildRequires:  drm-gawk
+BuildRequires:  drm-grep
+# Bootstrap test providers; Autoconf and Automake are a cyclic group.
+BuildRequires:  drm-automake
+BuildRequires:  drm-gettext
 BuildRequires:  %{__make}
 BuildRequires:  %{__xz}
 BuildRequires:  %{__tar}
@@ -43,22 +57,22 @@ BuildRequires:  drm-gcc >= 16.2.0
 
 %description
 GNU Autoconf generates portable configure scripts from macro templates.
-Daruma supplies its own GNU M4; the bootstrap temporarily uses the
-native macOS Perl interpreter.
+Daruma supplies its own GNU M4 and Perl interpreter.
 
 %prep
 %setup -q -n autoconf-%{version}
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
-unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
+unset CFLAGS CPPFLAGS CXXFLAGS FFLAGS FCFLAGS OBJCFLAGS OBJCXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
 unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 # ODTS #98, #104: use the installed Daruma compiler configuration.
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export M4="%{_bindir}/m4"
-export PERL=/usr/bin/perl
+export PERL="%{_bindir}/perl"
+unset PERL5LIB PERL5OPT PERL_LOCAL_LIB_ROOT PERL_MM_OPT PERL_MB_OPT
 
 test "$(uname -m)" = arm64
 
@@ -73,10 +87,14 @@ test "$(uname -m)" = arm64
 %{__make}
 
 %install
+unset CFLAGS CPPFLAGS CXXFLAGS FFLAGS FCFLAGS OBJCFLAGS OBJCXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
+unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
+unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 %{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export M4="%{_bindir}/m4"
-export PERL=/usr/bin/perl
+export PERL="%{_bindir}/perl"
+unset PERL5LIB PERL5OPT PERL_LOCAL_LIB_ROOT PERL_MM_OPT PERL_MB_OPT
 %{__make} install DESTDIR="%{buildroot}"
 
 rm -f "%{buildroot}%{_datadir}/info/dir"
@@ -86,32 +104,22 @@ mkdir -p "%{buildroot}%{_defaultdocdir}/packages/%{name}"
 
 %check
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
+unset CFLAGS CPPFLAGS CXXFLAGS FFLAGS FCFLAGS OBJCFLAGS OBJCXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
+unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
+unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export M4="%{_bindir}/m4"
-export PERL=/usr/bin/perl
-unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-# ODTS #104: keep libtoolize discovery portable to BSD sed, ensure distinct
-# timestamps and preserve mixed C/Fortran output order on redirected stdout.
-export GFORTRAN_UNBUFFERED_ALL=y
-%{__make} tests/testsuite
-/usr/bin/awk '
-  /^: > a-stamp-file$/ { print "sleep 1" }
-  /^  sed -e .*ln -s.*m4/ && /cp/ {
-    print "  awk \047NF >= 2 && $NF == \"m4\" && $(NF-1) ~ /[.]m4$/ { print $(NF-1) }\047 |"
-    count++
-    next
-  }
-  { print }
-  END { if (count != 2) exit 1 }
-' tests/testsuite > tests/testsuite.daruma
-cat tests/testsuite.daruma > tests/testsuite
+export PERL="%{_bindir}/perl"
+unset PERL5LIB PERL5OPT PERL_LOCAL_LIB_ROOT PERL_MM_OPT PERL_MB_OPT
+# ODTS #157: run the unchanged upstream testsuite.
+unset GFORTRAN_UNBUFFERED_ALL
 %{__make} check TESTSUITEFLAGS=-j4
 
-# Ensure the generated package uses the Daruma M4 and native Perl.
+# Ensure the generated package uses the Daruma M4 and Daruma Perl.
 test -x "%{buildroot}%{_bindir}/autoconf"
 test -x "%{buildroot}%{_bindir}/autom4te"
-/usr/bin/head -n 1 "%{buildroot}%{_bindir}/autom4te" | /usr/bin/grep -F '/usr/bin/perl'
+/usr/bin/head -n 1 "%{buildroot}%{_bindir}/autom4te" | /usr/bin/grep -F '%{_bindir}/perl'
 /usr/bin/grep -R -F '%{_bindir}/m4' \
     "%{buildroot}%{_bindir}" "%{buildroot}%{_datadir}/autoconf" >/dev/null
 
