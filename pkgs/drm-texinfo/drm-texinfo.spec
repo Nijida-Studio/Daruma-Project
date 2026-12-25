@@ -13,6 +13,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/187
 # ODTS Task: #190
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/190
+# ODTS Task: #188
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/188
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -42,16 +44,32 @@ Patch1:         drm-texinfo-7.3-unicode-format.patch
 Patch2:         drm-texinfo-7.3-perl-identifier-boundary.patch
 # Patch2 SHA256: ad936b9a9370e4088d484bade564b7a4074ecb0eef6c465cbad8c0bbb075171b
 
+# Match the Daruma Perl ABI used for XS, as in drm-perl-io-tty.
+%global perl_build 5.44.0-1
+
 Requires:       daruma-skeleton
 Requires:       daruma-base-system
-Requires:       drm-perl
+Requires:       drm-perl = %{perl_build}
+Requires:       drm-libunistring
+Requires:       drm-gawk
+Requires:       drm-coreutils
+Requires:       drm-grep
+Requires:       drm-sed
 Requires:       drm-gettext
 Requires:       drm-libiconv
 Requires:       drm-ncurses
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
-BuildRequires:  drm-perl
-BuildRequires:  drm-perl-devel
+BuildRequires:  drm-perl = %{perl_build}
+BuildRequires:  drm-perl-devel = %{perl_build}
+BuildRequires:  drm-libunistring-devel
+BuildRequires:  drm-coreutils
+BuildRequires:  drm-diffutils
+BuildRequires:  drm-findutils
+BuildRequires:  drm-gawk
+BuildRequires:  drm-grep
+BuildRequires:  drm-sed
+BuildRequires:  drm-patch
 BuildRequires:  drm-gettext
 BuildRequires:  drm-gettext-devel
 BuildRequires:  drm-libiconv-devel
@@ -65,6 +83,18 @@ Provides:       %{_bindir}/makeinfo
 BuildRequires:  drm-gcc >= 16.2.0
 
 %global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
+# Use the same native environment for configure, install and the test suite.
+%define texinfo_env \
+export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" \
+unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH \
+unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH \
+unset PERL5LIB PERL5OPT PERL_LOCAL_LIB_ROOT PERL_MM_OPT PERL_MB_OPT PERL_HASH_SEED PERL_PERTURB_KEYS \
+unset TEXINFO_XS TEXINFO_XS_PARSER TEXINFO_XS_STRUCTURE TEXINFO_XS_CONVERT TEXINFO_DEV_SOURCE t2a_srcdir t2a_builddir \
+%{daruma_compilers} \
+export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)" \
+export PERL="%{_bindir}/perl" \
+export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
 
 %description
 GNU Texinfo converts documentation into Info, HTML and other formats.
@@ -83,9 +113,9 @@ AutoReqProv:    no
 Matching dSYM bundles and sources for native Texinfo programs and XS modules.
 
 %prep
-printf '%%s  %%s\n' 51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e "%{SOURCE0}" | /usr/bin/shasum -a 256 -c -
-printf '%%s  %%s\n' 179e2cb0c89d83236011ae517abed524b1a43062fb3adabc01ab56fc2b95db4e "%{SOURCE99}" | /usr/bin/shasum -a 256 -c -
-printf '%%s  %%s\n' 0388dc8d7a7df93094d1c107ed9cfe66166a2e018ea4c2582bc93da2d2ce4f4a "%{PATCH0}" | /usr/bin/shasum -a 256 -c -
+echo "51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e  %{SOURCE0}" | %{_bindir}/sha256sum --check -
+echo "179e2cb0c89d83236011ae517abed524b1a43062fb3adabc01ab56fc2b95db4e  %{SOURCE99}" | %{_bindir}/sha256sum --check -
+echo "0388dc8d7a7df93094d1c107ed9cfe66166a2e018ea4c2582bc93da2d2ce4f4a  %{PATCH0}" | %{_bindir}/sha256sum --check -
 echo "f807acc7a1397f13ea9c9bf199269a685bf0c7567a1319421dc61fb22ebec067  %{PATCH1}" | %{_bindir}/sha256sum --check -
 echo "ad936b9a9370e4088d484bade564b7a4074ecb0eef6c465cbad8c0bbb075171b  %{PATCH2}" | %{_bindir}/sha256sum --check -
 %setup -q -n texinfo-%{version}
@@ -102,28 +132,21 @@ rm -f .daruma-configure-ac.mtime .daruma-configure.mtime
 %patch -P 2 -p1
 
 %build
-export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
-unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
-unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
-unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-# ODTS #98, #104: use the installed Daruma compiler configuration.
-%{daruma_compilers}
-export PERL="%{_bindir}/perl"
-export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
+%{texinfo_env}
 export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64 -std=gnu17"
 export CXXFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64 -std=gnu++17"
 export CPPFLAGS="-I%{_includedir}/ncursesw -I%{_includedir}"
 export LDFLAGS="-L%{_libdir} -arch arm64"
-export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
 # XS flags inherit Daruma compiler and debug source mapping, not host Perl.
 export PERL_EXT_CFLAGS="$CFLAGS"
 export PERL_EXT_CPPFLAGS="$CPPFLAGS"
 export PERL_EXT_LDFLAGS="$LDFLAGS"
 test "$(command -v perl)" = "%{_bindir}/perl"
 "$PERL" -V:version -V:archname -V:cc
-"%{_bindir}/rpm" -qf "%{_bindir}/perl" "%{_bindir}/msgfmt" "%{_libdir}/libncursesw.dylib"
+"%{_bindir}/rpm" -qf "%{_bindir}/perl" "%{_bindir}/msgfmt" "%{_libdir}/libncursesw.dylib" \
+    "%{_includedir}/unitypes.h" "%{_libdir}/libunistring.dylib" "%{_bindir}/awk"
 
-test "$(/usr/bin/uname -m)" = arm64
+test "$(%{_bindir}/uname -m)" = arm64
 
 ./configure \
     --prefix="%{_prefix}" \
@@ -140,62 +163,75 @@ test "$(/usr/bin/uname -m)" = arm64
 %{__make} -j4
 
 %install
-%{daruma_compilers}
-export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
-export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export PERL="%{_bindir}/perl"
+%{texinfo_env}
 %{__make} install DESTDIR="%{buildroot}"
 
 # Info's shared index must not be owned or overwritten by this package.
 rm -f "%{buildroot}%{_datadir}/info/dir"
 
-/usr/bin/install -d "%{buildroot}%{_defaultdocdir}/packages/%{name}" \
+%{_bindir}/install -d "%{buildroot}%{_defaultdocdir}/packages/%{name}" \
     "%{buildroot}%{_defaultlicensedir}/%{name}"
-/usr/bin/install -m 0644 README NEWS \
+%{_bindir}/install -m 0644 README NEWS \
     "%{buildroot}%{_defaultdocdir}/packages/%{name}/"
-/usr/bin/install -m 0644 COPYING \
+%{_bindir}/install -m 0644 COPYING \
     "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
-# Register the required texi2any data tree first so the RPM manifest
-# is nonempty even when the optional Perl XS tree and catalogs are absent.
-# List only the files supplied by this build, not shared locale directories.
-test -d "%{buildroot}%{_datadir}/texi2any"
-echo "%{_datadir}/texi2any/" > texinfo-extra.files
-if [ -d "%{buildroot}%{_libdir}/texi2any" ]; then
-    echo "%{_libdir}/texi2any/" >> texinfo-extra.files
-fi
-if [ -d "%{buildroot}%{_datadir}/locale" ]; then
-    find "%{buildroot}%{_datadir}/locale" -type f -name 'texinfo*.mo' \
-        | sed 's|^%{buildroot}||' >> texinfo-extra.files
-fi
+# Require native XS and both application and document translations.
+test -f "%{buildroot}%{_libdir}/texi2any/XS_extension/Parsetexi.so"
+test -f "%{buildroot}%{_libdir}/texi2any/lib/libtexinfo.1.dylib"
+test -f "%{buildroot}%{_datadir}/locale/de/LC_MESSAGES/texinfo.mo"
+test -f "%{buildroot}%{_datadir}/locale/de/LC_MESSAGES/texinfo_document.mo"
+# Own only the package catalogs in shared locale directories.
+find "%{buildroot}%{_datadir}/locale" -type f -name 'texinfo*.mo' \
+    | sed 's|^%{buildroot}||' > texinfo-extra.files
+test -s texinfo-extra.files
 
 /bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
 
 %check
-%{daruma_compilers}
-export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
-export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export PERL="%{_bindir}/perl"
-unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
+%{texinfo_env}
 %{__make} check
+
+# Exercise both identifier implementations after the original suite (#187, #190).
+# Use the in-tree converter so an installed older version cannot satisfy the check.
+cat > daruma-identifiers.texi <<'EOF'
+\input texinfo
+@documentencoding UTF-8
+@setfilename check.info
+@settitle Identifier checks
+@node Top
+@top Identifier checks
+@anchor{Texinfo@asis{::}Daruma $ä😀}
+@ref{Texinfo@asis{::}Daruma $ä😀}.
+@bye
+EOF
+for mode in required omit; do
+    TEXINFO_DEV_SOURCE=1 t2a_srcdir="$PWD/tta" t2a_builddir="$PWD/tta" TEXINFO_XS="$mode" \
+        "$PERL" tta/perl/texi2any.pl --html --no-split -o "daruma-$mode.html" daruma-identifiers.texi
+    grep -F 'id="Texinfo_003a_003aDaruma-_0024_00e4__01f600"' "daruma-$mode.html"
+    grep -F 'href="#Texinfo_003a_003aDaruma-_0024_00e4__01f600"' "daruma-$mode.html"
+done
 
 # texindex is a shell wrapper for the AWK implementation.
 # Only compiled native tools require the Mach-O architecture check.
 for program in info install-info; do
     binary="%{buildroot}%{_bindir}/$program"
     test "$(/usr/bin/lipo -archs "$binary")" = arm64
-    linked_libraries="$(/usr/bin/otool -L "$binary" | /usr/bin/sed '1d')"
+    linked_libraries="$(/usr/bin/otool -L "$binary" | %{_bindir}/sed '1d')"
     printf '%%s\n' "$linked_libraries"
-    if printf '%%s\n' "$linked_libraries" | /usr/bin/grep -Eq '/opt/homebrew/|/rpm/build/BUILD/'; then
+    if printf '%%s\n' "$linked_libraries" | %{_bindir}/grep -Eq '/opt/homebrew/|/rpm/build/BUILD/'; then
         echo "Unexpected external bootstrap or build directory dependency" >&2
         exit 1
     fi
 done
 test -x "%{buildroot}%{_bindir}/makeinfo"
-/usr/bin/head -n 1 "%{buildroot}%{_bindir}/texi2any" | /usr/bin/grep -F "%{_bindir}/perl"
-/usr/bin/otool -L "%{buildroot}%{_bindir}/info" | /usr/bin/grep -F "%{_libdir}/libncursesw"
-/usr/bin/otool -L "%{buildroot}%{_bindir}/install-info" | /usr/bin/grep -F "%{_libdir}/libintl"
+%{_bindir}/head -n 1 "%{buildroot}%{_bindir}/texi2any" | %{_bindir}/grep -F "%{_bindir}/perl"
+/usr/bin/otool -L "%{buildroot}%{_bindir}/info" | %{_bindir}/grep -F "%{_libdir}/libncursesw"
+/usr/bin/otool -L "%{buildroot}%{_bindir}/install-info" | %{_bindir}/grep -F "%{_libdir}/libintl"
 test -x "%{buildroot}%{_bindir}/texindex"
+%{_bindir}/grep -F 'awk_binary="%{_bindir}/awk"' "%{buildroot}%{_bindir}/texindex"
+%{_bindir}/head -n 1 "%{buildroot}%{_bindir}/pod2texi" | %{_bindir}/grep -F "%{_bindir}/perl"
+/usr/bin/otool -L "%{buildroot}%{_libdir}/texi2any/lib/libtexinfo.1.dylib" | %{_bindir}/grep -F "%{_libdir}/libunistring"
 
 %files -f texinfo-extra.files
 %defattr(-,root,wheel,-)
@@ -209,6 +245,8 @@ test -x "%{buildroot}%{_bindir}/texindex"
 %{_bindir}/texi2pdf
 %{_bindir}/texindex
 %{_datadir}/texinfo/
+%{_datadir}/texi2any/
+%{_libdir}/texi2any/
 %{_datadir}/info/info*.info*
 %{_datadir}/info/texinfo.info*
 %{_mandir}/man1/info.1*
