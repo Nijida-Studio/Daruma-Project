@@ -1,0 +1,15 @@
+--- a/tta/C/main/node_name_normalization.c
++++ b/tta/C/main/node_name_normalization.c
+@@ -237,10 +237,10 @@
+   if (next_char <= 0xFFFF)
+     {
+-      xasprintf (&str, "%04lx", next_char);
++      xasprintf (&str, "%04lx", (unsigned long) next_char);
+       text_append_n (result, "_", 1);
+     }
+   else
+     {
+-      xasprintf (&str, "%06lx", next_char);
++      xasprintf (&str, "%06lx", (unsigned long) next_char);
+       text_append_n (result, "__", 2);
+     }
