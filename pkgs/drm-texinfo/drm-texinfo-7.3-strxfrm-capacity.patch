@@ -1,0 +1,36 @@
+--- a/tta/C/main/manipulate_indices.c
++++ b/tta/C/main/manipulate_indices.c
+@@ -318,22 +318,22 @@
+       case ctn_locale_collation:
+         {
+           size_t check_len;
+-          char *char_sort_key;
++          size_t capacity;
+           sort_key = (BYTES_STRING *) malloc (sizeof (BYTES_STRING));
++          if (!sort_key)
++            fatal ("malloc failed");
+           sort_key->len = strxfrm_l (0, sort_string, 0, collator->coll.locale);
+-          char_sort_key = (char *) malloc (sizeof (char) * sort_key->len);
+-          /* there is uninitialized memory without the next line.  Somewhat
+-             unclear why it is needed, strxfrm_l could have done it. */
+-          memset (char_sort_key, 0, sizeof (char) * sort_key->len);
+-          check_len = strxfrm_l (char_sort_key, sort_string, sort_key->len,
++          /* The returned length excludes the terminating null byte. */
++          capacity = sort_key->len + 1;
++          if (!capacity)
++            fatal ("strxfrm_l sort key too large");
++          sort_key->bytes = (unsigned char *) malloc (capacity);
++          if (!sort_key->bytes)
++            fatal ("malloc failed");
++          check_len = strxfrm_l ((char *) sort_key->bytes, sort_string, capacity,
+                                  collator->coll.locale);
+           if (check_len != sort_key->len)
+             fatal ("strxfrm_l returns a different length");
+-          sort_key->bytes = (unsigned char *)
+-                     malloc (sizeof (unsigned char) * sort_key->len);
+-          memcpy (sort_key->bytes, (unsigned char *) char_sort_key,
+-                  sort_key->len);
+-          free (char_sort_key);
+         }
+         break;
+       #endif

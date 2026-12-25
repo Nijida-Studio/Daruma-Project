@@ -33,6 +33,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/213
 # ODTS Task: #214
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/214
+# ODTS Task: #215
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/215
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -44,7 +46,7 @@
 
 Name:           drm-texinfo
 Version:        7.3
-Release:        7
+Release:        8
 Summary:        GNU documentation system and Info utilities
 License:        GPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/texinfo/
@@ -73,6 +75,9 @@ Patch5:         drm-texinfo-7.3-eight-bit-format.patch
 # Use the matching codepoint string from each eight-bit lookup table.
 Patch6:         drm-texinfo-7.3-eight-bit-lookup.patch
 # Patch6 SHA256: df9574edf2a41d0a64d4ab19a9d31eadd44896484e1b7fa370a270549c4a46d7
+# Reserve the terminating byte for the native locale transform.
+Patch7:         drm-texinfo-7.3-strxfrm-capacity.patch
+# Patch7 SHA256: 904714e93a06efd5f2c54bc34a8b088755cfe2fadf04473637199ae92f438e90
 
 # Match the Daruma Perl ABI used for XS, as in drm-perl-io-tty.
 %global perl_build 5.44.0-1
@@ -158,6 +163,7 @@ echo "431250ea5409357ba9fa27f2e42844cfb16053fb8c74d45dc09bf3a9f89496cb  %{PATCH3
 echo "074e42128c844fd072f503054facea7ac8f4ca67a7c7dfee01aaa0bce5b1cc84  %{PATCH4}" | %{_bindir}/sha256sum --check -
 echo "e7f7d157cd12a3d191c8c49320540912fa5c1bb8431db88a7dd4f85855db151f  %{PATCH5}" | %{_bindir}/sha256sum --check -
 echo "df9574edf2a41d0a64d4ab19a9d31eadd44896484e1b7fa370a270549c4a46d7  %{PATCH6}" | %{_bindir}/sha256sum --check -
+echo "904714e93a06efd5f2c54bc34a8b088755cfe2fadf04473637199ae92f438e90  %{PATCH7}" | %{_bindir}/sha256sum --check -
 %setup -q -n texinfo-%{version}
 # The production patch updates both configure.ac and its generated configure
 # identically. Preserve the release archive's original generation ordering
@@ -174,6 +180,7 @@ rm -f .daruma-configure-ac.mtime .daruma-configure.mtime
 %patch -P 4 -p1
 %patch -P 5 -p1
 %patch -P 6 -p1
+%patch -P 7 -p1
 
 # Upstream uses bare tar to unpack its non-ASCII test fixtures.
 # Retain the original command and use the declared Daruma archive provider.
@@ -337,6 +344,20 @@ for enc in iso-8859-1 iso-8859-15 iso-8859-2 koi8-r koi8-u; do
 done
 "$PERL" -0777 -ne 'die "Latin-1 accent conversion failed\n" unless /Mapped \xe5, \xe9, \xea\. Other &#7869;, a&#818;\./' \
     daruma-iso-8859-1-required.html.markers
+
+# Preserve complete native sort keys in both indices of the GNU fixture.
+LC_ALL=C TEXINFO_DEV_SOURCE=1 t2a_srcdir="$PWD/tta" t2a_builddir="$PWD/tta" TEXINFO_XS=required \
+    "$PERL" tta/perl/texi2any.pl --plaintext -c XS_STRXFRM_COLLATION_LOCALE=C \
+        -o daruma-c-index.txt tta/tests/other/index_collation_test.texi
+"$PERL" -e '
+    my @expected = ("c d ! a-b", "c e", "cdab", "e", "z", "\xc3\xa9", "\xc3\xb6");
+    my @entries;
+    while (<>) {
+        push @entries, $1 if /^\* ([^:]+): +Chapter\./;
+    }
+    die "incomplete or misordered C-locale index\n"
+        unless @entries == 14 && join("\n", @entries) eq join("\n", @expected, @expected);
+' daruma-c-index.txt
 
 # texindex is a shell wrapper for the AWK implementation.
 # Check every native tool, library and bundle while the build objects exist.
