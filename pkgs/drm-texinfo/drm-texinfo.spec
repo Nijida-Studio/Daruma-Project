@@ -23,6 +23,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/197
 # ODTS Task: #209
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/209
+# ODTS Task: #210
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/210
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -51,6 +53,9 @@ Patch1:         drm-texinfo-7.3-unicode-format.patch
 # Match the documented U+FFFF boundary for pure Perl HTML identifiers.
 Patch2:         drm-texinfo-7.3-perl-identifier-boundary.patch
 # Patch2 SHA256: ad936b9a9370e4088d484bade564b7a4074ecb0eef6c465cbad8c0bbb075171b
+# Keep the generated C line numbers for two unshipped gperf inputs.
+Patch3:         drm-texinfo-7.3-generated-c-locations.patch
+# Patch3 SHA256: 431250ea5409357ba9fa27f2e42844cfb16053fb8c74d45dc09bf3a9f89496cb
 
 # Match the Daruma Perl ABI used for XS, as in drm-perl-io-tty.
 %global perl_build 5.44.0-1
@@ -131,6 +136,7 @@ echo "179e2cb0c89d83236011ae517abed524b1a43062fb3adabc01ab56fc2b95db4e  %{SOURCE
 echo "0388dc8d7a7df93094d1c107ed9cfe66166a2e018ea4c2582bc93da2d2ce4f4a  %{PATCH0}" | %{_bindir}/sha256sum --check -
 echo "f807acc7a1397f13ea9c9bf199269a685bf0c7567a1319421dc61fb22ebec067  %{PATCH1}" | %{_bindir}/sha256sum --check -
 echo "ad936b9a9370e4088d484bade564b7a4074ecb0eef6c465cbad8c0bbb075171b  %{PATCH2}" | %{_bindir}/sha256sum --check -
+echo "431250ea5409357ba9fa27f2e42844cfb16053fb8c74d45dc09bf3a9f89496cb  %{PATCH3}" | %{_bindir}/sha256sum --check -
 %setup -q -n texinfo-%{version}
 # The production patch updates both configure.ac and its generated configure
 # identically. Preserve the release archive's original generation ordering
@@ -143,6 +149,7 @@ touch -r .daruma-configure.mtime configure
 rm -f .daruma-configure-ac.mtime .daruma-configure.mtime
 %patch -P 1 -p1
 %patch -P 2 -p1
+%patch -P 3 -p1
 
 %build
 %{texinfo_env}

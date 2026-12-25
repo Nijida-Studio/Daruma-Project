@@ -1,0 +1,10 @@
+--- a/tta/C/main/txi_documentlanguage_languages.c
++++ b/tta/C/main/txi_documentlanguage_languages.c
+@@ -32 +32 @@
+-#line 1 "maintain/documentlanguage/languages.gperf"
++
+--- a/tta/C/main/txi_documentlanguage_regions.c
++++ b/tta/C/main/txi_documentlanguage_regions.c
+@@ -32 +32 @@
+-#line 1 "maintain/documentlanguage/regions.gperf"
++
