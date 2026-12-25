@@ -15,6 +15,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/190
 # ODTS Task: #188
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/188
+# ODTS Task: #189
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/189
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -188,6 +190,12 @@ test -s texinfo-extra.files
 
 /bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
 
+# The compiler's line tables reference the original XS as well as generated C.
+find tta/perl/XSTexinfo -type f -name '*.xs' -print > .daruma-texinfo-xs
+test -s .daruma-texinfo-xs
+%{__tar} -cf .daruma-texinfo-xs.tar -T .daruma-texinfo-xs
+%{__tar} -xf .daruma-texinfo-xs.tar -C "%{buildroot}%{debug_path}/source"
+
 %check
 %{texinfo_env}
 %{__make} check
@@ -213,9 +221,15 @@ for mode in required omit; do
 done
 
 # texindex is a shell wrapper for the AWK implementation.
-# Only compiled native tools require the Mach-O architecture check.
-for program in info install-info; do
-    binary="%{buildroot}%{_bindir}/$program"
+# Check every native tool, library and bundle while the build objects exist.
+find "%{buildroot}%{_libdir}/texi2any" -type f \
+    \( -name '*.dylib' -o -name '*.so' \) > .daruma-texinfo-native
+test -s .daruma-texinfo-native
+printf '%%s\n' "%{buildroot}%{_bindir}/info" "%{buildroot}%{_bindir}/install-info" >> .daruma-texinfo-native
+while IFS= read -r binary; do
+    bundle="%{buildroot}%{debug_path}/symbols/${binary##*/}.dSYM"
+    test -d "$bundle"
+    /usr/bin/dwarfdump --debug-info "$bundle" | grep -q -F "%{debug_path}/source"
     test "$(/usr/bin/lipo -archs "$binary")" = arm64
     linked_libraries="$(/usr/bin/otool -L "$binary" | %{_bindir}/sed '1d')"
     printf '%%s\n' "$linked_libraries"
@@ -223,7 +237,7 @@ for program in info install-info; do
         echo "Unexpected external bootstrap or build directory dependency" >&2
         exit 1
     fi
-done
+done < .daruma-texinfo-native
 test -x "%{buildroot}%{_bindir}/makeinfo"
 %{_bindir}/head -n 1 "%{buildroot}%{_bindir}/texi2any" | %{_bindir}/grep -F "%{_bindir}/perl"
 /usr/bin/otool -L "%{buildroot}%{_bindir}/info" | %{_bindir}/grep -F "%{_libdir}/libncursesw"
