@@ -1,0 +1,172 @@
+# SPEC file for drm-perl-www-curl
+# Daruma — a Nijida Studio project
+# Copyright (c) 2026 Nijida Studio
+# SPDX-License-Identifier: Apache-2.0
+# Website: https://daruma.nijida.de/
+# Contact: projects@nijida.de
+# ODTS Task: #222 https://github.com/Nijida-Studio/Daruma-Project/issues/222
+# Compatibility item #225, tasks #226–230.
+
+Name:           drm-perl-www-curl
+Version:        4.17
+Release:        1
+Summary:        Native libcurl bindings for Daruma Perl
+License:        MIT
+URL:            https://metacpan.org/dist/WWW-Curl
+Source0:        https://cpan.metacpan.org/authors/id/S/SZ/SZBALINT/WWW-Curl-%{version}.tar.gz
+# Source0 SHA256: 52ffab110e32348d775f241c973eb56f96b08eedbc110d77d257cdb0a24ab7ba
+Source1:        www-curl-check.pl
+# Source1 SHA256: e1bc7477224a62d24f3ad5c0967ad89e7ba740f98349409882ac5b5c51d81fd4
+Source2:        www-curl-loopback.c
+# Source2 SHA256: 452dc4ef119f4558ea62be65bd9b8b139a22923e96e82936e625549c5bfdb01a
+Source3:        www-curl-api.c
+# Source3 SHA256: c450855cc106e1d4cce2fb1b941828c0f0a53051be02609faff54f6c56fed9c5
+Source99:       daruma-dsym-gnu.sh
+# Source99 SHA256: 179e2cb0c89d83236011ae517abed524b1a43062fb3adabc01ab56fc2b95db4e
+Patch0:         WWW-Curl-%{version}-libcurl-handles.patch
+# Patch0 SHA256: 8d569eadbb32e034421a4277050b682b6c5e858da52c721ab2cb659bf432980e
+Patch1:         WWW-Curl-%{version}-api-constants.patch
+# Patch1 SHA256: 9678f4b761a3792c514a538100277124449d5376f3bf87fc1acf271db7a4c8f7
+
+Requires:       drm-perl = 5.44.0-1
+Requires:       drm-curl >= 8.24.0-2
+BuildRequires:  daruma-base-system
+BuildRequires:  daruma-rpm-config
+BuildRequires:  drm-perl = 5.44.0-1
+BuildRequires:  drm-perl-devel = 5.44.0-1
+BuildRequires:  drm-curl >= 8.24.0-2
+BuildRequires:  drm-curl-devel >= 8.24.0-2
+BuildRequires:  drm-gcc >= 16.2.0
+# Already in the curl build closure. Required directly by the TLS fixture.
+BuildRequires:  drm-openssl >= 3.5
+BuildRequires:  drm-openssl-devel >= 3.5
+BuildRequires:  drm-coreutils
+BuildRequires:  drm-findutils
+BuildRequires:  drm-gawk
+BuildRequires:  drm-grep
+BuildRequires:  drm-patch
+BuildRequires:  %{__make}
+BuildRequires:  %{__tar}
+BuildRequires:  %{__gzip}
+Provides:       perl(WWW::Curl) = %{version}
+Provides:       perl(WWW::Curl::Easy) = %{version}
+Provides:       perl(WWW::Curl::Form) = %{version}
+Provides:       perl(WWW::Curl::Multi)
+Provides:       perl(WWW::Curl::Share)
+
+%global perlbin /opt/daruma.opt/perl/bin/perl
+%global vendor /opt/daruma.opt/perl/vendor
+%global vendorarch %{vendor}/lib/vendor_perl/5.44.0/darwin-thread-multi-2level
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
+%description
+WWW::Curl exposes the Easy, Multi, Share and Form interfaces to Daruma
+Perl through a native XS bundle linked to the Daruma libcurl library.
+
+%package debug
+Summary:        WWW::Curl Mach-O symbols and XS sources
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM, XS, typemap, generated C and constant definitions.
+
+%prep
+echo "52ffab110e32348d775f241c973eb56f96b08eedbc110d77d257cdb0a24ab7ba  %{SOURCE0}" | %{_bindir}/sha256sum --check -
+echo "e1bc7477224a62d24f3ad5c0967ad89e7ba740f98349409882ac5b5c51d81fd4  %{SOURCE1}" | %{_bindir}/sha256sum --check -
+echo "452dc4ef119f4558ea62be65bd9b8b139a22923e96e82936e625549c5bfdb01a  %{SOURCE2}" | %{_bindir}/sha256sum --check -
+echo "c450855cc106e1d4cce2fb1b941828c0f0a53051be02609faff54f6c56fed9c5  %{SOURCE3}" | %{_bindir}/sha256sum --check -
+echo "179e2cb0c89d83236011ae517abed524b1a43062fb3adabc01ab56fc2b95db4e  %{SOURCE99}" | %{_bindir}/sha256sum --check -
+echo "8d569eadbb32e034421a4277050b682b6c5e858da52c721ab2cb659bf432980e  %{PATCH0}" | %{_bindir}/sha256sum --check -
+echo "9678f4b761a3792c514a538100277124449d5376f3bf87fc1acf271db7a4c8f7  %{PATCH1}" | %{_bindir}/sha256sum --check -
+%setup -q -n WWW-Curl-%{version}
+# Remove these Daruma patches once upstream supports the public handles,
+# PerlIO and integer constants from current libcurl headers.
+%{__patch} --batch --fuzz=0 -p1 < "%{PATCH0}"
+%{__patch} --batch --fuzz=0 -p1 < "%{PATCH1}"
+
+%build
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+unset PERL5LIB PERL5OPT PERL_LOCAL_LIB_ROOT PERL_MM_OPT PERL_MB_OPT PERL_MB_OPT_DEFAULT PERL_MM_USE_DEFAULT
+unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH LIBRARY_PATH DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
+export HOME="$PWD/build-home" TMPDIR="$PWD/build-tmp"
+mkdir -p "$HOME" "$TMPDIR"
+%{daruma_compilers}
+export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
+test -d "$SDKROOT"
+export CURL_CONFIG="%{_bindir}/curl-config"
+test "$(%{perlbin} -MConfig -e 'print $Config{vendorarchexp}')" = "%{vendorarch}"
+test "$(%{perlbin} -MConfig -e 'print $Config{cc}')" = "$CC"
+# #166 owns the general cpp provider. This wrapper is private to this build.
+export WWW_CURL_CPP="$TMPDIR/cpp-16-sdk"
+cat > "$WWW_CURL_CPP" <<'END_CPP'
+#!/bin/sh
+set -eu
+echo "Preprocessing $* with %{_bindir}/cpp-16 -isysroot $SDKROOT" >&2
+rc=0
+%{_bindir}/cpp-16 -isysroot "$SDKROOT" -H "$@" 2>"$TMPDIR/cpp.headers" || rc=$?
+echo "cpp-16 exit $rc" >&2
+if test "$rc" -ne 0; then cat "$TMPDIR/cpp.headers" >&2; exit "$rc"; fi
+grep -F "%{_includedir}/curl/curlver.h" "$TMPDIR/cpp.headers" >&2
+grep -F "%{_includedir}/curl/multi.h" "$TMPDIR/cpp.headers" >&2
+grep -F "$SDKROOT/usr/include/stdio.h" "$TMPDIR/cpp.headers" >&2
+END_CPP
+chmod 0700 "$WWW_CURL_CPP"
+# The distribution intentionally exposes historic, deprecated curl options.
+# Keep those diagnostics visible and reject all other compiler warnings.
+map="$(pwd -P)=%{debug_path}/source"
+%{perlbin} -I. Makefile.PL "%{_includedir}" INSTALLDIRS=vendor NO_PACKLIST=1 NO_PERLLOCAL=1 \
+    OPTIMIZE="-O2 -g -gdwarf-4 -Werror -Wno-error=deprecated-declarations -Wa,-fdebug-prefix-map=$map -fdebug-prefix-map=$map"
+%{__make} -j4
+
+%install
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+unset PERL5LIB PERL5OPT PERL_LOCAL_LIB_ROOT PERL_MM_OPT PERL_MB_OPT PERL_MB_OPT_DEFAULT PERL_MM_USE_DEFAULT
+unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH LIBRARY_PATH DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
+export HOME="$PWD/build-home" TMPDIR="$PWD/build-tmp"
+mkdir -p "$HOME" "$TMPDIR"
+%{daruma_compilers}
+export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
+test -d "$SDKROOT"
+%{__make} install DESTDIR="%{buildroot}"
+install -d "%{buildroot}%{_defaultlicensedir}/%{name}"
+install -m 0644 LICENSE "%{buildroot}%{_defaultlicensedir}/%{name}/"
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{vendor}" "%{debug_path}"
+install -m 0644 Curl.xs typemap "%{buildroot}%{debug_path}/source/"
+for src in Curl.c curlopt-constants.c Curl.xs typemap; do
+    test -s "%{buildroot}%{debug_path}/source/$src"
+done
+
+%check
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+unset PERL5LIB PERL5OPT PERL_LOCAL_LIB_ROOT PERL_MM_OPT PERL_MB_OPT PERL_MB_OPT_DEFAULT PERL_MM_USE_DEFAULT
+unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH LIBRARY_PATH DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
+export HOME="$PWD/build-home" TMPDIR="$PWD/build-tmp"
+mkdir -p "$HOME" "$TMPDIR"
+%{daruma_compilers}
+export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
+test -d "$SDKROOT"
+bundle="%{buildroot}%{vendorarch}/auto/WWW/Curl/Curl.bundle"
+/usr/bin/otool -L "$bundle" > "$TMPDIR/linkage"
+cat "$TMPDIR/linkage"
+awk 'NR > 1 { if ($1 == "/usr/local/lib/libcurl.4.dylib") found=1;
+               else if ($1 !~ "^/usr/lib/" && $1 !~ "^/System/Library/") bad=1 }
+     END { exit (!found || bad) }' "$TMPDIR/linkage"
+"$CC" -std=c17 -O2 -Wall -Wextra -Werror -isysroot "$SDKROOT" -I%{_includedir} -L%{_libdir} \
+    "%{SOURCE2}" -lssl -lcrypto -o "$TMPDIR/loopback"
+"$CC" -std=c17 -O2 -Werror -isysroot "$SDKROOT" -I%{_includedir} -L%{_libdir} \
+    "%{SOURCE3}" -lcurl -o "$TMPDIR/api"
+%{perlbin} -Iblib/arch -Iblib/lib "%{SOURCE1}" "$TMPDIR/loopback" "$TMPDIR/api" \
+    "$PWD/blib/arch/auto/WWW/Curl/Curl.bundle" "%{__make}" test TEST_VERBOSE=1
+
+%files
+%defattr(-,root,wheel,-)
+%license %{_defaultlicensedir}/%{name}/
+%{vendorarch}/WWW/Curl.pm
+%{vendorarch}/WWW/Curl/
+%{vendorarch}/auto/WWW/Curl/
+%{vendor}/man/man3/WWW::Curl.3*
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}

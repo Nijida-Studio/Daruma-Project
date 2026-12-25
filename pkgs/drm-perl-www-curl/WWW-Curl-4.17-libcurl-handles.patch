@@ -1,0 +1,200 @@
+--- a/Curl.xs
++++ b/Curl.xs
+@@ -38,7 +38,7 @@
+     SLIST_HTTPHEADER = 0,
+     SLIST_QUOTE,
+     SLIST_POSTQUOTE,
+-#ifdef CURLOPT_RESOLVE
++#if LIBCURL_VERSION_NUM >= 0x071503
+     SLIST_RESOLVE,
+ #endif
+     SLIST_LAST
+@@ -47,7 +47,7 @@
+ 
+ typedef struct {
+     /* The main curl handle */
+-    struct CURL *curl;
++    CURL *curl;
+     I32 *y;
+     /* Lists that can be set via curl_easy_setopt() */
+     struct curl_slist *slist[SLIST_LAST];
+@@ -57,6 +57,7 @@
+     /* copy of error buffer var for caller*/
+     char errbuf[CURL_ERROR_SIZE+1];
+     char *errbufvarname;
++    SV *stderr_handle; /* PerlIO owns the FILE * borrowed by libcurl. */
+     I32 strings_index;
+     char* strings[CURLOPTTYPE_FUNCTIONPOINT - 10000];
+ 
+@@ -70,15 +71,11 @@
+ 
+ 
+ typedef struct {
+-#ifdef __CURL_MULTI_H
+-    struct CURLM *curlm;
+-#else
+-    struct void *curlm;
+-#endif
++    CURLM *curlm;
+ } perl_curl_multi;
+ 
+ typedef struct {
+-    struct CURLSH *curlsh;
++    CURLSH *curlsh;
+ } perl_curl_share;
+ 
+ 
+@@ -129,7 +126,7 @@
+         case CURLOPT_POSTQUOTE:
+             return SLIST_POSTQUOTE;
+             break;
+-#ifdef CURLOPT_RESOLVE
++#if LIBCURL_VERSION_NUM >= 0x071503
+         case CURLOPT_RESOLVE:
+             return SLIST_RESOLVE;
+             break;
+@@ -164,6 +161,7 @@
+     if (self->curl) 
+         curl_easy_cleanup(self->curl);
+ 
++    SvREFCNT_dec(self->stderr_handle);
+     *self->y = *self->y - 1;
+     if (*self->y <= 0) {
+     	for (index=0;index<SLIST_LAST;index++) {
+@@ -234,22 +232,16 @@
+ {
+     perl_curl_multi *self;
+     Newz(1, self, 1, perl_curl_multi);
+-#ifdef __CURL_MULTI_H
+     self->curlm=curl_multi_init();
+-#else
+-    croak("curl version too old to support curl_multi_init()");
+-#endif
+     return self;
+ }
+ 
+ /* delete the multi */
+ static void perl_curl_multi_delete(perl_curl_multi *self)
+ {
+-#ifdef __CURL_MULTI_H
+     if (self->curlm) 
+         curl_multi_cleanup(self->curlm);
+     Safefree(self);
+-#endif
+ 
+ }
+ 
+@@ -402,7 +394,7 @@
+ 
+ /* Write callback for calling a perl callback */
+ static size_t
+-write_callback_func(const void *ptr, size_t size, size_t nmemb, void *stream)
++write_callback_func(char *ptr, size_t size, size_t nmemb, void *stream)
+ {
+     perl_curl_easy *self;
+     self=(perl_curl_easy *)stream;
+@@ -412,7 +404,7 @@
+ 
+ /* header callback for calling a perl callback */
+ static size_t
+-writeheader_callback_func(const void *ptr, size_t size, size_t nmemb, void *stream)
++writeheader_callback_func(char *ptr, size_t size, size_t nmemb, void *stream)
+ {
+     perl_curl_easy *self;
+     self=(perl_curl_easy *)stream;
+@@ -422,19 +414,19 @@
+ }
+ 
+ /* debug callback for calling a perl callback */
+-static size_t
+-debug_callback_func(CURL* handle, int curl_infotype, const void *ptr, size_t size, void *stream)
++static int
++debug_callback_func(CURL *handle, curl_infotype type, char *ptr, size_t size, void *stream)
+ {
+     perl_curl_easy *self;
+     self=(perl_curl_easy *)stream;
+ 
+     return fwrite_wrapper2(ptr,size,self,
+-            self->callback[CALLBACK_DEBUG],self->callback_ctx[CALLBACK_DEBUG],curl_infotype);
++            self->callback[CALLBACK_DEBUG],self->callback_ctx[CALLBACK_DEBUG],type);
+ }
+ 
+ /* read callback for calling a perl callback */
+ static size_t
+-read_callback_func( void *ptr, size_t size, size_t nmemb, void *stream)
++read_callback_func(char *ptr, size_t size, size_t nmemb, void *stream)
+ {
+     dTHX;
+     dSP ;
+@@ -646,6 +638,7 @@
+ 
+     PPCODE:
+         clone=perl_curl_easy_duphandle(self);
++        clone->stderr_handle = SvREFCNT_inc(self->stderr_handle);
+ 	clone->y = self->y;
+ 	(*self->y)++;
+ 
+@@ -754,7 +747,7 @@
+             case CURLOPT_HTTPHEADER:
+             case CURLOPT_QUOTE:
+             case CURLOPT_POSTQUOTE:
+-#ifdef CURLOPT_RESOLVE
++#if LIBCURL_VERSION_NUM >= 0x071503
+             case CURLOPT_RESOLVE:
+ #endif
+             {
+@@ -798,8 +791,18 @@
+ 
+             /* tell curl to redirect STDERR - value should be a glob */
+             case CURLOPT_STDERR:
+-                RETVAL = curl_easy_setopt(self->curl, option, IoOFP(sv_2io(value)) );
++            {
++                PerlIO *io = IoOFP(sv_2io(value));
++                FILE *stream = io ? PerlIO_findFILE(io) : NULL;
++                RETVAL = stream ? curl_easy_setopt(self->curl, CURLOPT_STDERR, stream)
++                                : CURLE_BAD_FUNCTION_ARGUMENT;
++                if (RETVAL == CURLE_OK) {
++                    SV *previous = self->stderr_handle;
++                    self->stderr_handle = newSVsv(value);
++                    SvREFCNT_dec(previous);
++                }
+                 break;
++            }
+ 
+             /* not working yet... */
+             case CURLOPT_HTTPPOST:
+@@ -1065,18 +1068,14 @@
+     WWW::Curl::Multi curlm
+     WWW::Curl::Easy curl
+     CODE:
+-#ifdef __CURL_MULTI_H
+         curl_multi_add_handle(curlm->curlm, curl->curl);
+-#endif
+ 
+ void
+ curl_multi_remove_handle(curlm, curl)
+     WWW::Curl::Multi curlm
+     WWW::Curl::Easy curl
+     CODE:
+-#ifdef __CURL_MULTI_H
+         curl_multi_remove_handle(curlm->curlm, curl->curl);
+-#endif
+ 
+ void
+ curl_multi_info_read(self)
+@@ -1149,7 +1148,6 @@
+     PREINIT:
+         int remaining;
+     CODE:
+-#ifdef __CURL_MULTI_H
+         while(CURLM_CALL_MULTI_PERFORM ==
+             curl_multi_perform(self->curlm, &remaining));
+ 	    RETVAL = remaining;
+@@ -1176,7 +1174,6 @@
+                   break;
+             }
+         } */
+-#endif
+ 	OUTPUT:
+ 		RETVAL
+ 

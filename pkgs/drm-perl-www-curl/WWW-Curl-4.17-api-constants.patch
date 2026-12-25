@@ -1,0 +1,167 @@
+--- a/Curl.xs
++++ b/Curl.xs
+@@ -588,7 +588,7 @@
+ 
+ PROTOTYPES: ENABLE
+ 
+-int
++SV *
+ constant(name)
+     char * name
+ 
+@@ -989,7 +989,7 @@
+ 
+ MODULE = WWW::Curl    PACKAGE = WWW::Curl::Form    PREFIX = curl_form_
+ 
+-int
++SV *
+ constant(name)
+     char * name
+ 
+@@ -1203,7 +1203,7 @@
+ 
+ PROTOTYPES: ENABLE
+ 
+-int
++SV *
+ constant(name)
+     char * name
+ 
+--- a/Makefile.PL
++++ b/Makefile.PL
+@@ -98,64 +98,45 @@
+      my %constants;
+      $curl_d = "-I" . $curl_d;
+      print "Found curl.h in $curl_h\n";
+-     my @syms;
+-     my $has_cpp = 0;
+-     open(H_IN, "-|", "cpp", $curl_h) and $has_cpp++;
+-     unless ($has_cpp) {
+-         warn "No working cpp ($!).  Parsing curl.h in Perl";
+-         open(H_IN, "<", $curl_h) or die("Can't open curl.h at path $curl_h, because: ".$!);
+-     }
+-     while ( <H_IN> ) {
+-         if ( /enum\s+(\S+\s+)?{/ .. /}/ ) {
+-             s/^\s+//;
+-             next unless /^CURL/;
+-             chomp;
+-             s/^(CURL[A-Za-z0-9_]*_) ([A-Za-z0-9_])/$1$2/;  # Strip intervening space from ISO CPP macro
+-             s/[,\s].*//;
+-             s/=.*$//;
+-             next unless /^\w+$/;
+-             push @syms, $_;
++     # Use the same include tree for enums and active object-like macros.
++     # -dD preserves definitions after conditional preprocessing and removes
++     # comments. A function macro has '(' directly after its name, while a
++     # marker (including a header guard) has no replacement expression.
++     my %syms;
++     my $in_header = 0;
++     my $cpp = $ENV{WWW_CURL_CPP} || 'cpp';
++     open(my $input, '-|', $cpp, '-dD', $curl_d, $curl_h)
++         or die "Cannot run $cpp on $curl_h: $!";
++     while (<$input>) {
++         if (/^#\s+\d+\s+"([^"]+)"/) {
++             $in_header = $1 eq $curl_h;
++             next;
+          }
+-    }
+-    close H_IN;
+-    open (H, "<", $curl_h) or die ("Cannot open $curl_h: ".$!);
+-    while(<H>) {
+-        if (/^#define (CURL[A-Za-z0-9_]*)/) {
+-            push @syms, $1;
+-        }
+-    }
+-    close H;
++         if (/^#/) {
++             if ($in_header && /^#define\s+(CURL\w+)[ \t]+(?=[-+~(0-9]|CURL\w+)/) {
++                 $syms{$1} = 1;
++             } elsif (/^#undef\s+(CURL\w+)/) {
++                 delete $syms{$1};
++             }
++             next;
++         }
++         # The public enums also include the multi interface in multi.h.
++         if (/enum\s+(\w+\s+)?{/ .. /}/) {
++             $syms{$1} = 1 if /^\s*(CURL\w+)\b/;
++         }
++     }
++     close($input) or die "$cpp failed for $curl_h (exit " . ($? >> 8)
++                         . ", signal " . ($? & 127) . ")\n";
++     for my $required (qw(CURLE_OK CURLOPT_URL CURL_ERROR_SIZE CURLM_OK)) {
++         die "Missing $required after preprocessing $curl_h\n" unless $syms{$required};
++     }
+ 
+-    for my $e (sort @syms) {
+-       if($e =~ /(OBSOLETE|^CURL_EXTERN|_LAST\z|_LASTENTRY\z)/) {
+-          next;
+-       }
+-       my ($group) = $e =~ m/^([^_]+_)/;
+-       $constants{$group}->{$e} = $e;
+-    }
+-    unless ($has_cpp) {
+-    open(CURL_H, "<" . $curl_h) or die "Can't open curl.h\n";
+-    while (<CURL_H>) {
+-        if ($_ =~ m/CINIT\(/ and $_ !~ m/#/) {
+-            my ($option, $type, $code) = m/.*CINIT\((\w*)\s*,\s*(\w+)\s*,\s*(\d+).*/;
+-	    $constants{"CURLOPT_"}->{"CURLOPT_".$option} = "CURLOPT_".$option;
+-	} elsif ($_ =~ m/^#define CURLOPT_\w+\s+CURLOPT_\w+/) {
+-            my ($option, $value) =
+-                m/^#define CURLOPT_(\w+)\s+CURLOPT_(\w+)/;
+-	    $constants{"CURLOPT_"}->{"CURLOPT_".$option} = "CURLOPT_".$value;
+-        } elsif ($_ =~ m/^\s*((CURLINFO_|CURLSHOPT_|CURLE_)\w+)/) {
+-	    $constants{$2}->{$1}= $1;
+-        } elsif ($_ =~ m/^\s*((CURL_)(?:\w+))(?:[,\s]*)(?:\/\*.*)?$/) {
+-	    $constants{$2}->{$1} = $1;
+-        } elsif ($_ =~ m/^\s*((CURLPROXY_)(?:\w+))\s*=\s*\d+/) {
+-            $constants{$2}->{$1} = $1;
+-        } elsif ($_ =~ m/CFINIT\(/ and $_ !~ m/#/) {
+-            my ($option) = m/.*CFINIT\((\w*)\s*.*/;
+-	    $constants{"CURLFORM_"}->{"CURLFORM_".$option} = "CURLFORM_".$option;
+-        }
+-    }
+-    close(CURL_H);
+-    }
++     for my $e (sort keys %syms) {
++         next if $e =~ /(OBSOLETE|^CURL_EXTERN|_LAST\z|_LASTENTRY\z)/;
++         my ($group) = $e =~ m/^([^_]+_)/;
++         next unless $group;
++         $constants{$group}->{$e} = $e;
++     }
+     print "Building curlopt-constants.c for your libcurl version\n";
+ 
+     open(CURL_XS, ">curlopt-constants.c")
+@@ -163,9 +144,12 @@
+ 
+     # boilerplate xs constant function here
+     print CURL_XS <<HERE
+-static int
++/* Preserve negative enum values and full-width unsigned masks/sentinels. */
++#define WWW_CURL_INTEGER(v) ((v) < 0 ? newSViv((IV)(v)) : newSVuv((UV)(v)))
++static SV *
+ constant(const char *name)
+ {
++    dTHX;
+     errno = 0;
+ HERE
+         ;
+@@ -190,7 +174,7 @@
+             if ($next_initial eq $initial) {
+ 
+                 print CURL_XS
+-"            if (strEQ(name, \"$remainder\")) return "."$groupref->{$option};\n";
++"            if (strEQ(name, \"$remainder\")) return WWW_CURL_INTEGER($groupref->{$option});\n";
+ 
+                 $count++;
+             }
+@@ -207,8 +191,9 @@
+     print CURL_XS <<HERE
+ 
+     errno = EINVAL;
+-    return 0;
++    return newSViv(0);
+ }
++#undef WWW_CURL_INTEGER
+ HERE
+         ;
+ 
