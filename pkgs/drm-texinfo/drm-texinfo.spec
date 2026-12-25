@@ -19,6 +19,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/189
 # ODTS Task: #196
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/196
+# ODTS Task: #197
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/197
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -284,6 +286,8 @@ test -x "%{buildroot}%{_bindir}/texindex"
 %{_libdir}/texi2any/
 %{_datadir}/info/info*.info*
 %{_datadir}/info/texinfo.info*
+%{_datadir}/info/texi2any_api.info*
+%{_datadir}/info/texi2any_internals.info*
 %{_mandir}/man1/info.1*
 %{_mandir}/man1/install-info.1*
 %{_mandir}/man1/makeinfo.1*
