@@ -27,6 +27,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/210
 # ODTS Task: #211
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/211
+# ODTS Task: #212
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/212
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -58,6 +60,9 @@ Patch2:         drm-texinfo-7.3-perl-identifier-boundary.patch
 # Keep the generated C line numbers for two unshipped gperf inputs.
 Patch3:         drm-texinfo-7.3-generated-c-locations.patch
 # Patch3 SHA256: 431250ea5409357ba9fa27f2e42844cfb16053fb8c74d45dc09bf3a9f89496cb
+# Pass a full unsigned long to the CSS escape formatter.
+Patch4:         drm-texinfo-7.3-css-accent-format.patch
+# Patch4 SHA256: 074e42128c844fd072f503054facea7ac8f4ca67a7c7dfee01aaa0bce5b1cc84
 
 # Match the Daruma Perl ABI used for XS, as in drm-perl-io-tty.
 %global perl_build 5.44.0-1
@@ -140,6 +145,7 @@ echo "0388dc8d7a7df93094d1c107ed9cfe66166a2e018ea4c2582bc93da2d2ce4f4a  %{PATCH0
 echo "f807acc7a1397f13ea9c9bf199269a685bf0c7567a1319421dc61fb22ebec067  %{PATCH1}" | %{_bindir}/sha256sum --check -
 echo "ad936b9a9370e4088d484bade564b7a4074ecb0eef6c465cbad8c0bbb075171b  %{PATCH2}" | %{_bindir}/sha256sum --check -
 echo "431250ea5409357ba9fa27f2e42844cfb16053fb8c74d45dc09bf3a9f89496cb  %{PATCH3}" | %{_bindir}/sha256sum --check -
+echo "074e42128c844fd072f503054facea7ac8f4ca67a7c7dfee01aaa0bce5b1cc84  %{PATCH4}" | %{_bindir}/sha256sum --check -
 %setup -q -n texinfo-%{version}
 # The production patch updates both configure.ac and its generated configure
 # identically. Preserve the release archive's original generation ordering
@@ -153,6 +159,7 @@ rm -f .daruma-configure-ac.mtime .daruma-configure.mtime
 %patch -P 1 -p1
 %patch -P 2 -p1
 %patch -P 3 -p1
+%patch -P 4 -p1
 
 # Upstream uses bare tar to unpack its non-ASCII test fixtures.
 # Retain the original command and use the declared Daruma archive provider.
@@ -266,6 +273,41 @@ for mode in required omit; do
     grep -F 'id="Texinfo_003a_003aDaruma-_0024_00e4__01f600"' "daruma-$mode.html"
     grep -F 'href="#Texinfo_003a_003aDaruma-_0024_00e4__01f600"' "daruma-$mode.html"
 done
+
+# Keep native and pure Perl CSS escapes identical for simple and stacked accents.
+cat > daruma-accents.texi <<'EOF'
+\input texinfo
+@setfilename accent.info
+@documentencoding UTF-8
+@settitle Accent conversion
+@node Top
+@top Accent conversion
+@itemize @~e
+@item item
+@end itemize
+@itemize @~{e}
+@item item
+@end itemize
+@itemize @ringaccent a
+@item item
+@end itemize
+@itemize @tieaccent{@aa{}@^e}
+@item item @tieaccent{@aa{}@^e}
+@end itemize
+ASCII A. Mapped @ringaccent{a}, @'{e}, @^e. Other @~{e}, @ubaraccent{a}. Multiple @'{@ringaccent{a}}, @={@,{@~{n}}}.
+@bye
+EOF
+for mode in required omit; do
+    out="daruma-css-$mode.html"
+    TEXINFO_DEV_SOURCE=1 t2a_srcdir="$PWD/tta" t2a_builddir="$PWD/tta" TEXINFO_XS="$mode" \
+        "$PERL" tta/perl/texi2any.pl --html --no-split -o "$out" daruma-accents.texi
+    grep -aE '^<ul .*list-style-type:|^<p>ASCII' "$out" > "$out.markers"
+    test "$(wc -l < "$out.markers")" -eq 5
+    test "$(grep -Fc "'\1EBD '" "$out.markers")" -eq 2
+    grep -F "'\00E5 '" "$out.markers"
+    grep -F "'\00E5 \0361 \00EA '" "$out.markers"
+done
+cmp daruma-css-required.html.markers daruma-css-omit.html.markers
 
 # texindex is a shell wrapper for the AWK implementation.
 # Check every native tool, library and bundle while the build objects exist.
