@@ -31,6 +31,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/212
 # ODTS Task: #213
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/213
+# ODTS Task: #214
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/214
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -68,6 +70,9 @@ Patch4:         drm-texinfo-7.3-css-accent-format.patch
 # Pass full unsigned long arguments for both eight-bit accent formats.
 Patch5:         drm-texinfo-7.3-eight-bit-format.patch
 # Patch5 SHA256: e7f7d157cd12a3d191c8c49320540912fa5c1bb8431db88a7dd4f85855db151f
+# Use the matching codepoint string from each eight-bit lookup table.
+Patch6:         drm-texinfo-7.3-eight-bit-lookup.patch
+# Patch6 SHA256: df9574edf2a41d0a64d4ab19a9d31eadd44896484e1b7fa370a270549c4a46d7
 
 # Match the Daruma Perl ABI used for XS, as in drm-perl-io-tty.
 %global perl_build 5.44.0-1
@@ -152,6 +157,7 @@ echo "ad936b9a9370e4088d484bade564b7a4074ecb0eef6c465cbad8c0bbb075171b  %{PATCH2
 echo "431250ea5409357ba9fa27f2e42844cfb16053fb8c74d45dc09bf3a9f89496cb  %{PATCH3}" | %{_bindir}/sha256sum --check -
 echo "074e42128c844fd072f503054facea7ac8f4ca67a7c7dfee01aaa0bce5b1cc84  %{PATCH4}" | %{_bindir}/sha256sum --check -
 echo "e7f7d157cd12a3d191c8c49320540912fa5c1bb8431db88a7dd4f85855db151f  %{PATCH5}" | %{_bindir}/sha256sum --check -
+echo "df9574edf2a41d0a64d4ab19a9d31eadd44896484e1b7fa370a270549c4a46d7  %{PATCH6}" | %{_bindir}/sha256sum --check -
 %setup -q -n texinfo-%{version}
 # The production patch updates both configure.ac and its generated configure
 # identically. Preserve the release archive's original generation ordering
@@ -167,6 +173,7 @@ rm -f .daruma-configure-ac.mtime .daruma-configure.mtime
 %patch -P 3 -p1
 %patch -P 4 -p1
 %patch -P 5 -p1
+%patch -P 6 -p1
 
 # Upstream uses bare tar to unpack its non-ASCII test fixtures.
 # Retain the original command and use the declared Daruma archive provider.
@@ -315,6 +322,21 @@ for mode in required omit; do
     grep -F "'\00E5 \0361 \00EA '" "$out.markers"
 done
 cmp daruma-css-required.html.markers daruma-css-omit.html.markers
+
+# Check mapped bytes, combining marks and fallback in every eight-bit table.
+for enc in iso-8859-1 iso-8859-15 iso-8859-2 koi8-r koi8-u; do
+    for mode in required omit; do
+        out="daruma-$enc-$mode.html"
+        TEXINFO_DEV_SOURCE=1 t2a_srcdir="$PWD/tta" t2a_builddir="$PWD/tta" TEXINFO_XS="$mode" \
+            "$PERL" tta/perl/texi2any.pl --html --no-split -c OUTPUT_CHARACTERS=1 \
+                -c "OUTPUT_ENCODING_NAME=$enc" -o "$out" daruma-accents.texi
+        grep -aE '^<ul .*list-style-type:|^<p>ASCII' "$out" > "$out.markers"
+        test "$(wc -l < "$out.markers")" -eq 5
+    done
+    cmp "daruma-$enc-required.html.markers" "daruma-$enc-omit.html.markers"
+done
+"$PERL" -0777 -ne 'die "Latin-1 accent conversion failed\n" unless /Mapped \xe5, \xe9, \xea\. Other &#7869;, a&#818;\./' \
+    daruma-iso-8859-1-required.html.markers
 
 # texindex is a shell wrapper for the AWK implementation.
 # Check every native tool, library and bundle while the build objects exist.

@@ -1,0 +1,11 @@
+--- a/tta/C/main/unicode.c
++++ b/tta/C/main/unicode.c
+@@ -301,6 +301,6 @@
+-              const char *found = (const char *)bsearch (&codepoint,
++              const char *const *found = bsearch (&codepoint,
+                              unicode_to_eight_bit[encoding_index].codepoints,
+                              unicode_to_eight_bit[encoding_index].number,
+                              sizeof (const char *), compare_strings);
+               if (found)
+-                new_eight_bit = strdup (found);
++                new_eight_bit = strdup (*found);
