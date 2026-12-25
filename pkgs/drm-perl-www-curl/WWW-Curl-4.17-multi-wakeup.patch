@@ -1,0 +1,62 @@
+--- a/t/19multi.t
++++ b/t/19multi.t
+@@ -2,7 +2,9 @@
+ 
+ use strict;
+ use warnings;
+-use Test::More tests => 20;
++use Test::More tests => 21;
++use Fcntl qw(:mode F_GETFL O_ACCMODE O_RDONLY O_NONBLOCK);
++use POSIX qw(fstat);
+ use WWW::Curl::Easy;
+ use WWW::Curl::Multi;
+ use File::Temp qw/tempfile/;
+@@ -14,6 +16,28 @@
+ 
+ my $url = $ENV{CURL_TEST_URL} || "http://www.google.com";
+ 
++# Daruma #229. On this libcurl build the Multi handle registers one
++# internal nonblocking read pipe for as long as transfers are active.
++# Identify it without consuming data or filtering the sets passed to select.
++sub internal_read_pipe {
++    my @sets = @_;
++    my @pipes;
++    for my $set (0 .. 2) {
++        for my $fd (@{$sets[$set]}) {
++            my @st = fstat($fd);
++            return unless @st;
++            next if S_ISSOCK($st[2]);
++            return unless $set == 0 && S_ISFIFO($st[2]);
++            open my $dup, '<&', $fd or return;
++            my $flags = fcntl($dup, F_GETFL, 0);
++            return unless defined $flags && ($flags & O_ACCMODE) == O_RDONLY
++                && ($flags & O_NONBLOCK);
++            push @pipes, $fd;
++        }
++    }
++    return @pipes == 1 ? $pipes[0] : undef;
++}
++
+ sub fhbits {
+ 	my $fhlist = shift;
+ 	my $bits = '';
+@@ -59,12 +83,18 @@
+     $curlm->perform;
+     @fds = $curlm->fdset;
+     ok( @{$fds[0]} <= 1 || @{$fds[1]} <= 1, "The read or write fdset contains one or less fd");
++    my $first_pipe = internal_read_pipe(@fds);
+     $curlm->add_handle($curl2);
+     @fds = $curlm->fdset;
+     ok(@{$fds[0]} <= 1 || @{$fds[1]} <= 1, "The read or write fdset still only contains one or less fd");
+     $curlm->perform;
+     @fds = $curlm->fdset;
+-    ok( @{$fds[0]} + @{$fds[1]} <= 2, "The read or write fdset contains two or less fds");
++    my $pipe = internal_read_pipe(@fds);
++    my $same_pipe = defined($first_pipe) && defined($pipe) && $pipe == $first_pipe;
++    # A transport in both sets counts twice, exactly as in the original sum.
++    my $entries = @{$fds[0]} + @{$fds[1]} - ($same_pipe ? 1 : 0);
++    cmp_ok($entries, '<=', 2, "At most two read plus write transport entries");
++    ok($same_pipe, "The same single internal wakeup pipe is in the read set");
+     my $active = 2;
+     while ($active != 0) {
+ 	my $ret = $curlm->perform;

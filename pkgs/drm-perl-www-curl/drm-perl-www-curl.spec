@@ -16,9 +16,9 @@ URL:            https://metacpan.org/dist/WWW-Curl
 Source0:        https://cpan.metacpan.org/authors/id/S/SZ/SZBALINT/WWW-Curl-%{version}.tar.gz
 # Source0 SHA256: 52ffab110e32348d775f241c973eb56f96b08eedbc110d77d257cdb0a24ab7ba
 Source1:        www-curl-check.pl
-# Source1 SHA256: e1bc7477224a62d24f3ad5c0967ad89e7ba740f98349409882ac5b5c51d81fd4
+# Source1 SHA256: cc6f8b91d205a76ff2a2dee8f04a31b7ba2d9e5f7f6ee3e1e05a62f7a07a5ad1
 Source2:        www-curl-loopback.c
-# Source2 SHA256: 452dc4ef119f4558ea62be65bd9b8b139a22923e96e82936e625549c5bfdb01a
+# Source2 SHA256: f5b43a77ed34a9c3b3883f75db4288a39e7723a2c37a8016af20587cf97e6244
 Source3:        www-curl-api.c
 # Source3 SHA256: c450855cc106e1d4cce2fb1b941828c0f0a53051be02609faff54f6c56fed9c5
 Source99:       daruma-dsym-gnu.sh
@@ -27,6 +27,8 @@ Patch0:         WWW-Curl-%{version}-libcurl-handles.patch
 # Patch0 SHA256: 8d569eadbb32e034421a4277050b682b6c5e858da52c721ab2cb659bf432980e
 Patch1:         WWW-Curl-%{version}-api-constants.patch
 # Patch1 SHA256: 9678f4b761a3792c514a538100277124449d5376f3bf87fc1acf271db7a4c8f7
+Patch2:         WWW-Curl-%{version}-multi-wakeup.patch
+# Patch2 SHA256: 447cf4481ac622e1110278c95335dcf03c03953a4e04a9088dbfd5f3ad2f4669
 
 Requires:       drm-perl = 5.44.0-1
 Requires:       drm-curl >= 8.24.0-2
@@ -73,17 +75,21 @@ Matching dSYM, XS, typemap, generated C and constant definitions.
 
 %prep
 echo "52ffab110e32348d775f241c973eb56f96b08eedbc110d77d257cdb0a24ab7ba  %{SOURCE0}" | %{_bindir}/sha256sum --check -
-echo "e1bc7477224a62d24f3ad5c0967ad89e7ba740f98349409882ac5b5c51d81fd4  %{SOURCE1}" | %{_bindir}/sha256sum --check -
-echo "452dc4ef119f4558ea62be65bd9b8b139a22923e96e82936e625549c5bfdb01a  %{SOURCE2}" | %{_bindir}/sha256sum --check -
+echo "cc6f8b91d205a76ff2a2dee8f04a31b7ba2d9e5f7f6ee3e1e05a62f7a07a5ad1  %{SOURCE1}" | %{_bindir}/sha256sum --check -
+echo "f5b43a77ed34a9c3b3883f75db4288a39e7723a2c37a8016af20587cf97e6244  %{SOURCE2}" | %{_bindir}/sha256sum --check -
 echo "c450855cc106e1d4cce2fb1b941828c0f0a53051be02609faff54f6c56fed9c5  %{SOURCE3}" | %{_bindir}/sha256sum --check -
 echo "179e2cb0c89d83236011ae517abed524b1a43062fb3adabc01ab56fc2b95db4e  %{SOURCE99}" | %{_bindir}/sha256sum --check -
 echo "8d569eadbb32e034421a4277050b682b6c5e858da52c721ab2cb659bf432980e  %{PATCH0}" | %{_bindir}/sha256sum --check -
 echo "9678f4b761a3792c514a538100277124449d5376f3bf87fc1acf271db7a4c8f7  %{PATCH1}" | %{_bindir}/sha256sum --check -
+echo "447cf4481ac622e1110278c95335dcf03c03953a4e04a9088dbfd5f3ad2f4669  %{PATCH2}" | %{_bindir}/sha256sum --check -
 %setup -q -n WWW-Curl-%{version}
-# Remove these Daruma patches once upstream supports the public handles,
+# Remove the production patches once upstream supports the public handles,
 # PerlIO and integer constants from current libcurl headers.
 %{__patch} --batch --fuzz=0 -p1 < "%{PATCH0}"
 %{__patch} --batch --fuzz=0 -p1 < "%{PATCH1}"
+# Test only (#229). Keep the original summed transport limit of two.
+# Retire when upstream independently accounts for the native wakeup pipe.
+%{__patch} --batch --fuzz=0 -p1 < "%{PATCH2}"
 
 %build
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin

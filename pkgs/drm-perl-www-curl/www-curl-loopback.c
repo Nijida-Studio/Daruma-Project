@@ -1,4 +1,4 @@
-/* Local test origin for the unchanged WWW::Curl 4.17 suite, ODTS #229.
+/* Local test origin for the WWW::Curl 4.17 HTTP and TLS cases, ODTS #229.
  * SPDX-License-Identifier: Apache-2.0
  *
  * Accept HTTP proxy request syntax, but never forward traffic or resolve

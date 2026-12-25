@@ -1,5 +1,5 @@
-# Daruma #229. Run the upstream tests unmodified, including the cookie and
-# historical TLS cases. No issuer or proxy settings leave this process tree.
+# Daruma #229. Keep the original cookie and TLS cases. The separate Multi
+# test patch accounts for the native wakeup pipe. Trust is process-local.
 # SPDX-License-Identifier: Apache-2.0
 use strict;
 use warnings;
@@ -97,7 +97,7 @@ die "invalid listener\n" unless $port =~ /^\d+$/ && $port > 0 && $port <= 65535;
 $ENV{http_proxy} = $ENV{https_proxy} = $ENV{all_proxy} = "http://127.0.0.1:$port";
 
 # Prove both proxy routes using only numeric loopback URLs before starting
-# the unmodified harness. Vary peer trust and host matching independently.
+# the upstream harness. Vary peer trust and host matching independently.
 sub probe {
     my ($url, $peer, $host, $expected, $reason) = @_;
     my $c = WWW::Curl::Easy->new;
