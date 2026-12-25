@@ -1,0 +1,16 @@
+--- a/tta/C/main/unicode.c
++++ b/tta/C/main/unicode.c
+@@ -292,5 +292,5 @@
+       free (encoded_u8);
+       if (first_char < 127)
+-        xasprintf (&new_eight_bit, "%02lX", first_char);
++        xasprintf (&new_eight_bit, "%02lX", (unsigned long) first_char);
+       else
+         {
+@@ -298,5 +298,5 @@
+           if (first_char <= 0xFFFF)
+             {
+-              xasprintf (&codepoint, "%04lX", first_char);
++              xasprintf (&codepoint, "%04lX", (unsigned long) first_char);
+               const char *found = (const char *)bsearch (&codepoint,
+                              unicode_to_eight_bit[encoding_index].codepoints,

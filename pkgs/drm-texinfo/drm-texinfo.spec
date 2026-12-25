@@ -29,6 +29,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/211
 # ODTS Task: #212
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/212
+# ODTS Task: #213
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/213
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -63,6 +65,9 @@ Patch3:         drm-texinfo-7.3-generated-c-locations.patch
 # Pass a full unsigned long to the CSS escape formatter.
 Patch4:         drm-texinfo-7.3-css-accent-format.patch
 # Patch4 SHA256: 074e42128c844fd072f503054facea7ac8f4ca67a7c7dfee01aaa0bce5b1cc84
+# Pass full unsigned long arguments for both eight-bit accent formats.
+Patch5:         drm-texinfo-7.3-eight-bit-format.patch
+# Patch5 SHA256: e7f7d157cd12a3d191c8c49320540912fa5c1bb8431db88a7dd4f85855db151f
 
 # Match the Daruma Perl ABI used for XS, as in drm-perl-io-tty.
 %global perl_build 5.44.0-1
@@ -146,6 +151,7 @@ echo "f807acc7a1397f13ea9c9bf199269a685bf0c7567a1319421dc61fb22ebec067  %{PATCH1
 echo "ad936b9a9370e4088d484bade564b7a4074ecb0eef6c465cbad8c0bbb075171b  %{PATCH2}" | %{_bindir}/sha256sum --check -
 echo "431250ea5409357ba9fa27f2e42844cfb16053fb8c74d45dc09bf3a9f89496cb  %{PATCH3}" | %{_bindir}/sha256sum --check -
 echo "074e42128c844fd072f503054facea7ac8f4ca67a7c7dfee01aaa0bce5b1cc84  %{PATCH4}" | %{_bindir}/sha256sum --check -
+echo "e7f7d157cd12a3d191c8c49320540912fa5c1bb8431db88a7dd4f85855db151f  %{PATCH5}" | %{_bindir}/sha256sum --check -
 %setup -q -n texinfo-%{version}
 # The production patch updates both configure.ac and its generated configure
 # identically. Preserve the release archive's original generation ordering
@@ -160,6 +166,7 @@ rm -f .daruma-configure-ac.mtime .daruma-configure.mtime
 %patch -P 2 -p1
 %patch -P 3 -p1
 %patch -P 4 -p1
+%patch -P 5 -p1
 
 # Upstream uses bare tar to unpack its non-ASCII test fixtures.
 # Retain the original command and use the declared Daruma archive provider.
