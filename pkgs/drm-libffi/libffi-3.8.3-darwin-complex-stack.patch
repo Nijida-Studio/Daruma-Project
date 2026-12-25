@@ -1,0 +1,23 @@
+--- a/src/aarch64/ffi.c
++++ b/src/aarch64/ffi.c
+@@ -318,10 +318,16 @@
+    experimental GCC Darwin port instead packs them to their natural size;
+    match the compiler ABI used to build libffi so calls and closures remain
+    self-consistent.  */
+-#if defined (__APPLE__) \
+-    && (!defined (__GNUC__) || defined (__clang__))
+-  alignment = FFI_ALIGN (alignment, sizeof (void *));
+-  size = FFI_ALIGN (size, sizeof (void *));
++#if defined (__APPLE__)
++  /* GCC Darwin also uses whole register-sized stack slots for integer
++     complex arguments, even when it packs other non-HFA composites.  */
++# if defined (__GNUC__) && !defined (__clang__)
++  if (ty->type == FFI_TYPE_COMPLEX)
++# endif
++    {
++      alignment = FFI_ALIGN (alignment, sizeof (void *));
++      size = FFI_ALIGN (size, sizeof (void *));
++    }
+ #endif
+ 
+   return allocate_to_stack (state, stack, alignment, size);

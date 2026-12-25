@@ -1,0 +1,11 @@
+--- a/testsuite/libffi.closures/cls_ulong_va.c
++++ b/testsuite/libffi.closures/cls_ulong_va.c
+@@ -40,7 +40,7 @@
+ 			 &ffi_type_ulong, cl_arg_types) == FFI_OK);
+ 
+   CHECK(ffi_prep_closure_loc(pcl, &cif, cls_ret_T_fn, NULL, code)  == FFI_OK);
+-  res = ((((cls_ret_T)code)(67, 4)));
++  res = ((((cls_ret_T)code)(67, (T)4)));
+   /* { dg-output "67: 67 4" } */
+   printf("res: %ld\n", res);
+   /* { dg-output "\nres: 67" } */
