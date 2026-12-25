@@ -21,6 +21,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/196
 # ODTS Task: #197
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/197
+# ODTS Task: #209
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/209
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -32,7 +34,7 @@
 
 Name:           drm-texinfo
 Version:        7.3
-Release:        5
+Release:        6
 Summary:        GNU documentation system and Info utilities
 License:        GPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/texinfo/
@@ -205,6 +207,11 @@ find tta/perl/XSTexinfo -type f -name '*.xs' -print > .daruma-texinfo-xs
 test -s .daruma-texinfo-xs
 %{__tar} -cf .daruma-texinfo-xs.tar -T .daruma-texinfo-xs
 %{__tar} -xf .daruma-texinfo-xs.tar -C "%{buildroot}%{debug_path}/source"
+
+# The generated gnulib casing table maps data back to its shipped gperf input.
+casing_table=tta/gnulib/lib/unicase/special-casing-table.gperf
+%{_bindir}/install -m 0644 "$casing_table" "%{buildroot}%{debug_path}/source/$casing_table"
+%{_bindir}/cmp "$casing_table" "%{buildroot}%{debug_path}/source/$casing_table"
 
 %check
 %{texinfo_env}
