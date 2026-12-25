@@ -25,6 +25,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/209
 # ODTS Task: #210
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/210
+# ODTS Task: #211
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/211
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -36,7 +38,7 @@
 
 Name:           drm-texinfo
 Version:        7.3
-Release:        6
+Release:        7
 Summary:        GNU documentation system and Info utilities
 License:        GPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/texinfo/
@@ -101,7 +103,8 @@ BuildRequires:  drm-gcc >= 16.2.0
 
 # Use the same native environment for configure, install and the test suite.
 %define texinfo_env \
-export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" \
+export PATH="$PWD/.daruma-tools:%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" \
+test "$(readlink "$(command -v tar)")" = "%{__tar}" \
 unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS LIBS CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH \
 unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH \
 unset PERL5LIB PERL5OPT PERL_LOCAL_LIB_ROOT PERL_MM_OPT PERL_MB_OPT PERL_HASH_SEED PERL_PERTURB_KEYS \
@@ -151,6 +154,11 @@ rm -f .daruma-configure-ac.mtime .daruma-configure.mtime
 %patch -P 2 -p1
 %patch -P 3 -p1
 
+# Upstream uses bare tar to unpack its non-ASCII test fixtures.
+# Retain the original command and use the declared Daruma archive provider.
+%{_bindir}/mkdir .daruma-tools
+%{_bindir}/ln -s "%{__tar}" .daruma-tools/tar
+
 %build
 %{texinfo_env}
 export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64 -std=gnu17"
@@ -164,7 +172,7 @@ export PERL_EXT_LDFLAGS="$LDFLAGS"
 test "$(command -v perl)" = "%{_bindir}/perl"
 "$PERL" -V:version -V:archname -V:cc -V:dlext
 test "$("$PERL" -MConfig -e 'print $Config{dlext}')" = bundle
-"%{_bindir}/rpm" -qf "%{_bindir}/perl" "%{_bindir}/msgfmt" "%{_libdir}/libncursesw.dylib" \
+"%{_bindir}/rpm" -qf "%{_bindir}/perl" "%{__tar}" "%{_bindir}/msgfmt" "%{_libdir}/libncursesw.dylib" \
     "%{_includedir}/unitypes.h" "%{_libdir}/libunistring.dylib" "%{_bindir}/awk"
 
 test "$(%{_bindir}/uname -m)" = arm64
