@@ -11,6 +11,8 @@
 # ODTS Project Information:
 # ODTS Task: #187
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/187
+# ODTS Task: #190
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/190
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -36,6 +38,9 @@ Patch0:         drm-texinfo-7.3-prefer-ncursesw.patch
 # Pass a full unsigned long to both variadic Unicode escape formats on arm64.
 Patch1:         drm-texinfo-7.3-unicode-format.patch
 # Patch1 SHA256: f807acc7a1397f13ea9c9bf199269a685bf0c7567a1319421dc61fb22ebec067
+# Match the documented U+FFFF boundary for pure Perl HTML identifiers.
+Patch2:         drm-texinfo-7.3-perl-identifier-boundary.patch
+# Patch2 SHA256: ad936b9a9370e4088d484bade564b7a4074ecb0eef6c465cbad8c0bbb075171b
 
 Requires:       daruma-skeleton
 Requires:       daruma-base-system
@@ -82,6 +87,7 @@ printf '%%s  %%s\n' 51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164
 printf '%%s  %%s\n' 179e2cb0c89d83236011ae517abed524b1a43062fb3adabc01ab56fc2b95db4e "%{SOURCE99}" | /usr/bin/shasum -a 256 -c -
 printf '%%s  %%s\n' 0388dc8d7a7df93094d1c107ed9cfe66166a2e018ea4c2582bc93da2d2ce4f4a "%{PATCH0}" | /usr/bin/shasum -a 256 -c -
 echo "f807acc7a1397f13ea9c9bf199269a685bf0c7567a1319421dc61fb22ebec067  %{PATCH1}" | %{_bindir}/sha256sum --check -
+echo "ad936b9a9370e4088d484bade564b7a4074ecb0eef6c465cbad8c0bbb075171b  %{PATCH2}" | %{_bindir}/sha256sum --check -
 %setup -q -n texinfo-%{version}
 # The production patch updates both configure.ac and its generated configure
 # identically. Preserve the release archive's original generation ordering
@@ -93,6 +99,7 @@ touch -r .daruma-configure-ac.mtime configure.ac
 touch -r .daruma-configure.mtime configure
 rm -f .daruma-configure-ac.mtime .daruma-configure.mtime
 %patch -P 1 -p1
+%patch -P 2 -p1
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"

@@ -1,0 +1,11 @@
+--- a/tta/perl/Texinfo/Convert/NodeNameNormalization.pm
++++ b/tta/perl/Texinfo/Convert/NodeNameNormalization.pm
+@@ -163,7 +163,7 @@
+   if (exists($Texinfo::UnicodeData::unicode_simple_character_map{$char})) {
+     return '_' . lc($Texinfo::UnicodeData::unicode_simple_character_map{$char});
+   } else {
+-    if (ord($char) <= hex(0xFFFF)) {
++    if (ord($char) <= 0xFFFF) {
+       return '_' . lc(sprintf("%04x",ord($char)));
+     } else {
+       return '__' . lc(sprintf("%06x",ord($char)));
