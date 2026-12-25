@@ -9,7 +9,7 @@
 
 Name:           drm-perl-www-curl
 Version:        4.17
-Release:        1
+Release:        2
 Summary:        Native libcurl bindings for Daruma Perl
 License:        MIT
 URL:            https://metacpan.org/dist/WWW-Curl
@@ -57,8 +57,8 @@ Provides:       perl(WWW::Curl::Multi)
 Provides:       perl(WWW::Curl::Share)
 
 %global perlbin /opt/daruma.opt/perl/bin/perl
-%global vendor /opt/daruma.opt/perl/vendor
-%global vendorarch %{vendor}/lib/vendor_perl/5.44.0/darwin-thread-multi-2level
+%global perl_vendor_root /opt/daruma.opt/perl/vendor
+%global perl_vendor_arch %{perl_vendor_root}/lib/vendor_perl/5.44.0/darwin-thread-multi-2level
 %global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
 
 %description
@@ -101,7 +101,7 @@ mkdir -p "$HOME" "$TMPDIR"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 test -d "$SDKROOT"
 export CURL_CONFIG="%{_bindir}/curl-config"
-test "$(%{perlbin} -MConfig -e 'print $Config{vendorarchexp}')" = "%{vendorarch}"
+test "$(%{perlbin} -MConfig -e 'print $Config{vendorarchexp}')" = "%{perl_vendor_arch}"
 test "$(%{perlbin} -MConfig -e 'print $Config{cc}')" = "$CC"
 # #166 owns the general cpp provider. This wrapper is private to this build.
 export WWW_CURL_CPP="$TMPDIR/cpp-16-sdk"
@@ -144,14 +144,14 @@ test -d "$SDKROOT"
 %{__make} install DESTDIR="%{buildroot}"
 install -d "%{buildroot}%{_defaultlicensedir}/%{name}"
 install -m 0644 LICENSE "%{buildroot}%{_defaultlicensedir}/%{name}/"
-/bin/sh "%{SOURCE99}" "%{buildroot}" "%{vendor}" "%{debug_path}"
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{perl_vendor_root}" "%{debug_path}"
 install -m 0644 Curl.xs typemap "%{buildroot}%{debug_path}/source/"
 for src in Curl.c curlopt-constants.c Curl.xs typemap; do
     test -s "%{buildroot}%{debug_path}/source/$src"
 done
 # Strip the object map only after dsymutil has used it. Record the
 # installed XS path in the relocation metadata.
-xs="%{vendorarch}/auto/WWW/Curl/Curl.bundle"
+xs="%{perl_vendor_arch}/auto/WWW/Curl/Curl.bundle"
 dsym="%{buildroot}%{debug_path}/symbols/Curl.bundle.dSYM"
 /usr/bin/strip -S -o "$TMPDIR/Curl.bundle" "%{buildroot}$xs"
 install -m 0555 "$TMPDIR/Curl.bundle" "%{buildroot}$xs"
@@ -185,7 +185,7 @@ mkdir -p "$HOME" "$TMPDIR"
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 test -d "$SDKROOT"
-bundle="%{buildroot}%{vendorarch}/auto/WWW/Curl/Curl.bundle"
+bundle="%{buildroot}%{perl_vendor_arch}/auto/WWW/Curl/Curl.bundle"
 /usr/bin/otool -L "$bundle" > "$TMPDIR/linkage"
 cat "$TMPDIR/linkage"
 awk 'NR > 1 { if ($1 == "/usr/local/lib/libcurl.4.dylib") found=1;
@@ -196,16 +196,16 @@ awk 'NR > 1 { if ($1 == "/usr/local/lib/libcurl.4.dylib") found=1;
 "$CC" -std=c17 -O2 -Werror -isysroot "$SDKROOT" -I%{_includedir} -L%{_libdir} \
     "%{SOURCE3}" -lcurl -o "$TMPDIR/api"
 # Probe the final stripped XS and vendor files. MakeMaker tests its own blib.
-%{perlbin} -I"%{buildroot}%{vendorarch}" "%{SOURCE1}" "$TMPDIR/loopback" "$TMPDIR/api" \
+%{perlbin} -I"%{buildroot}%{perl_vendor_arch}" "%{SOURCE1}" "$TMPDIR/loopback" "$TMPDIR/api" \
     "$bundle" "%{__make}" test TEST_VERBOSE=1
 
 %files
 %defattr(-,root,wheel,-)
 %license %{_defaultlicensedir}/%{name}/
-%{vendorarch}/WWW/Curl.pm
-%{vendorarch}/WWW/Curl/
-%{vendorarch}/auto/WWW/Curl/
-%{vendor}/man/man3/WWW::Curl.3*
+%{perl_vendor_arch}/WWW/Curl.pm
+%{perl_vendor_arch}/WWW/Curl/
+%{perl_vendor_arch}/auto/WWW/Curl/
+%{perl_vendor_root}/man/man3/WWW::Curl.3*
 
 %files debug
 %defattr(-,root,wheel,-)
