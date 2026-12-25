@@ -1,0 +1,22 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -210,7 +210,7 @@
+ # rather ncurses.  So we check for it.
+ TERMLIBS=
+ # Check for termlib before termcap because Solaris termcap needs libucb.
+-TERMLIB_VARIANTS="tinfo tinfow ncurses ncursesw curses termlib termcap terminfo"
++TERMLIB_VARIANTS="ncursesw tinfo tinfow ncurses curses termlib termcap terminfo"
+ for termlib in ${TERMLIB_VARIANTS}; do
+   AC_CHECK_LIB(${termlib}, tgetent,
+      [TERMLIBS="${TERMLIBS} -l${termlib}"; break])
+--- a/configure
++++ b/configure
+@@ -40324,7 +40324,7 @@
+ # rather ncurses.  So we check for it.
+ TERMLIBS=
+ # Check for termlib before termcap because Solaris termcap needs libucb.
+-TERMLIB_VARIANTS="tinfo tinfow ncurses ncursesw curses termlib termcap terminfo"
++TERMLIB_VARIANTS="ncursesw tinfo tinfow ncurses curses termlib termcap terminfo"
+ for termlib in ${TERMLIB_VARIANTS}; do
+   as_ac_Lib=`printf "%s\n" "ac_cv_lib_${termlib}""_tgetent" | sed "$as_sed_sh"`
+ { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for tgetent in -l${termlib}" >&5

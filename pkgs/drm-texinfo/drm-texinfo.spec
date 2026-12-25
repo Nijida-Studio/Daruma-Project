@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #180
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/98
 # ODTS Task: #104
@@ -18,16 +20,32 @@
 
 Name:           drm-texinfo
 Version:        7.3
-Release:        4
+Release:        5
 Summary:        GNU documentation system and Info utilities
 License:        GPL-3.0-or-later AND GFDL-1.3-no-invariants-or-later
 URL:            https://www.gnu.org/software/texinfo/
 Source0:        https://ftp.gnu.org/gnu/texinfo/texinfo-%{version}.tar.xz
 # Source0 SHA256: 51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e
+Source99:       daruma-dsym-gnu.sh
+# Source99 SHA256: 179e2cb0c89d83236011ae517abed524b1a43062fb3adabc01ab56fc2b95db4e
+# Prefer Daruma wide ncurses before the Apple SDK fallback; production configure only.
+Patch0:         drm-texinfo-7.3-prefer-ncursesw.patch
+# Patch0 SHA256: 0388dc8d7a7df93094d1c107ed9cfe66166a2e018ea4c2582bc93da2d2ce4f4a
 
 Requires:       daruma-skeleton
 Requires:       daruma-base-system
+Requires:       drm-perl
+Requires:       drm-gettext
+Requires:       drm-libiconv
+Requires:       drm-ncurses
 BuildRequires:  daruma-base-system
+BuildRequires:  daruma-rpm-config
+BuildRequires:  drm-perl
+BuildRequires:  drm-perl-devel
+BuildRequires:  drm-gettext
+BuildRequires:  drm-gettext-devel
+BuildRequires:  drm-libiconv-devel
+BuildRequires:  drm-ncurses-devel
 BuildRequires:  %{__make}
 BuildRequires:  %{__xz}
 BuildRequires:  %{__tar}
@@ -36,17 +54,30 @@ Provides:       %{_bindir}/makeinfo
 
 BuildRequires:  drm-gcc >= 16.2.0
 
+%global debug_path %{_usrsrc}/debug/%{name}-%{version}-%{release}
+
 %description
 GNU Texinfo converts documentation into Info, HTML and other formats.
 It provides makeinfo (texi2any), the standalone Info reader, install-info,
 and related tools required by GNU software builds.
 
-Stage 3 temporarily uses the macOS Perl interpreter and SDK curses
-library. Native language support is deferred until Daruma gettext is
-available; Perl XS acceleration is left enabled where supported.
+Native Daruma Perl, wide ncurses and Gettext provide the terminal and
+native-language capabilities. Perl XS acceleration is detected and tested.
+
+%package debug
+Summary:        Mach-O symbols and matching sources for %{name}
+Requires:       %{name} = %{version}-%{release}
+AutoReqProv:    no
+
+%description debug
+Matching dSYM bundles and sources for native Texinfo programs and XS modules.
 
 %prep
+printf '%%s  %%s\n' 51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e "%{SOURCE0}" | /usr/bin/shasum -a 256 -c -
+printf '%%s  %%s\n' 179e2cb0c89d83236011ae517abed524b1a43062fb3adabc01ab56fc2b95db4e "%{SOURCE99}" | /usr/bin/shasum -a 256 -c -
+printf '%%s  %%s\n' 0388dc8d7a7df93094d1c107ed9cfe66166a2e018ea4c2582bc93da2d2ce4f4a "%{PATCH0}" | /usr/bin/shasum -a 256 -c -
 %setup -q -n texinfo-%{version}
+%patch -P 0 -p1
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -55,13 +86,20 @@ unset PKG_CONFIG_PATH PKG_CONFIG_SYSROOT_DIR
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 # ODTS #98, #104: use the installed Daruma compiler configuration.
 %{daruma_compilers}
-export PERL=/usr/bin/perl
+export PERL="%{_bindir}/perl"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export CFLAGS="-O2 -arch arm64 -std=gnu17"
-export CXXFLAGS="-O2 -arch arm64 -std=gnu++17"
-export CPPFLAGS="-I%{_includedir}"
+export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64 -std=gnu17"
+export CXXFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64 -std=gnu++17"
+export CPPFLAGS="-I%{_includedir}/ncursesw -I%{_includedir}"
 export LDFLAGS="-L%{_libdir} -arch arm64"
 export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
+# XS flags inherit Daruma compiler and debug source mapping, not host Perl.
+export PERL_EXT_CFLAGS="$CFLAGS"
+export PERL_EXT_CPPFLAGS="$CPPFLAGS"
+export PERL_EXT_LDFLAGS="$LDFLAGS"
+test "$(command -v perl)" = "%{_bindir}/perl"
+"$PERL" -V:version -V:archname -V:cc
+"%{_bindir}/rpm" -qf "%{_bindir}/perl" "%{_bindir}/msgfmt" "%{_libdir}/libncursesw.dylib"
 
 test "$(/usr/bin/uname -m)" = arm64
 
@@ -73,16 +111,17 @@ test "$(/usr/bin/uname -m)" = arm64
     --mandir="%{_mandir}" \
     --infodir="%{_datadir}/info" \
     --docdir="%{_defaultdocdir}/packages/%{name}" \
-    --disable-nls \
-    --disable-install-warnings
+    --with-libintl-prefix="%{_prefix}" \
+    --with-libiconv-prefix="%{_prefix}" \
+    --enable-nls
 
-%{__make}
+%{__make} -j4
 
 %install
 %{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export PERL=/usr/bin/perl
+export PERL="%{_bindir}/perl"
 %{__make} install DESTDIR="%{buildroot}"
 
 # Info's shared index must not be owned or overwritten by this package.
@@ -108,11 +147,13 @@ if [ -d "%{buildroot}%{_datadir}/locale" ]; then
         | sed 's|^%{buildroot}||' >> texinfo-extra.files
 fi
 
+/bin/sh "%{SOURCE99}" "%{buildroot}" "%{_prefix}" "%{debug_path}"
+
 %check
 %{daruma_compilers}
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-export PERL=/usr/bin/perl
+export PERL="%{_bindir}/perl"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
 %{__make} check
 
@@ -129,6 +170,9 @@ for program in info install-info; do
     fi
 done
 test -x "%{buildroot}%{_bindir}/makeinfo"
+/usr/bin/head -n 1 "%{buildroot}%{_bindir}/texi2any" | /usr/bin/grep -F "%{_bindir}/perl"
+/usr/bin/otool -L "%{buildroot}%{_bindir}/info" | /usr/bin/grep -F "%{_libdir}/libncursesw"
+/usr/bin/otool -L "%{buildroot}%{_bindir}/install-info" | /usr/bin/grep -F "%{_libdir}/libintl"
 test -x "%{buildroot}%{_bindir}/texindex"
 
 %files -f texinfo-extra.files
@@ -159,3 +203,7 @@ test -x "%{buildroot}%{_bindir}/texindex"
 %doc %{_defaultdocdir}/packages/%{name}/
 %dir %{_defaultlicensedir}/%{name}
 %license %{_defaultlicensedir}/%{name}/COPYING
+
+%files debug
+%defattr(-,root,wheel,-)
+%{debug_path}
