@@ -60,6 +60,8 @@ Requires:       drm-libunistring
 Requires:       drm-gawk
 Requires:       drm-coreutils
 Requires:       drm-grep
+# Both info and install-info call gzip for the packaged compressed manuals.
+Requires:       drm-gzip
 Requires:       drm-sed
 Requires:       drm-gettext
 Requires:       drm-libiconv
