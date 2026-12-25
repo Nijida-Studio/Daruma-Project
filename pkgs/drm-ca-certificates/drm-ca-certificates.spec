@@ -80,7 +80,7 @@ test "$(grep -c '^-----END CERTIFICATE-----$' "$bundle")" = 113
 if grep -q 'PRIVATE KEY-----' "$bundle"; then exit 1; fi
 mkdir -p root-check
 # Split only public certificates and verify every upstream fingerprint.
-awk '/^# Fingerprint \\(SHA-256\\): / {fp=$NF} /^-----BEGIN CERTIFICATE-----$/ {n++; f=sprintf("root-check/%%03d.pem",n); print fp > (f ".fingerprint"); active=1} active {print > f} /^-----END CERTIFICATE-----$/ {close(f); active=0}' "$bundle"
+awk 'index($0, "# Fingerprint (SHA-256): ")==1 {fp=$NF} /^-----BEGIN CERTIFICATE-----$/ {n++; f=sprintf("root-check/%%03d.pem",n); print fp > (f ".fingerprint"); active=1} active {print > f} /^-----END CERTIFICATE-----$/ {close(f); active=0}' "$bundle"
 count=0
 for cert in root-check/*.pem; do
   fp=$(openssl x509 -in "$cert" -noout -fingerprint -sha256 | cut -d= -f2)
