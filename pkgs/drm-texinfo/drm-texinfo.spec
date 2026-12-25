@@ -17,6 +17,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/188
 # ODTS Task: #189
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/189
+# ODTS Task: #196
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/196
 # ODTS Task: #180
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/180
 # ODTS Task: #98
@@ -98,6 +100,9 @@ export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)" \
 export PERL="%{_bindir}/perl" \
 export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
 
+# Use the native Perl module suffix after the standard RPM .la cleanup.
+%define texinfo_make %{__make} XSLIBS_LDFLAGS='-avoid-version -module -shrext .bundle $(perl_conf_LIB_LDFLAGS)'
+
 %description
 GNU Texinfo converts documentation into Info, HTML and other formats.
 It provides makeinfo (texi2any), the standalone Info reader, install-info,
@@ -144,7 +149,8 @@ export PERL_EXT_CFLAGS="$CFLAGS"
 export PERL_EXT_CPPFLAGS="$CPPFLAGS"
 export PERL_EXT_LDFLAGS="$LDFLAGS"
 test "$(command -v perl)" = "%{_bindir}/perl"
-"$PERL" -V:version -V:archname -V:cc
+"$PERL" -V:version -V:archname -V:cc -V:dlext
+test "$("$PERL" -MConfig -e 'print $Config{dlext}')" = bundle
 "%{_bindir}/rpm" -qf "%{_bindir}/perl" "%{_bindir}/msgfmt" "%{_libdir}/libncursesw.dylib" \
     "%{_includedir}/unitypes.h" "%{_libdir}/libunistring.dylib" "%{_bindir}/awk"
 
@@ -162,11 +168,11 @@ test "$(%{_bindir}/uname -m)" = arm64
     --with-libiconv-prefix="%{_prefix}" \
     --enable-nls
 
-%{__make} -j4
+%{texinfo_make} -j4
 
 %install
 %{texinfo_env}
-%{__make} install DESTDIR="%{buildroot}"
+%{texinfo_make} install DESTDIR="%{buildroot}"
 
 # Info's shared index must not be owned or overwritten by this package.
 rm -f "%{buildroot}%{_datadir}/info/dir"
@@ -179,7 +185,7 @@ rm -f "%{buildroot}%{_datadir}/info/dir"
     "%{buildroot}%{_defaultlicensedir}/%{name}/"
 
 # Require native XS and both application and document translations.
-test -f "%{buildroot}%{_libdir}/texi2any/XS_extension/Parsetexi.so"
+test -f "%{buildroot}%{_libdir}/texi2any/XS_extension/Parsetexi.bundle"
 test -f "%{buildroot}%{_libdir}/texi2any/lib/libtexinfo.1.dylib"
 test -f "%{buildroot}%{_datadir}/locale/de/LC_MESSAGES/texinfo.mo"
 test -f "%{buildroot}%{_datadir}/locale/de/LC_MESSAGES/texinfo_document.mo"
@@ -198,7 +204,22 @@ test -s .daruma-texinfo-xs
 
 %check
 %{texinfo_env}
-%{__make} check
+%{texinfo_make} check
+
+# Check the same bare-name lookup used by Texinfo::XSLoader without .la files.
+xsdir="%{buildroot}%{_libdir}/texi2any/XS_extension"
+"$PERL" -MDynaLoader -e '
+    my $dir = shift;
+    local @DynaLoader::dl_library_path = ($dir);
+    die "expected twelve XS bundles\n" unless @ARGV == 12;
+    for my $file (@ARGV) {
+        (my $module = $file) =~ s{.*/}{};
+        $module =~ s/\.bundle$// or die "unexpected suffix: $file\n";
+        my ($found) = DynaLoader::dl_findfile($module);
+        die "cannot resolve $module in $dir\n" unless defined($found) && $found eq $file;
+        print "$module => $found\n";
+    }
+' "$xsdir" "$xsdir"/*.bundle
 
 # Exercise both identifier implementations after the original suite (#187, #190).
 # Use the in-tree converter so an installed older version cannot satisfy the check.
@@ -223,7 +244,7 @@ done
 # texindex is a shell wrapper for the AWK implementation.
 # Check every native tool, library and bundle while the build objects exist.
 find "%{buildroot}%{_libdir}/texi2any" -type f \
-    \( -name '*.dylib' -o -name '*.so' \) > .daruma-texinfo-native
+    \( -name '*.dylib' -o -name '*.so' -o -name '*.bundle' \) > .daruma-texinfo-native
 test -s .daruma-texinfo-native
 printf '%%s\n' "%{buildroot}%{_bindir}/info" "%{buildroot}%{_bindir}/install-info" >> .daruma-texinfo-native
 while IFS= read -r binary; do
