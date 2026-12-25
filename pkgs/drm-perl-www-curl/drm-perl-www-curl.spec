@@ -114,10 +114,17 @@ END_CPP
 chmod 0700 "$WWW_CURL_CPP"
 # The distribution intentionally exposes historic, deprecated curl options.
 # Keep those diagnostics visible and reject all other compiler warnings.
-map="$(pwd -P)=%{debug_path}/source"
+# GCC and the assembler can use different spellings of a symlinked root.
+map="$PWD=%{debug_path}/source"
+debug_flags="-Wa,-fdebug-prefix-map=$map -fdebug-prefix-map=$map"
+if test "$PWD" != "$(pwd -P)"; then
+    map="$(pwd -P)=%{debug_path}/source"
+    debug_flags="$debug_flags -Wa,-fdebug-prefix-map=$map -fdebug-prefix-map=$map"
+fi
 %{perlbin} -I. Makefile.PL "%{_includedir}" INSTALLDIRS=vendor NO_PACKLIST=1 NO_PERLLOCAL=1 \
-    OPTIMIZE="-O2 -g -gdwarf-4 -Werror -Wno-error=deprecated-declarations -Wa,-fdebug-prefix-map=$map -fdebug-prefix-map=$map"
-%{__make} -j4
+    OPTIMIZE="-O2 -g -gdwarf-4 -Werror -Wno-error=deprecated-declarations $debug_flags"
+# Keep the UUID independent of the object timestamp and build tree.
+%{__make} -j4 OTHERLDFLAGS="-Wl,-oso_prefix,.,-reproducible"
 
 %install
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
@@ -135,6 +142,32 @@ install -m 0644 LICENSE "%{buildroot}%{_defaultlicensedir}/%{name}/"
 install -m 0644 Curl.xs typemap "%{buildroot}%{debug_path}/source/"
 for src in Curl.c curlopt-constants.c Curl.xs typemap; do
     test -s "%{buildroot}%{debug_path}/source/$src"
+done
+# Strip the object map only after dsymutil has used it. Record the
+# installed XS path in the relocation metadata.
+xs="%{vendorarch}/auto/WWW/Curl/Curl.bundle"
+dsym="%{buildroot}%{debug_path}/symbols/Curl.bundle.dSYM"
+/usr/bin/strip -S -o "$TMPDIR/Curl.bundle" "%{buildroot}$xs"
+install -m 0555 "$TMPDIR/Curl.bundle" "%{buildroot}$xs"
+for yaml in "$dsym"/Contents/Resources/Relocations/*/Curl.bundle.yml; do
+    test -f "$yaml" || continue
+    awk -v file="$xs" '
+        /^binary-path:/ && index($0, file) {
+            $0 = "binary-path:     \047" file "\047"
+            seen++
+        }
+        { print }
+        END { exit (seen != 1) }
+    ' "$yaml" > "$TMPDIR/relocations.yml"
+    install -m 0644 "$TMPDIR/relocations.yml" "$yaml"
+done
+/usr/bin/codesign --verify "%{buildroot}$xs"
+/usr/bin/dwarfdump --uuid "%{buildroot}$xs" "$dsym" > "$TMPDIR/uuids"
+cat "$TMPDIR/uuids"
+awk 'NR == 1 { uuid = $2 } END { exit (NR != 2 || !uuid || $2 != uuid) }' "$TMPDIR/uuids"
+/usr/bin/dwarfdump --debug-info "$dsym" > "$TMPDIR/dwarf-info"
+for src in Curl.c Curl.xs curlopt-constants.c; do
+    grep -Fq "\"%{debug_path}/source/$src\"" "$TMPDIR/dwarf-info"
 done
 
 %check
@@ -156,8 +189,9 @@ awk 'NR > 1 { if ($1 == "/usr/local/lib/libcurl.4.dylib") found=1;
     "%{SOURCE2}" -lssl -lcrypto -o "$TMPDIR/loopback"
 "$CC" -std=c17 -O2 -Werror -isysroot "$SDKROOT" -I%{_includedir} -L%{_libdir} \
     "%{SOURCE3}" -lcurl -o "$TMPDIR/api"
-%{perlbin} -Iblib/arch -Iblib/lib "%{SOURCE1}" "$TMPDIR/loopback" "$TMPDIR/api" \
-    "$PWD/blib/arch/auto/WWW/Curl/Curl.bundle" "%{__make}" test TEST_VERBOSE=1
+# Probe the final stripped XS and vendor files. MakeMaker tests its own blib.
+%{perlbin} -I"%{buildroot}%{vendorarch}" "%{SOURCE1}" "$TMPDIR/loopback" "$TMPDIR/api" \
+    "$bundle" "%{__make}" test TEST_VERBOSE=1
 
 %files
 %defattr(-,root,wheel,-)
