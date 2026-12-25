@@ -77,7 +77,15 @@ printf '%%s  %%s\n' 51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164
 printf '%%s  %%s\n' 179e2cb0c89d83236011ae517abed524b1a43062fb3adabc01ab56fc2b95db4e "%{SOURCE99}" | /usr/bin/shasum -a 256 -c -
 printf '%%s  %%s\n' 0388dc8d7a7df93094d1c107ed9cfe66166a2e018ea4c2582bc93da2d2ce4f4a "%{PATCH0}" | /usr/bin/shasum -a 256 -c -
 %setup -q -n texinfo-%{version}
+# The production patch updates both configure.ac and its generated configure
+# identically. Preserve the release archive's original generation ordering
+# so make does not unnecessarily invoke the older Automake 1.18 maintainer tools.
+touch -r configure.ac .daruma-configure-ac.mtime
+touch -r configure .daruma-configure.mtime
 %patch -P 0 -p1
+touch -r .daruma-configure-ac.mtime configure.ac
+touch -r .daruma-configure.mtime configure
+rm -f .daruma-configure-ac.mtime .daruma-configure.mtime
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
