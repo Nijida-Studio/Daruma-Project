@@ -9,7 +9,7 @@
 
 Name:           drm-curl
 Version:        8.24.0
-Release:        1
+Release:        2
 Summary:        Native curl CLI and libcurl for Daruma (bootstrap)
 License:        curl
 URL:            https://curl.se/
@@ -116,7 +116,7 @@ lib="%{buildroot}%{_libdir}/libcurl.4.dylib"
 for f in "$binary" "$lib"; do
  test "$(/usr/bin/lipo -archs "$f")" = arm64
  /usr/bin/otool -L "$f"
- if /usr/bin/otool -L "$f" | grep -Eq '/opt/homebrew/|/rpm/build/BUILD/'; then exit 1; fi
+ if /usr/bin/otool -L "$f" | /usr/bin/tail -n +2 | grep -Eq '/opt/homebrew/|/rpm/build/BUILD/'; then exit 1; fi
 done
 export DYLD_LIBRARY_PATH="%{buildroot}%{_libdir}"
 "$binary" --version
@@ -151,6 +151,8 @@ unset DYLD_LIBRARY_PATH
 %{_includedir}/curl/
 %{_libdir}/pkgconfig/libcurl.pc
 %{_mandir}/man1/curl-config.1*
+%{_datadir}/aclocal/libcurl.m4
+%{_mandir}/man3/CURL*.3*
 %{_mandir}/man3/curl*.3*
 %{_mandir}/man3/libcurl*.3*
 
