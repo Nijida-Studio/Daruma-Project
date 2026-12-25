@@ -9,6 +9,8 @@
 #
 # -----------------------------------------------------------------------------
 # ODTS Project Information:
+# ODTS Task: #238
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/238
 # ODTS Task: #236
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/236
 # ODTS Task: #141
@@ -20,7 +22,7 @@
 
 Name:           daruma-build-system
 Version:        0.1.0
-Release:        5
+Release:        6
 Summary:        Daruma build system helpers
 License:        Apache-2.0
 BuildArch:      noarch
@@ -68,14 +70,17 @@ WORKSPACE=""
 lock_dir=""
 staged_spec=""
 build_tmp=""
+snapshot_dir=""
+auto_workspace=0
 
 usage() {
-    echo "usage: dbs {build [-d NAME|--build-dir NAME] [-c] <specfile>|clean-build [-d NAME|--build-dir NAME]|help}"
+    echo "usage: dbs {build [-d NAME|--build-dir NAME] [-c] <specfile>|clean-build {-d NAME|--build-dir NAME}|help}"
     echo "  build produces binary RPMs in RPMS/ and a source RPM in SRPMS/."
     echo "  build NAME        Build SPECS/NAME.spec directly."
     echo "  build -c NAME     Copy from the current directory first."
     echo "  build PATH        Copy an explicitly specified path first."
-    echo "  -d NAME           Use a private named workspace; sources are shared."
+    echo "  Default           Derive a private workspace from SPEC Name-Version."
+    echo "  -d NAME           Override the workspace name; sources are shared."
     echo "Documentation: $DARUMA_DOC"
 }
 
@@ -89,7 +94,7 @@ require_dir() {
 set_workspace() {
     [ -z "$WORKSPACE" ] || fail "Specify the workspace only once."
     case "$1" in
-        ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) fail "Invalid workspace name: $1" ;;
+        ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._+~^-]*) fail "Invalid workspace name: $1" ;;
     esac
     WORKSPACE="$1"
 }
@@ -97,6 +102,7 @@ set_workspace() {
 cleanup() {
     if [ -n "$staged_spec" ]; then rm -f "$staged_spec"; fi
     if [ -n "$build_tmp" ]; then rm -rf "$build_tmp"; fi
+    if [ -n "$snapshot_dir" ]; then rm -rf "$snapshot_dir"; fi
     if [ -n "$lock_dir" ]; then rmdir "$lock_dir" || true; fi
 }
 trap cleanup EXIT
@@ -135,6 +141,16 @@ select_workspace() {
     require_dir "$DARUMA_TMP"
 }
 
+# Query the actual main source package, not subpackages or the filename.
+# Parse a private snapshot so the SPEC selected for the build cannot change
+# between metadata extraction and staging. The staged identity is checked
+# again with the actual workspace macros before invoking rpmbuild.
+spec_identity() {
+    LC_ALL=C "%{_bindir}/rpmspec" --define "_topdir $2" \
+        --define "_sourcedir $DARUMA_SOURCES" \
+        -q --srpm --queryformat '%%{NAME}-%%{VERSION}\n' "$1"
+}
+
 stage_spec() {
     source_spec="$1"
     [ -f "$source_spec" ] && [ -r "$source_spec" ] || fail "Cannot read SPEC file: $source_spec"
@@ -170,6 +186,23 @@ case "${1:-}" in
       *.spec) ;;
       *) name="$name.spec" ;;
     esac
+    if [ -z "$WORKSPACE" ]; then
+        auto_workspace=1
+        if [ "$copy" = 1 ]; then
+            case "$spec" in /*) ;; *) spec="$PWD/$spec" ;; esac
+            if [ ! -f "$spec" ]; then case "$spec" in *.spec) ;; *) spec="$spec.spec" ;; esac; fi
+        else
+            spec="$DARUMA_ROOT/SPECS/$name"
+        fi
+        [ -f "$spec" ] && [ -r "$spec" ] || fail "Cannot read SPEC file: $spec"
+        require_dir "$DARUMA_DEFAULT_TMP"
+        snapshot_dir=$(mktemp -d "$DARUMA_DEFAULT_TMP/dbs-spec.XXXXXXXX")
+        cp "$spec" "$snapshot_dir/$name"
+        spec="$snapshot_dir/$name"
+        automatic_name=$(spec_identity "$spec" "$DARUMA_ROOT") || fail "Cannot determine package Name-Version from SPEC."
+        set_workspace "$automatic_name"
+        copy=1
+    fi
     select_workspace build
     destination="$DARUMA_BUILD/SPECS/$name"
     if [ -L "$destination" ] || [ -d "$destination" ]; then fail "Invalid SPEC destination: $destination"; fi
@@ -182,6 +215,11 @@ case "${1:-}" in
         stage_spec "$DARUMA_ROOT/SPECS/$name"
     fi
     [ -f "$destination" ] && [ -r "$destination" ] || fail "SPEC file not found: $destination. Use -c or a path to copy it."
+    if [ "$auto_workspace" = 1 ]; then
+        staged_identity=$(spec_identity "$destination" "$DARUMA_BUILD") || fail "Cannot determine staged package Name-Version."
+        [ "$staged_identity" = "$WORKSPACE" ] || fail "SPEC Name-Version depends on workspace macros; use -d NAME explicitly."
+    fi
+    echo "Build workspace: $DARUMA_BUILD"
     build_tmp=$(mktemp -d "$DARUMA_TMP/dbs.XXXXXXXX")
     LC_ALL=C "%{_bindir}/rpmbuild" \
         --define "_topdir $DARUMA_BUILD" \
@@ -197,6 +235,7 @@ case "${1:-}" in
           *) fail "Unknown clean-build argument: $1" ;;
         esac
     done
+    [ -n "$WORKSPACE" ] || fail "Specify the workspace to clean with -d NAME."
     select_workspace clean
     for name in BUILD BUILDROOT; do
         /usr/bin/find "$DARUMA_BUILD/$name" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
@@ -323,19 +362,22 @@ dbs build ./package.spec
 dbs build /path/to/package.spec
 ```
 
-Copying installs the SPEC into `/opt/daruma.org/rpm/build/SPECS/`
-with a `.spec` suffix, replacing any older copy. A SPEC file already
-at its destination is used directly. Without `-c` or a path, no
-copying or overwriting occurs.
+Without `-d`, DBS reads the actual source package Name and Version from
+the supplied SPEC (including expanded RPM macros), chooses the workspace
+`Name-Version`, and stages a private copy there. A bare name resolves
+against the shared `SPECS/` directory; an explicit path or `-c` resolves
+against the supplied file. The SPEC filename and Release do not change
+the automatic workspace name.
 
 Each successful build runs `rpmbuild -ba` once. Binary packages, including
 any subpackages, go to `RPMS/<architecture>/`. The matching source RPM
 goes to `SRPMS/`. Both directories must be writable. A failed build may
 leave partial outputs. Check the exit status before using any artifacts.
 
-## Named parallel workspaces
+## Automatic and named parallel workspaces
 
-A name, not a path, selects an independent workspace under
+The default workspace is `Name-Version`. Use `-d NAME` or `--build-dir NAME`
+to override it. A name, not a path, selects an independent workspace under
 `/opt/daruma.org/rpm/build/workspaces/`. For example:
 
 ```sh
@@ -356,7 +398,7 @@ in that workspace, even for identical package identifiers in another
 workspace. Installation remains a separate administrative operation.
 
 A workspace name starts with an ASCII letter or digit and contains only
-letters, digits, dot, underscore or hyphen. Absolute paths, separators,
+letters, digits, dot, underscore, plus, tilde, caret or hyphen. Absolute paths, separators,
 relative traversal and symlinked workspace directories are rejected.
 Concurrent builds may use different names. Each build or clean operation
 holds a filesystem lock in its selected workspace. A stale `.dbs-lock`
@@ -364,13 +406,14 @@ left by an abrupt process termination must only be removed after checking
 that no build or clean operation still uses that workspace. Direct
 `rpmbuild` invocations bypass DBS locks, and may not share a live workspace.
 
-Without `-d`, the default layout and command syntax remain the same.
-Do not run simultaneous builds in the same workspace. To clean only its
-BUILD and BUILDROOT directories (never sources, SPECs or RPM outputs):
+Do not run simultaneous builds in the same workspace. Cleaning always
+requires an explicit workspace name. To clean only its BUILD and BUILDROOT
+directories (never sources, SPECs or RPM outputs):
 
 ```sh
-dbs clean-build
+dbs clean-build -d package-1.0
 ```
+The legacy shared build tree is never cleaned implicitly.
 
 ## Help
 
@@ -500,17 +543,58 @@ done
 ln -s "$root" "$root/workspaces/symlink"
 if "$testdbs" clean-build -d symlink; then exit 1; fi
 if "$testdbs" build -d; then exit 1; fi
-# Legacy mode and bare shared SPEC fallback, both through staged helper.
+# Auto-selection uses parsed main package metadata, including expansion, not
+# the filename. Different versions must build concurrently; identical name and
+# version must still contend for the same lock.
 cp "$fixture/spec-a/dbs-workspace-fixture.spec" "$root/SPECS/legacy.spec"
-"$testdbs" build legacy > "$fixture/legacy.log" 2>&1 || { cat "$fixture/legacy.log"; exit 1; }
-test -f "$root/RPMS/noarch/dbs-workspace-fixture-1.0-1.noarch.rpm"
+/usr/bin/sed 's/^Version: 1.0$/%%global fixture_ver 2.0\
+Version: %%{fixture_ver}/' "$fixture/spec-b/dbs-workspace-fixture.spec" > "$fixture/spec-b/alias.spec"
+# Add a distinct subpackage: rpmspec --srpm must select the source identity.
+cat >> "$fixture/spec-b/alias.spec" <<'SUBPACKAGE'
+
+@P@package extra
+Summary: Empty synthetic subpackage
+@P@description extra
+Synthetic subpackage.
+@P@files extra
+SUBPACKAGE
+/usr/bin/sed -i '' 's/@P@/%%/g' "$fixture/spec-b/alias.spec"
+"$testdbs" build legacy > "$fixture/auto-a.log" 2>&1 &
+pa=$!
+"$testdbs" build "$fixture/spec-b/alias.spec" > "$fixture/auto-b.log" 2>&1 &
+pb=$!
+auto_a="$root/workspaces/dbs-workspace-fixture-1.0"
+auto_b="$root/workspaces/dbs-workspace-fixture-2.0"
+i=0
+while [ ! -d "$auto_a/.dbs-lock" ] || [ ! -d "$auto_b/.dbs-lock" ]; do
+    i=$((i + 1)); [ "$i" -le 50 ] || { cat "$fixture/auto-a.log" "$fixture/auto-b.log"; exit 1; }
+    sleep 0.1
+done
+if "$testdbs" build "$fixture/spec-b/dbs-workspace-fixture.spec" > "$fixture/auto-collision.log" 2>&1; then exit 1; fi
+/usr/bin/grep -F 'Workspace is busy or locked' "$fixture/auto-collision.log"
+wait "$pa" || { cat "$fixture/auto-a.log"; exit 1; }
+wait "$pb" || { cat "$fixture/auto-b.log"; exit 1; }
+test -f "$auto_a/RPMS/noarch/dbs-workspace-fixture-1.0-1.noarch.rpm"
+test -f "$auto_b/RPMS/noarch/dbs-workspace-fixture-2.0-1.noarch.rpm"
+test -f "$auto_a/SRPMS/dbs-workspace-fixture-1.0-1.src.rpm"
+test -f "$auto_b/SRPMS/dbs-workspace-fixture-2.0-1.src.rpm"
+cmp "$auto_a/SPECS/legacy.spec" "$root/SPECS/legacy.spec"
+cmp "$auto_b/SPECS/alias.spec" "$fixture/spec-b/alias.spec"
 "$testdbs" build -d fallback legacy > "$fixture/fallback.log" 2>&1 || { cat "$fixture/fallback.log"; exit 1; }
 cmp "$root/workspaces/fallback/SPECS/legacy.spec" "$root/SPECS/legacy.spec"
 test -f "$root/workspaces/fallback/SRPMS/dbs-workspace-fixture-1.0-1.src.rpm"
-"$testdbs" clean-build
-test ! -e "$root/BUILD/default-sentinel"
+if "$testdbs" clean-build; then exit 1; fi
+test -f "$root/BUILD/default-sentinel"
 test -f "$root/workspaces/b/BUILD/keep"
-echo 'PASS: concurrent named workspaces, locks, source sharing, cleanup isolation, invalid paths, legacy syntax.'
+touch "$auto_a/BUILD/auto-remove" "$auto_b/BUILD/auto-keep"
+"$testdbs" clean-build -d dbs-workspace-fixture-1.0
+test ! -e "$auto_a/BUILD/auto-remove"
+test -f "$auto_b/BUILD/auto-keep"
+test -f "$root/BUILD/default-sentinel"
+test -z "$(ls -A "$root/RPMS")"
+test -z "$(ls -A "$root/SRPMS")"
+test -z "$(ls -A "$fixture/tmp")"
+echo 'PASS: automatic Name-Version, macro-expanded version, same-workspace lock, explicit overrides, isolated outputs and explicit cleanup.'
 
 %pre
 if ! /usr/sbin/dseditgroup -o read -n /Local/Default daruma-build >/dev/null 2>&1; then
