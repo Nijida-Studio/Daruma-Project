@@ -1,7 +1,7 @@
 # Daruma — a Nijida Studio project
 # ODTS Task: #234
 # https://github.com/Nijida-Studio/Daruma-Project/issues/234
-# Integration tests and original failure record: #241–249, #257, #277–280, #287–292, #301, #302, #307
+# Integration tests and original failure record: #241–249, #257, #277–280, #287–292, #301, #302, #307, #312
 # SPDX-License-Identifier: Apache-2.0
 
 %global _smp_build_ncpus 4
@@ -148,7 +148,10 @@ printf '%%s  %%s\n' 9ec56a14f2084a24b68467628e83637e13675c15bb67fa96f8dbdd294a41
 printf '%%s  %%s\n' 59c86d5b2e452f63c5cdb29c866a12a4c55b1741d7025cf2f3ce0cde99b0660e '%{SOURCE14}' | /usr/bin/shasum -a 256 -c -
 printf '%%s  %%s\n' 0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4 '%{SOURCE15}' | /usr/bin/shasum -a 256 -c -
 printf '%%s  %%s\n' e601909bc656d784e3aa6e77e9facb3f993b6f1c9008dfc59e4cbb8ae0e9921d '%{SOURCE99}' | /usr/bin/shasum -a 256 -c -
-%setup -q -n rustc-%{version}-src
+# Cargo compiles its test root into the integration suite. A long path
+# truncates libcurl's missing-file diagnostic in the DBS workspace (#312).
+%setup -q -c -T -n rust
+%{__tar} -xof '%{SOURCE0}' --strip-components=1
 test -f .cargo/config.toml
 test -d vendor
 test -f src/llvm-project/llvm/CMakeLists.txt
