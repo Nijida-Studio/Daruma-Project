@@ -4,12 +4,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # Website: https://daruma.nijida.de/
 # Contact: projects@nijida.de
-# ODTS Task: #299
+# ODTS Task: #299, #310
 # https://github.com/Nijida-Studio/Daruma-Project/issues/299
 
 Name:           drm-cyrus-sasl
 Version:        2.1.28
-Release:        1
+Release:        2
 Summary:        Native Cyrus SASL library and mechanism plugins
 License:        BSD-4-Clause
 URL:            https://www.cyrusimap.org/sasl/
@@ -20,11 +20,13 @@ Source99:       daruma-dsym-gnu.sh
 Requires:       daruma-skeleton
 Requires:       drm-openssl
 Requires:       drm-lmdb >= 1.0.3
+Requires:       drm-krb5 >= 1.22.5
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-gcc >= 16.2.0
 BuildRequires:  drm-openssl-devel
 BuildRequires:  drm-lmdb-devel >= 1.0.3
+BuildRequires:  drm-krb5-devel >= 1.22.5
 BuildRequires:  drm-pkgconf
 BuildRequires:  %{__make}
 BuildRequires:  %{__tar}
@@ -33,7 +35,7 @@ Provides:       cyrus-sasl = %{version}-%{release}
 
 %description
 Native ARM64 Darwin Cyrus SASL library and upstream mechanism plugins with
-Daruma OpenSSL and LMDB support. The Apple-provided SASL framework is not
+Daruma OpenSSL, LMDB and native MIT Kerberos GSSAPI support. The Apple-provided SASL framework is not
 replaced, and no authentication daemon or service is activated.
 
 %package devel
@@ -41,6 +43,7 @@ Summary:        Headers, static libraries and development metadata for Cyrus SAS
 Requires:       %{name} = %{version}-%{release}
 Requires:       drm-openssl-devel
 Requires:       drm-lmdb-devel >= 1.0.3
+Requires:       drm-krb5-devel >= 1.22.5
 %description devel
 Public SASL headers, static libraries and pkg-config metadata.
 
@@ -81,10 +84,10 @@ export LDFLAGS="-arch arm64 -L%{_libdir}"
  --with-dblib=lmdb --with-openssl='%{_prefix}' --with-plugindir='%{_libdir}/sasl2' \
  --with-configdir='%{_sysconfdir}/sasl2' --with-dbpath='%{_localstatedir}/sasl2/sasldb2' \
  --without-saslauthd --without-authdaemond --without-ldap --disable-ldapdb --disable-sql \
- --enable-gssapi=/usr --with-gss_impl=auto
+ --enable-gssapi=%{_prefix} --with-gss_impl=mit
 # This prevents upstream's unconditional framework symlink installation hook.
 grep -Eq '^INSTALLOSX = *$' Makefile
-%{__make} -j4
+%{__make} -j1
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" LC_ALL=C
@@ -95,7 +98,7 @@ test ! -e '%{buildroot}/Library/Frameworks'
 # Static plugin dependencies are not advertised by upstream's .pc template.
 pc='%{buildroot}%{_libdir}/pkgconfig/libsasl2.pc'
 /usr/bin/sed -e '/^Libs.private:/d' "$pc" > "$pc.tmp"
-printf '%%s\n' 'Requires.private: libcrypto, lmdb' 'Libs.private: -ldl -lresolv -lgssapi_krb5 -lkrb5 -lk5crypto -lcom_err' >> "$pc.tmp"
+printf '%%s\n' 'Requires.private: libcrypto, lmdb, mit-krb5-gssapi, mit-krb5' 'Libs.private: -ldl -lresolv' >> "$pc.tmp"
 mv "$pc.tmp" "$pc"
 /usr/bin/install -d '%{buildroot}%{_sysconfdir}/sasl2' '%{buildroot}%{_localstatedir}/sasl2' '%{buildroot}%{_defaultdocdir}/packages/%{name}' '%{buildroot}%{_defaultlicensedir}/%{name}'
 /usr/bin/install -m 0644 README AUTHORS '%{buildroot}%{_defaultdocdir}/packages/%{name}/'
@@ -125,9 +128,9 @@ int main(void) {
  sasl_version_info(&implementation,&version,&ma,&mi,&step,&patch);
  assert(ma==2 && mi==1 && step==28); puts(version);
  assert(sasl_client_init(NULL)==SASL_OK);
- const char **p=sasl_global_listmech(); int scram=0;
- for(;p && *p;++p){puts(*p); if(strstr(*p,"SCRAM-SHA-")!=NULL) scram=1; }
- assert(scram); assert(sasl_client_done()==SASL_OK); return 0;
+ const char **p=sasl_global_listmech(); int scram=0,gssapi=0;
+ for(;p && *p;++p){puts(*p); if(strstr(*p,"SCRAM-SHA-")!=NULL) scram=1; if(strcmp(*p,"GSSAPI")==0) gssapi=1; }
+ assert(scram && gssapi); assert(sasl_client_done()==SASL_OK); return 0;
 }
 C
 "$CC" -I"$root/include" version-smoke.c -L"$root/lib" -lsasl2 -o version-shared

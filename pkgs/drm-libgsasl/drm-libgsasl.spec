@@ -1,10 +1,10 @@
 # Daruma — a Nijida Studio project
 # Copyright (c) 2026 Nijida Studio
 # SPDX-License-Identifier: Apache-2.0
-# ODTS Task: #295
+# ODTS Tasks: #295, #309
 Name:           drm-libgsasl
 Version:        2.2.5
-Release:        1
+Release:        2
 Summary:        Native GNU Simple Authentication and Security Layer library
 License:        LGPL-2.1-or-later AND GPL-3.0-or-later AND GFDL-1.3-or-later
 URL:            https://www.gnu.org/software/gsasl/
@@ -21,6 +21,7 @@ Requires:       drm-libgpg-error
 Requires:       drm-gettext
 Requires:       drm-libiconv
 Requires:       drm-readline
+Requires:       drm-krb5
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-gcc >= 16.2.0
@@ -31,6 +32,7 @@ BuildRequires:  drm-libgpg-error-devel
 BuildRequires:  drm-gettext-devel
 BuildRequires:  drm-libiconv-devel
 BuildRequires:  drm-readline-devel
+BuildRequires:  drm-krb5-devel
 BuildRequires:  drm-pkgconf
 BuildRequires:  drm-libtool
 BuildRequires:  drm-texinfo
@@ -41,7 +43,7 @@ Provides:       libgsasl = %{version}-%{release}
 
 %description
 Native GNU SASL library and command-line utility, with native Libidn, Libntlm,
-Libgcrypt and the macOS GSS framework. Optional command-line STARTTLS support
+Libgcrypt and native MIT Kerberos GSSAPI. Optional command-line STARTTLS support
 requires GnuTLS and is tracked separately in #296 and #297.
 
 %package devel
@@ -53,6 +55,7 @@ Requires:       drm-libgcrypt-devel
 Requires:       drm-libgpg-error-devel
 Requires:       drm-gettext-devel
 Requires:       drm-libiconv-devel
+Requires:       drm-krb5-devel
 %description devel
 Public headers, static library, shared-library development link, C API
 manual pages and pkg-config metadata.
@@ -84,11 +87,13 @@ export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source
 export CPPFLAGS="-I%{_includedir}"
 export LDFLAGS="-arch arm64 -L%{_libdir}"
 export PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig"
+unset KRB5_CONFIG
+test "$(command -v krb5-config)" = "%{_bindir}/krb5-config"
 # All SASL mechanisms retain native implementation. CLI STARTTLS is deferred.
 ./configure --prefix="%{_prefix}" --bindir="%{_bindir}" --libdir="%{_libdir}" --includedir="%{_includedir}" --mandir="%{_mandir}" \
   --enable-shared --enable-static --enable-nls --disable-rpath --with-libidn-prefix="%{_prefix}" --with-libntlm-prefix="%{_prefix}" \
-  --with-gssapi-impl=framework --with-libgcrypt --with-libgcrypt-prefix="%{_prefix}" --with-libintl-prefix="%{_prefix}" --without-gnutls
-%{__make} -j2
+  --with-gssapi-impl=mit --with-libgcrypt --with-libgcrypt-prefix="%{_prefix}" --with-libintl-prefix="%{_prefix}" --without-gnutls
+%{__make} -j1
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" LC_ALL=C
@@ -104,12 +109,16 @@ rm -f "%{buildroot}%{_libdir}/libgsasl.la" "%{buildroot}%{_datadir}/info/dir"
 %check
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" LC_ALL=C
 unset IMAP4D GSASL GNUGSS
+# Restrict incidental Kerberos configuration to the build directory.
+export KRB5_CONFIG="$PWD/daruma-krb5.conf" KRB5CCNAME="FILE:$PWD/daruma-krb5.ccache"
+export KRB5_KTNAME="FILE:$PWD/daruma-krb5.keytab" KRB5_CLIENT_KTNAME="FILE:$PWD/daruma-krb5-client.keytab"
+: > "$KRB5_CONFIG"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH PKG_CONFIG_PATH PKG_CONFIG_LIBDIR PKG_CONFIG_SYSROOT_DIR
 %{daruma_compilers}
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 # Preserve each original local test. Four server-based integration scripts
 # require an isolated guest and are tracked in #297, not counted here.
-%{__make} -C tests -j2 check TESTS='threadsafety.sh gsasl-scram-pbkdf2.sh version external cram-md5 digest-md5 md5file name errors suggest simple crypto scram scramplus symbols readnz gssapi gs2-krb5 saml20 openid20 scram-sha256 scram-simple scram-nopasswd scram-nopasswd2 startcb scram-incremental scram-exporter getsubopt-digestmd5 securid' > daruma-upstream-check.log 2>&1 || { cat daruma-upstream-check.log; exit 1; }
+%{__make} -C tests -j1 check TESTS='threadsafety.sh gsasl-scram-pbkdf2.sh version external cram-md5 digest-md5 md5file name errors suggest simple crypto scram scramplus symbols readnz gssapi gs2-krb5 saml20 openid20 scram-sha256 scram-simple scram-nopasswd scram-nopasswd2 startcb scram-incremental scram-exporter getsubopt-digestmd5 securid' > daruma-upstream-check.log 2>&1 || { cat daruma-upstream-check.log; exit 1; }
 cat daruma-upstream-check.log
 for f in "%{buildroot}%{_libdir}/libgsasl.18.dylib" "%{buildroot}%{_bindir}/gsasl"; do
  test "$(/usr/bin/lipo -archs "$f")" = arm64
@@ -119,13 +128,23 @@ done
 for dep in libidn libntlm libgcrypt libgpg-error libintl; do
  /usr/bin/otool -L "%{buildroot}%{_libdir}/libgsasl.18.dylib" | grep -F "%{_libdir}/$dep."
 done
-/usr/bin/otool -L "%{buildroot}%{_libdir}/libgsasl.18.dylib" | grep -F '/System/Library/Frameworks/GSS.framework/'
+# libintl can transitively load SDK security frameworks; check the direct
+# dependency and Mach-O two-level GSS symbol bindings, not the dyld image list.
+lib="%{buildroot}%{_libdir}/libgsasl.18.dylib"
+/usr/bin/otool -L "$lib" | grep -F "%{_libdir}/libgssapi_krb5."
+if /usr/bin/otool -L "$lib" | grep -Eq '/System/Library/Frameworks/(GSS|Kerberos)\.framework/'; then exit 1; fi
+/usr/bin/otool -hv "$lib" | grep -w TWOLEVEL
+/usr/bin/nm -m -u "$lib" | grep -E 'external _+([gG][sS][sS])_' > daruma-gss-imports.log
+cat daruma-gss-imports.log
+test -s daruma-gss-imports.log
+if grep -v '(from libgssapi_krb5)' daruma-gss-imports.log; then exit 1; fi
+
 export PKG_CONFIG_LIBDIR="%{buildroot}%{_libdir}/pkgconfig:%{_libdir}/pkgconfig"
 test "$(pkgconf --modversion libgsasl)" = '%{version}'
 cat > daruma-check.c <<'C'
 #include <assert.h>
 #include <gsasl.h>
-int main(void) { Gsasl *ctx=0; assert(gsasl_check_version("2.2.5")); assert(gsasl_init(&ctx)==GSASL_OK); assert(gsasl_client_support_p(ctx,"SCRAM-SHA-256")); assert(gsasl_server_support_p(ctx,"GSSAPI")); gsasl_done(ctx); return 0; }
+int main(void) { Gsasl *ctx=0; assert(gsasl_check_version("2.2.5")); assert(gsasl_init(&ctx)==GSASL_OK); assert(gsasl_client_support_p(ctx,"SCRAM-SHA-256")); assert(gsasl_client_support_p(ctx,"GSSAPI")); assert(gsasl_server_support_p(ctx,"GSSAPI")); assert(gsasl_client_support_p(ctx,"GS2-KRB5")); assert(gsasl_server_support_p(ctx,"GS2-KRB5")); gsasl_done(ctx); return 0; }
 C
 $CC -I"%{buildroot}%{_includedir}" -I"%{_includedir}" daruma-check.c -L"%{buildroot}%{_libdir}" -lgsasl -o daruma-check
 DYLD_LIBRARY_PATH="%{buildroot}%{_libdir}" ./daruma-check
