@@ -1,0 +1,14 @@
+--- a/ext/fts5/fts5_tcl.c
++++ b/ext/fts5/fts5_tcl.c
+@@ -1606,9 +1606,9 @@
+     if( zScript==0 ){
+       rc = SQLITE_NOMEM;
+     }else{
+-      if( bDef ) sqlite3_db_config(db, SQLITE_DBCONFIG_DEFENSIVE, 0, 0);
++      if( bDef ) sqlite3_db_config(db, SQLITE_DBCONFIG_DEFENSIVE, 0, (int*)0);
+       rc = sqlite3_exec(db, zScript, 0, 0, 0);
+-      if( bDef ) sqlite3_db_config(db, SQLITE_DBCONFIG_DEFENSIVE, 1, 0);
++      if( bDef ) sqlite3_db_config(db, SQLITE_DBCONFIG_DEFENSIVE, 1, (int*)0);
+       sqlite3_free(zScript);
+     }
+   }

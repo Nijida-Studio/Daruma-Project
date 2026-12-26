@@ -1,0 +1,11 @@
+--- a/src/test2.c
++++ b/src/test2.c
+@@ -639,7 +639,7 @@
+     faultSimScript = 0;
+   }
+   if( nScript==0 ){
+-    rc = sqlite3_test_control(SQLITE_TESTCTRL_FAULT_INSTALL, 0);
++    rc = sqlite3_test_control(SQLITE_TESTCTRL_FAULT_INSTALL, (int (*)(int))0);
+   }else{
+     faultSimScript = malloc( nScript+100 );
+     if( faultSimScript==0 ){

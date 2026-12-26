@@ -1,0 +1,21 @@
+--- a/src/mem1.c
++++ b/src/mem1.c
+@@ -175,7 +175,17 @@
+ ** or xRealloc().
+ */
+ static int sqlite3MemSize(void *pPrior){
+-#ifdef SQLITE_MALLOCSIZE
++#if defined(__APPLE__) && !defined(SQLITE_WITHOUT_ZONEMALLOC)
++  size_t n;
++  assert( pPrior!=0 );
++  n = SQLITE_MALLOCSIZE(pPrior);
++  /* A Darwin zone may round the largest legal request up to 2 GiB.
++  ** xSize returns int. Report at least every byte xRoundup can request
++  ** without converting unrepresentable allocator padding to a negative
++  ** size. Keep the native zone and the original request limit.
++  */
++  return n>0x7fffffff ? ROUND8(SQLITE_MAX_ALLOCATION_SIZE) : (int)n;
++#elif defined(SQLITE_MALLOCSIZE)
+   assert( pPrior!=0 );
+   return (int)SQLITE_MALLOCSIZE(pPrior);
+ #else
