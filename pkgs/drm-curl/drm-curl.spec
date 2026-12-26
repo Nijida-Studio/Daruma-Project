@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: Apache-2.0
 # Website: https://daruma.nijida.de/
 # Contact: projects@nijida.de
-# ODTS Task: #221
-# https://github.com/Nijida-Studio/Daruma-Project/issues/221
+# ODTS Task: #224
+# https://github.com/Nijida-Studio/Daruma-Project/issues/224
 
 Name:           drm-curl
 Version:        8.24.0
-Release:        2
-Summary:        Native curl CLI and libcurl for Daruma (bootstrap)
+Release:        3
+Summary:        Native curl CLI and libcurl for Daruma
 License:        curl
 URL:            https://curl.se/
 Source0:        https://curl.se/download/curl-%{version}.tar.xz
@@ -22,6 +22,15 @@ Requires:       drm-ca-certificates
 Requires:       drm-zlib
 Requires:       drm-brotli
 Requires:       drm-zstd
+Requires:       drm-libidn2
+Requires:       drm-libpsl
+Requires:       drm-nghttp2
+Requires:       drm-nghttp3
+Requires:       drm-ngtcp2
+Requires:       drm-libssh2
+Requires:       drm-libgsasl
+Requires:       drm-c-ares
+Requires:       drm-openldap
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-gcc >= 16.2.0
@@ -32,6 +41,15 @@ BuildRequires:  drm-ca-certificates
 BuildRequires:  drm-zlib-devel
 BuildRequires:  drm-brotli-devel
 BuildRequires:  drm-zstd-devel
+BuildRequires:  drm-libidn2-devel
+BuildRequires:  drm-libpsl-devel
+BuildRequires:  drm-nghttp2-devel
+BuildRequires:  drm-nghttp3-devel
+BuildRequires:  drm-ngtcp2-devel
+BuildRequires:  drm-libssh2-devel
+BuildRequires:  drm-libgsasl-devel
+BuildRequires:  drm-c-ares-devel
+BuildRequires:  drm-openldap-devel
 BuildRequires:  drm-xz
 BuildRequires:  %{__make}
 BuildRequires:  %{__tar}
@@ -41,8 +59,9 @@ Provides:       libcurl = %{version}-%{release}
 
 %description
 Native curl tool, wcurl wrapper and shared libcurl with Daruma OpenSSL and
-its CA bundle, zlib, Brotli and Zstandard. This initial bootstrap intentionally
-omits unavailable protocol providers; final native feature coverage is separate.
+its CA bundle, zlib, Brotli, Zstandard, native asynchronous DNS, IDN, PSL,
+HTTP/2, HTTP/3, SSH, SASL and LDAP support. GSSAPI uses the macOS SDK.
+Separate test infrastructure is required for server-dependent integration cases.
 
 %package devel
 Summary:        Headers, static library and development metadata for libcurl
@@ -51,6 +70,15 @@ Requires:       drm-openssl-devel
 Requires:       drm-zlib-devel
 Requires:       drm-brotli-devel
 Requires:       drm-zstd-devel
+Requires:       drm-libidn2-devel
+Requires:       drm-libpsl-devel
+Requires:       drm-nghttp2-devel
+Requires:       drm-nghttp3-devel
+Requires:       drm-ngtcp2-devel
+Requires:       drm-libssh2-devel
+Requires:       drm-libgsasl-devel
+Requires:       drm-c-ares-devel
+Requires:       drm-openldap-devel
 %description devel
 Development interfaces for software using the Daruma libcurl library.
 
@@ -75,21 +103,23 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH SSL_CERT_FILE SSL_CERT_DIR CU
 export PERL=/opt/daruma.opt/perl/bin/perl
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export PKG_CONFIG="%{_bindir}/pkg-config" PKG_CONFIG_LIBDIR="%{_libdir}/pkgconfig:%{_datadir}/pkgconfig"
-export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64"
+export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -Wa,-fdebug-prefix-map=$(pwd -P)=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$(pwd -P)=%{debug_path}/source -arch arm64"
 export CPPFLAGS="-I%{_includedir}"
 export LDFLAGS="-arch arm64 -L%{_libdir}"
 test "$(/usr/bin/uname -m)" = arm64
-# Bootstrap requires only the already accepted Daruma providers. No SDK
-# replacement libraries or Homebrew protocol backends are selected.
+# Native Daruma providers are explicitly selected; platform GSSAPI remains
+# an SDK service. No Homebrew libraries or experimental HTTP/3 proxy backend.
 ./configure --prefix="%{_prefix}" --libdir="%{_libdir}" --mandir="%{_mandir}" \
-    --enable-shared --enable-static --enable-threaded-resolver \
+    --enable-shared --enable-static --disable-threaded-resolver --enable-ares="%{_prefix}" \
     --with-openssl="%{_prefix}" --with-zlib="%{_prefix}" \
     --with-brotli="%{_prefix}" --with-zstd="%{_prefix}" \
     --with-ca-bundle="%{_sysconfdir}/ssl/cert.pem" --with-ca-path="%{_sysconfdir}/ssl/certs" \
     --disable-ca-native --without-ca-fallback \
-    --without-libpsl --without-libidn2 --without-nghttp2 --without-ngtcp2 --without-nghttp3 \
-    --without-libssh2 --without-libssh --without-libgsasl --without-gssapi \
-    --disable-ares --disable-ldap --disable-ldaps \
+    --with-libpsl="%{_prefix}" --with-libidn2="%{_prefix}" --with-nghttp2="%{_prefix}" \
+    --with-ngtcp2="%{_prefix}" --with-nghttp3="%{_prefix}" \
+    --with-libssh2="%{_prefix}" --without-libssh --with-libgsasl="%{_prefix}" --with-gssapi=/usr \
+    --enable-ldap --enable-ldaps --with-ldap="%{_prefix}" \
+    --with-test-sshd="%{_builddir}/daruma-isolated-sshd-not-available" \
     --with-zsh-functions-dir="%{_datadir}/zsh/site-functions" \
     --with-fish-functions-dir="%{_datadir}/fish/vendor_completions.d"
 %{__make} -j4
@@ -109,7 +139,8 @@ export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
 export LC_ALL=C
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH SSL_CERT_FILE SSL_CERT_DIR CURL_CA_BUNDLE
 %{daruma_compilers}
-# Run the original test suite, including its feature-based skips.
+# Run the original local fixtures and preserve feature-based skips. The
+# separate SSH daemon and other external test services require isolation.
 %{__make} test TFLAGS=-j4
 binary="%{buildroot}%{_bindir}/curl"
 lib="%{buildroot}%{_libdir}/libcurl.4.dylib"
@@ -120,8 +151,11 @@ for f in "$binary" "$lib"; do
 done
 export DYLD_LIBRARY_PATH="%{buildroot}%{_libdir}"
 "$binary" --version
-for feature in OpenSSL zlib brotli zstd; do "$binary" --version | grep -Fi "$feature"; done
-"$binary" --version | grep -F 'https'
+for feature in OpenSSL zlib brotli zstd c-ares libidn2 libpsl libssh2 nghttp2 nghttp3 ngtcp2 libgsasl OpenLDAP; do "$binary" --version | grep -Fi "$feature"; done
+for protocol in https ldap ldaps scp sftp; do "$binary" --version | grep -E "Protocols:.*[[:space:]]$protocol([[:space:]]|$)"; done
+for feature in HTTP2 HTTP3 AsynchDNS GSS-API IDN PSL; do "$binary" --version | grep -F "$feature"; done
+/usr/bin/otool -L "$lib" | grep -F "%{_libdir}/libldap.2.dylib"
+/usr/bin/otool -L "$lib" | grep -F "%{_libdir}/liblber.2.dylib"
 printf 'Daruma curl local transfer\n' > curl-check.txt
 "$binary" --fail --silent --show-error "file://$PWD/curl-check.txt" > curl-check.out
 cmp curl-check.txt curl-check.out

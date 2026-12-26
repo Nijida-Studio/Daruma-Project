@@ -1,0 +1,30 @@
+--- a/sh.arx
++++ b/sh.arx
+@@ -80,6 +80,27 @@
+     done
+ fi
+ 
++#   Darwin ar automatically runs ranlib, which discards non-object inputs.
++#   Preserve arbitrary archive members when no explicit index mode was requested,
++#   retaining normal symbol indexing for Mach-O and LLVM objects.
++case "$ar_prg" in
++    ar|/usr/bin/ar )
++        if [ "`uname -s`" = Darwin ]; then
++            case "$ar_cmd" in
++                *s*|*S* ) ;;
++                *r*|*q* )
++                    for member in $nfiles; do
++                        case "`file -b "$member"`" in
++                            *Mach-O*|*LLVM*bitcode* ) ;;
++                            * ) ar_cmd="${ar_cmd}S"; break ;;
++                        esac
++                    done
++                    ;;
++            esac
++        fi
++        ;;
++esac
++
+ #   run the final archive command
+ if [ ".$opt_t" = .yes ]; then
+     echo "$ar_prg $ar_cmd $archive $nfiles" 1>&2

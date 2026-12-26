@@ -1,0 +1,89 @@
+--- a/src/configure
++++ b/src/configure
+@@ -14657,9 +14657,9 @@
+   # We can access either of these collections via a macos-specific
+   # implementation of the API cache type.  Build the KCM Mach RPC
+   # support.
+-  OSX=osx
+-  macos_defccname=API:
+-  MACOS_FRAMEWORK="-framework Kerberos"
++  OSX=no
++  macos_defccname=FILE:/tmp/daruma-krb5cc_%{uid}
++  MACOS_FRAMEWORK=
+   ;;
+ *)
+   # This is not macOS; do not build the Mach RPC support and use the
+--- a/src/configure.ac
++++ b/src/configure.ac
+@@ -1431,9 +1431,9 @@
+   # We can access either of these collections via a macos-specific
+   # implementation of the API cache type.  Build the KCM Mach RPC
+   # support.
+-  OSX=osx
+-  macos_defccname=API:
+-  MACOS_FRAMEWORK="-framework Kerberos"
++  OSX=no
++  macos_defccname=FILE:/tmp/daruma-krb5cc_%{uid}
++  MACOS_FRAMEWORK=
+   ;;
+ *)
+   # This is not macOS; do not build the Mach RPC support and use the
+--- a/src/include/osconf.hin
++++ b/src/include/osconf.hin
+@@ -44,11 +44,11 @@
+ #define DEFAULT_PROFILE_FILENAME "krb5.ini"
+ #else /* !_WINDOWS */
+ #if TARGET_OS_MAC
+-#define DEFAULT_SECURE_PROFILE_PATH "/Library/Preferences/edu.mit.Kerberos:/etc/krb5.conf@SYSCONFCONF"
+-#define DEFAULT_PROFILE_PATH        ("~/Library/Preferences/edu.mit.Kerberos" ":" DEFAULT_SECURE_PROFILE_PATH)
+-#define KRB5_PLUGIN_BUNDLE_DIR       "/System/Library/KerberosPlugins/KerberosFrameworkPlugins"
+-#define KDB5_PLUGIN_BUNDLE_DIR       "/System/Library/KerberosPlugins/KerberosDatabasePlugins"
+-#define KRB5_AUTHDATA_PLUGIN_BUNDLE_DIR  "/System/Library/KerberosPlugins/KerberosAuthDataPlugins"
++#define DEFAULT_SECURE_PROFILE_PATH "@SYSCONFDIR/krb5.conf"
++#define DEFAULT_PROFILE_PATH        DEFAULT_SECURE_PROFILE_PATH
++#define KRB5_PLUGIN_BUNDLE_DIR       "@LIBDIR/krb5/daruma-bundles/framework"
++#define KDB5_PLUGIN_BUNDLE_DIR       "@LIBDIR/krb5/daruma-bundles/database"
++#define KRB5_AUTHDATA_PLUGIN_BUNDLE_DIR  "@LIBDIR/krb5/daruma-bundles/authdata"
+ #else
+ #define DEFAULT_SECURE_PROFILE_PATH     "/etc/krb5.conf@SYSCONFCONF"
+ #define DEFAULT_PROFILE_PATH        DEFAULT_SECURE_PROFILE_PATH
+--- a/src/include/kcm.h
++++ b/src/include/kcm.h
+@@ -40,7 +40,7 @@
+ 
+ /* This should ideally be in RUNSTATEDIR, but Heimdal uses a hardcoded
+  * /var/run, and we need to use the same default path. */
+-#define DEFAULT_KCM_SOCKET_PATH "/var/run/.heim_org.h5l.kcm-socket"
++#define DEFAULT_KCM_SOCKET_PATH "/var/opt/daruma/run/krb5/kcm.sock"
+ #define DEFAULT_KCM_MACH_SERVICE "org.h5l.kcm"
+ 
+ /*
+--- a/src/lib/krb5/ccache/cc_kcm.c
++++ b/src/lib/krb5/ccache/cc_kcm.c
+@@ -45,7 +45,7 @@
+ #include "../os/os-proto.h"
+ #include <sys/socket.h>
+ #include <sys/un.h>
+-#ifdef __APPLE__
++#if defined(__APPLE__) && defined(USE_CCAPI_MACOS)
+ #include <mach/mach.h>
+ #include <servers/bootstrap.h>
+ #include "kcmrpc.h"
+@@ -74,7 +74,7 @@
+ 
+ struct kcmio {
+     SOCKET fd;
+-#ifdef __APPLE__
++#if defined(__APPLE__) && defined(USE_CCAPI_MACOS)
+     mach_port_t mport;
+ #endif
+ };
+@@ -180,7 +180,7 @@
+     }
+ }
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && defined(USE_CCAPI_MACOS)
+ 
+ /* The maximum length of an in-band request or reply as defined by the RPC
+  * protocol. */

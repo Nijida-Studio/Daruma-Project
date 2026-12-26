@@ -1,0 +1,42 @@
+--- a/ext/session/test_session.c
++++ b/ext/session/test_session.c
+@@ -1752,7 +1752,7 @@
+     case 6: {      /* change_int64 */
+       int bNew = 0;
+       int iCol = 0;
+-      sqlite3_int64 iVal = 0;
++      Tcl_WideInt iVal = 0;
+       if( TCL_OK!=testGetNewOrOld(interp, objv[2], &bNew)
+        || TCL_OK!=Tcl_GetIntFromObj(interp, objv[3], &iCol)
+        || TCL_OK!=Tcl_GetWideIntFromObj(interp, objv[4], &iVal)
+--- a/ext/rbu/test_rbu.c
++++ b/ext/rbu/test_rbu.c
+@@ -218,7 +218,7 @@
+     }
+                            
+     case 10: /* temp_size_limit */ {
+-      sqlite3_int64 nLimit;
++      Tcl_WideInt nLimit;
+       if( Tcl_GetWideIntFromObj(interp, objv[2], &nLimit) ){
+         ret = TCL_ERROR;
+       }else{
+--- a/test/tester.tcl
++++ b/test/tester.tcl
+@@ -747,7 +747,7 @@
+             set ok [string match $re $result]
+           } else {
+             set re [string map {# {[-0-9.]+}} $re]
+-            set ok [regexp $re $result]
++            set ok [regexp -- $re $result]
+           }
+           set ok [expr {!$ok}]
+         } elseif {[string index $expected 0]=="#"} {
+@@ -772,7 +772,7 @@
+             set ok [string match $re $result]
+           } else {
+             set re [string map {# {[-0-9.]+}} $re]
+-            set ok [regexp $re $result]
++            set ok [regexp -- $re $result]
+           }
+         }
+       } elseif {[regexp {^~?\*.*\*$} $expected]} {
