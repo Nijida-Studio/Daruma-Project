@@ -9,7 +9,7 @@
 
 Name:           drm-curl
 Version:        8.24.0
-Release:        3
+Release:        4
 Summary:        Native curl CLI and libcurl for Daruma
 License:        curl
 URL:            https://curl.se/
@@ -28,9 +28,11 @@ Requires:       drm-nghttp2
 Requires:       drm-nghttp3
 Requires:       drm-ngtcp2
 Requires:       drm-libssh2
-Requires:       drm-libgsasl
+Requires:       drm-libgsasl >= 2.2.5-2
+Requires:       drm-krb5 >= 1.22.5-1
 Requires:       drm-c-ares
 Requires:       drm-openldap
+Requires:       drm-cyrus-sasl >= 2.1.28-2
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-gcc >= 16.2.0
@@ -47,7 +49,9 @@ BuildRequires:  drm-nghttp2-devel
 BuildRequires:  drm-nghttp3-devel
 BuildRequires:  drm-ngtcp2-devel
 BuildRequires:  drm-libssh2-devel
-BuildRequires:  drm-libgsasl-devel
+BuildRequires:  drm-libgsasl-devel >= 2.2.5-2
+BuildRequires:  drm-krb5-devel >= 1.22.5-1
+BuildRequires:  drm-cyrus-sasl-devel >= 2.1.28-2
 BuildRequires:  drm-c-ares-devel
 BuildRequires:  drm-openldap-devel
 BuildRequires:  drm-xz
@@ -60,7 +64,7 @@ Provides:       libcurl = %{version}-%{release}
 %description
 Native curl tool, wcurl wrapper and shared libcurl with Daruma OpenSSL and
 its CA bundle, zlib, Brotli, Zstandard, native asynchronous DNS, IDN, PSL,
-HTTP/2, HTTP/3, SSH, SASL and LDAP support. GSSAPI uses the macOS SDK.
+HTTP/2, HTTP/3, SSH, SASL and LDAP support. GSSAPI uses native MIT Kerberos.
 Separate test infrastructure is required for server-dependent integration cases.
 
 %package devel
@@ -76,7 +80,9 @@ Requires:       drm-nghttp2-devel
 Requires:       drm-nghttp3-devel
 Requires:       drm-ngtcp2-devel
 Requires:       drm-libssh2-devel
-Requires:       drm-libgsasl-devel
+Requires:       drm-libgsasl-devel >= 2.2.5-2
+Requires:       drm-krb5-devel >= 1.22.5-1
+Requires:       drm-cyrus-sasl-devel >= 2.1.28-2
 Requires:       drm-c-ares-devel
 Requires:       drm-openldap-devel
 %description devel
@@ -107,8 +113,10 @@ export CFLAGS="-O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source
 export CPPFLAGS="-I%{_includedir}"
 export LDFLAGS="-arch arm64 -L%{_libdir}"
 test "$(/usr/bin/uname -m)" = arm64
-# Native Daruma providers are explicitly selected; platform GSSAPI remains
-# an SDK service. No Homebrew libraries or experimental HTTP/3 proxy backend.
+# Native Daruma providers are explicitly selected, including MIT Kerberos.
+# No Homebrew libraries or experimental HTTP/3 proxy backend.
+export KRB5CONFIG="%{_bindir}/krb5-config"
+test "$($PKG_CONFIG --modversion mit-krb5-gssapi)" = "$("$KRB5CONFIG" --version | sed 's/Kerberos 5 release //')"
 ./configure --prefix="%{_prefix}" --libdir="%{_libdir}" --mandir="%{_mandir}" \
     --enable-shared --enable-static --disable-threaded-resolver --enable-ares="%{_prefix}" \
     --with-openssl="%{_prefix}" --with-zlib="%{_prefix}" \
@@ -117,12 +125,12 @@ test "$(/usr/bin/uname -m)" = arm64
     --disable-ca-native --without-ca-fallback \
     --with-libpsl="%{_prefix}" --with-libidn2="%{_prefix}" --with-nghttp2="%{_prefix}" \
     --with-ngtcp2="%{_prefix}" --with-nghttp3="%{_prefix}" \
-    --with-libssh2="%{_prefix}" --without-libssh --with-libgsasl="%{_prefix}" --with-gssapi=/usr \
+    --with-libssh2="%{_prefix}" --without-libssh --with-libgsasl="%{_prefix}" --with-gssapi="%{_prefix}" --disable-gssapi-apple \
     --enable-ldap --enable-ldaps --with-ldap="%{_prefix}" \
     --with-test-sshd="%{_builddir}/daruma-isolated-sshd-not-available" \
     --with-zsh-functions-dir="%{_datadir}/zsh/site-functions" \
     --with-fish-functions-dir="%{_datadir}/fish/vendor_completions.d"
-%{__make} -j4
+%{__make} -j2
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -141,7 +149,7 @@ unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH SSL_CERT_FILE SSL_CERT_DIR CU
 %{daruma_compilers}
 # Run the original local fixtures and preserve feature-based skips. The
 # separate SSH daemon and other external test services require isolation.
-%{__make} test TFLAGS=-j4
+%{__make} test TFLAGS="-j2 ${DARUMA_CURL_TEST_SELECTION:-}"
 binary="%{buildroot}%{_bindir}/curl"
 lib="%{buildroot}%{_libdir}/libcurl.4.dylib"
 for f in "$binary" "$lib"; do
@@ -156,6 +164,8 @@ for protocol in https ldap ldaps scp sftp; do "$binary" --version | grep -E "Pro
 for feature in HTTP2 HTTP3 AsynchDNS GSS-API IDN PSL; do "$binary" --version | grep -F "$feature"; done
 /usr/bin/otool -L "$lib" | grep -F "%{_libdir}/libldap.2.dylib"
 /usr/bin/otool -L "$lib" | grep -F "%{_libdir}/liblber.2.dylib"
+/usr/bin/otool -L "$lib" | grep -F "%{_libdir}/libgssapi_krb5.2.2.dylib"
+if /usr/bin/otool -L "$lib" | grep -Eq "/System/Library/Frameworks/(GSS|Kerberos)\.framework"; then exit 1; fi
 printf 'Daruma curl local transfer\n' > curl-check.txt
 "$binary" --fail --silent --show-error "file://$PWD/curl-check.txt" > curl-check.out
 cmp curl-check.txt curl-check.out
