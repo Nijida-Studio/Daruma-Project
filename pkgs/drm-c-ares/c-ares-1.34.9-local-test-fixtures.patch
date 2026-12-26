@@ -1,0 +1,83 @@
+--- a/test/ares-test.cc
++++ b/test/ares-test.cc
+@@ -486,7 +486,7 @@
+     struct sockaddr_in addr;
+     memset(&addr, 0, sizeof(addr));
+     addr.sin_family = AF_INET;
+-    addr.sin_addr.s_addr = htonl(INADDR_ANY);
++    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+     addr.sin_port = htons(tcpport_);
+     int tcprc = bind(tcpfd_, (struct sockaddr*)&addr, sizeof(addr));
+     EXPECT_EQ(0, tcprc) << "Failed to bind AF_INET to TCP port " << tcpport_;
+@@ -513,7 +513,7 @@
+     struct sockaddr_in6 addr;
+     memset(&addr, 0, sizeof(addr));
+     addr.sin6_family = AF_INET6;
+-    memset(&addr.sin6_addr, 0, sizeof(addr.sin6_addr));  // in6addr_any
++    addr.sin6_addr = in6addr_loopback;
+     addr.sin6_port = htons(tcpport_);
+     int tcprc = bind(tcpfd_, (struct sockaddr*)&addr, sizeof(addr));
+     EXPECT_EQ(0, tcprc) << "Failed to bind AF_INET6 to TCP port " << tcpport_;
+--- a/test/ares-test-misc.cc
++++ b/test/ares-test-misc.cc
+@@ -181,6 +181,15 @@
+ }
+ 
+ TEST_F(DefaultChannelTest, TimeoutValue) {
++  testing::NiceMock<MockServer> server(AF_INET, 0);
++  ASSERT_EQ(ARES_SUCCESS, ares_set_servers_csv(channel_,
++      ("127.0.0.1:" + std::to_string(server.udpport())).c_str()));
++  DNSPacket rsp;
++  rsp.set_response().set_aa()
++    .add_question(new DNSQuestion("www.google.com", T_A))
++    .add_answer(new DNSARR("www.google.com", 100, {2, 3, 4, 5}));
++  EXPECT_CALL(server, OnRequest("www.google.com", T_A))
++    .WillOnce(SetReply(&server, &rsp));
+   struct timeval tinfo;
+   tinfo.tv_sec = 0;
+   tinfo.tv_usec = 0;
+@@ -214,7 +223,8 @@
+   pt = ares_timeout(channel_, nullptr, &tinfo);
+   EXPECT_EQ(&tinfo, pt);
+ 
+-  Process();
++  ProcessWork(channel_, [&server]() { return server.fds(); },
++    [&server](ares_socket_t fd) { server.ProcessFD(fd); });
+ }
+ 
+ TEST_F(LibraryTest, InetNtoP) {
+--- a/test/ares-test-mock.cc
++++ b/test/ares-test-mock.cc
+@@ -3997,6 +3997,8 @@
+ 
+ class SockStateDeliveryTest : public LibraryTest {
+ protected:
++  testing::NiceMock<MockServer> silent_{AF_INET, 0};
++  testing::NiceMock<MockServer> replacement_{AF_INET, 0};
+   void OpenConnection(ares_channel_t **chan, SockStateRecordData *data,
+                       QueryResult *result)
+   {
+@@ -4008,9 +4010,10 @@
+     ASSERT_EQ(ARES_SUCCESS,
+               ares_init_options(chan, &opts, ARES_OPT_SOCK_STATE_CB));
+     ASSERT_NE(nullptr, *chan);
+-    /* TEST-NET-1, guaranteed not to answer, so the socket is still open when
+-     * the call under test runs. */
+-    ASSERT_EQ(ARES_SUCCESS, ares_set_servers_csv(*chan, "192.0.2.1:53"));
++    /* The private loopback server is deliberately not processed, so it
++     * cannot answer and the socket remains open for the assertion. */
++    ASSERT_EQ(ARES_SUCCESS, ares_set_servers_csv(*chan,
++        ("127.0.0.1:" + std::to_string(silent_.udpport())).c_str()));
+ 
+     ares_query_dnsrec(*chan, "www.google.com", ARES_CLASS_IN, ARES_REC_TYPE_A,
+                       QueryCallback, result, NULL);
+@@ -4039,7 +4042,8 @@
+   QueryResult         result;
+ 
+   OpenConnection(&chan, &data, &result);
+-  EXPECT_EQ(ARES_SUCCESS, ares_set_servers_csv(chan, "198.51.100.1:53"));
++  EXPECT_EQ(ARES_SUCCESS, ares_set_servers_csv(chan,
++      ("127.0.0.1:" + std::to_string(replacement_.udpport())).c_str()));
+   EXPECT_TRUE(SawClose(data)) << "ares_set_servers_csv() closed the socket "
+                                  "without telling the application";
+   ares_destroy(chan);
