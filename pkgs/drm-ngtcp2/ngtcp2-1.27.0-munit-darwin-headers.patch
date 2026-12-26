@@ -1,0 +1,10 @@
+--- a/tests/munit/munit.c
++++ b/tests/munit/munit.c
+@@ -530,7 +530,6 @@
+       (defined(PSNIP_CLOCK_MONOTONIC_METHOD) &&                                \
+        (PSNIP_CLOCK_MONOTONIC_METHOD ==                                        \
+         PSNIP_CLOCK_METHOD_MACH_ABSOLUTE_TIME))
+-#      include <CoreServices/CoreServices.h>
+ #      include <mach/mach.h>
+ #      include <mach/mach_time.h>
+ #    endif
