@@ -9,7 +9,7 @@
 
 Name:           drm-openldap
 Version:        2.7.2
-Release:        1
+Release:        2
 Summary:        Native OpenLDAP client libraries and command-line utilities
 License:        OLDAP-2.8
 URL:            https://www.openldap.org/
@@ -77,13 +77,16 @@ export LDFLAGS="-arch arm64 -L%{_libdir}"
 ./configure --prefix='%{_prefix}' --libdir='%{_libdir}' --sysconfdir='%{_sysconfdir}' --mandir='%{_mandir}' --localstatedir='%{_localstatedir}/openldap' \
  --enable-shared --enable-static --enable-dynamic --with-tls=openssl --with-cyrus-sasl --without-systemd --disable-slapd --disable-balancer
 %{__make} -j4 depend
-%{__make} -j4
+# The Darwin client dylibs must bind to their declared providers, even when
+# an SDK framework loads a different SASL implementation into the process.
+# Use Libtool's ordinary no-undefined option for the standalone libraries.
+%{__make} -j4 'UNIX_LTFLAGS_LIB=-no-undefined $(LTVERSION) -rpath $(libdir)'
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" LC_ALL=C
 %{daruma_compilers}
 # Preserve DWARF object mappings for the separate debug package.
-%{__make} install STRIP_OPTS= DESTDIR='%{buildroot}'
+%{__make} install 'UNIX_LTFLAGS_LIB=-no-undefined $(LTVERSION) -rpath $(libdir)' STRIP_OPTS= DESTDIR='%{buildroot}'
 /usr/bin/find '%{buildroot}%{_libdir}' -type f -name '*.la' -delete
 # Upstream installs server-only manuals even for client-only builds.
 /usr/bin/find '%{buildroot}%{_mandir}/man5' -name 'slap*' -delete
@@ -104,6 +107,7 @@ for f in "$root/lib/libldap.2.dylib" "$root/lib/liblber.2.dylib" "$root/bin/ldap
  test "$(/usr/bin/lipo -archs "$f")" = arm64
  /usr/bin/codesign --verify --strict "$f"
  /usr/bin/otool -L "$f"
+ /usr/bin/otool -hv "$f" | grep -q TWOLEVEL
 done
 cat > client-smoke.c <<'C'
 #include <assert.h>
@@ -129,6 +133,8 @@ C
 "$CC" -I"$root/include" client-smoke.c "$root/lib/libldap.a" "$root/lib/liblber.a" -L%{_libdir} -lsasl2 -lssl -lcrypto -lresolv -o client-static
 mkdir -p "$PWD/private-home"
 env -i HOME="$PWD/private-home" LDAPNOINIT=1 DYLD_LIBRARY_PATH="$root/lib" ./client-shared
+# Verify native SASL imports are bound to their specific Mach-O dependency.
+/usr/bin/nm -m "$root/lib/libldap.2.dylib" | grep -E "_sasl_version.*\(from libsasl2\)"
 env -i HOME="$PWD/private-home" LDAPNOINIT=1 ./client-static
 env -i HOME="$PWD/private-home" LDAPNOINIT=1 DYLD_LIBRARY_PATH="$root/lib" "$root/bin/ldapsearch" -VV
 
