@@ -33,6 +33,7 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 - **Responsibility:** Daruma for integration investigation; separate upstream or platform attribution not yet established.
 - **Disposition:** Open; one failure in the initial compiler-rt suite. Darwin/dead-strip.c passed the symbol check and failed the execution check. Initial LLVM and LLD suites passed.
 - **Correction:** None accepted; do not waive failure. [#235 original suite receipt](https://github.com/Nijida-Studio/Daruma-Project/issues/235#issuecomment-8112087963).
+- **Linker comparison:** [ODTS #343](https://github.com/Nijida-Studio/Daruma-Project/issues/343) verified identical Darwin/dead-strip.c sources on LLVM 21.1.8 and 23.1.8 with SDK 27.3. Apple ld 27200.0 passed the symbol checks but the linked image lacked __asan_globals and __asan_liveness. The diagnostic check received empty input. Both packaged Mach-O LLD versions retained these sections and passed the original test with -fuse-ld=lld. An isolated LLVM 21 DBS probe confirmed the result. The default Apple linker path remains unresolved. No test expectations or package defaults changed.
 - **Retest:** Full original compiler-rt suite after diagnosis; self-host and independent build acceptance remain separate.
 
 ### LLVM-004 — Debug source staging and UUID validation
