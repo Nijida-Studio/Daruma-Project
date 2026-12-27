@@ -35,9 +35,14 @@ Patch3:         llvm21-sanitizer-dyld-header.patch
 # Limit standard LSan false-positive handling to identified Apple ARM64
 # runtime bookkeeping allocations; retain all upstream leak test assertions.
 Patch4:         llvm21-lsan-apple-aarch64.patch
+# #329: avoid a process-exit TimerGroup destructor in unrelated clients.
+# Keep the original bundler timing operations under LLVM's managed registry.
+Patch5:         llvm21-managed-offload-timers.patch
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-cmake
+BuildRequires:  drm-coreutils
+BuildRequires:  drm-libarchive
 BuildRequires:  %{__make}
 BuildRequires:  %{__tar}
 BuildRequires:  %{__xz}
@@ -83,6 +88,7 @@ printf '%s  %s\n' f38bd19b7f2d22cafa755841e6ce9375b9a2e6d41f7b974e4953d6b0848390
 %patch -P 2 -p1
 %patch -P 3 -p1
 %patch -P 4 -p1
+%patch -P 5 -p1
 
 %build
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin

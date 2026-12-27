@@ -22,16 +22,23 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 ### LLVM-002 — Clang shutdown deadlock
 - **Affected:** LLVM 23.1.8, Darwin 27. Also observed in LLVM 21.1.8.
 - **Responsibility:** Daruma for integration investigation; separate upstream or platform attribution not yet established.
-- **Disposition:** Open.
-- **Symptom / impact:** Original Clang regression stalls during process shutdown.
-- **Correction:** None accepted; failure recorded without changing the test. This is not the same verified cooperative condition-variable workaround documented for GCC.
-- **Verification:** [#235 original suite receipt](https://github.com/Nijida-Studio/Daruma-Project/issues/235#issuecomment-8112087963), related [LLVM21-004](../drm-llvm21/knownerrors.md).
-- **Retest:** Original regression and full unchanged suite after an actual correction.
+- **Disposition:** Candidate correction under [#329](https://github.com/Nijida-Studio/Daruma-Project/issues/329). Full DBS confirmation pending.
+- **Symptom / impact:** The unchanged Clang Index module recovery regression stalled on the recursive mutex in the offload timer group destructor. A ten-second control run using the original library timed out.
+- **Correction:** [llvm23-managed-offload-timers.patch](llvm23-managed-offload-timers.patch) uses LLVM's managed timer registry on demand. The original timing calls and upstream assertions are retained. The underlying mutex ownership issue remains unattributed.
+- **Verification:** With the privately relinked library, the Index suite reported 369 passes including the regression, nine unsupported and one expected failure. Verbose Zlib and Zstd round trips preserved the input bytes and timing output through LLVM shutdown.
+- **Retest:** Repeat the full original suites and native bundler checks on package and toolchain updates.
 
 ### LLVM-003 — Residual compiler-rt test failure
 - **Affected:** LLVM 23.1.8 on Darwin 27.
 - **Responsibility:** Daruma for integration investigation; separate upstream or platform attribution not yet established.
-- **Disposition:** Open; one failure in initial original compiler-rt suite. Initial LLVM and LLD suites passed.
+- **Disposition:** Open; one failure in the initial compiler-rt suite. Darwin/dead-strip.c passed the symbol check and failed the execution check. Initial LLVM and LLD suites passed.
 - **Correction:** None accepted; do not waive failure. [#235 original suite receipt](https://github.com/Nijida-Studio/Daruma-Project/issues/235#issuecomment-8112087963).
 - **Retest:** Full original compiler-rt suite after diagnosis; self-host and independent build acceptance remain separate.
 
+### LLVM-004 — Debug source staging and UUID validation
+- **Affected:** LLVM 23.1.8 on Darwin arm64.
+- **Responsibility:** Daruma packaging.
+- **Disposition:** Candidate correction under [#329](https://github.com/Nijida-Studio/Daruma-Project/issues/329).
+- **Symptom / impact:** A missing image UUID could bypass the comparison. The source copy retained a large temporary tar archive in the build tree.
+- **Correction / verification:** Require a nonempty UUID, propagate pipeline failures and stream source files without AppleDouble metadata. A small isolated DBS probe verified a native C/C++ executable, its dSYM and byte-identical sources.
+- **Retest:** Compare every image and debug source in a full package build.

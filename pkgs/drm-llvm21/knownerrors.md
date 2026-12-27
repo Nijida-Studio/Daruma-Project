@@ -30,17 +30,26 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 ### LLVM21-004 — Clang shutdown deadlock
 - **Affected:** LLVM 21.1.8, Darwin 27. Also observed in LLVM 23.1.8.
 - **Responsibility:** Daruma for integration investigation; separate upstream or platform attribution not yet established.
-- **Disposition:** Open.
-- **Symptom / impact:** Original Clang regression stalls during process shutdown.
-- **Correction:** None accepted; original failure remains recorded. See [LLVM-002](../drm-llvm/knownerrors.md), [#324](https://github.com/Nijida-Studio/Daruma-Project/issues/324).
-- **Retest:** Original regression and full unchanged suite after an actual correction.
+- **Disposition:** Candidate correction under [#329](https://github.com/Nijida-Studio/Daruma-Project/issues/329). Full DBS confirmation pending.
+- **Symptom / impact:** The unchanged Clang Index module recovery regression stalled on the recursive mutex in the offload timer group destructor. A ten-second control run using the original library timed out.
+- **Correction:** [llvm21-managed-offload-timers.patch](llvm21-managed-offload-timers.patch) uses LLVM's managed timer registry on demand. The original timing calls and upstream assertions are retained. The underlying mutex ownership issue remains unattributed.
+- **Verification:** With the privately relinked library, the Index suite reported 362 passes including the regression, nine unsupported and one expected failure. Verbose Zlib and Zstd round trips preserved the input bytes and timing output through LLVM shutdown.
+- **Retest:** Repeat the full original suites and native bundler checks on package and toolchain updates.
 
 ### LLVM21-005 — Residual compiler-rt test failures
 - **Affected:** LLVM 21.1.8 on Darwin 27.
 - **Responsibility:** Daruma for integration investigation; separate upstream or platform attribution not yet established.
-- **Disposition:** Open; ten residual failures in the latest retained diagnostic suite.
+- **Disposition:** Open; ten residual failures in the latest retained diagnostic suite (six SanitizerCommon LSan, one SanitizerCommon UBSan, three ASan).
 - **Correction:** No final package acceptance; distinguish confirmed causes as separate entries after diagnosis. [#324](https://github.com/Nijida-Studio/Daruma-Project/issues/324).
 - **Retest:** Fresh complete original compiler-rt suite; never waive failures.
+
+### LLVM21-006 — Debug source staging and UUID validation
+- **Affected:** LLVM 21.1.8 on Darwin arm64.
+- **Responsibility:** Daruma packaging.
+- **Disposition:** Candidate correction under [#329](https://github.com/Nijida-Studio/Daruma-Project/issues/329).
+- **Symptom / impact:** A missing image UUID could bypass the comparison. The source copy retained a large temporary tar archive in the build tree.
+- **Correction / verification:** Require a nonempty UUID, propagate pipeline failures and stream source files without AppleDouble metadata. A small isolated DBS probe verified a native C/C++ executable, its dSYM and byte-identical sources.
+- **Retest:** Compare every image and debug source in a full package build.
 
 ## Behavior issues addressed by the Daruma build
 
@@ -51,4 +60,3 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 - **Symptom / impact:** Native host version reported incorrectly.
 - **Correction / verification:** Backport current upstream mapping; original host and triple tests passed in retained diagnosis. [#324](https://github.com/Nijida-Studio/Daruma-Project/issues/324).
 - **Retest:** Repeat the original suite after source or OS updates.
-

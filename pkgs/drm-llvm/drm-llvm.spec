@@ -21,9 +21,14 @@ Source99:       daruma-llvm-dsym.sh
 # Generate shared compiler-rt assembly helpers once at configure time.
 # Identical source bytes and architecture compile definitions are retained.
 Patch0:         llvm23-atomic-helper-generation.patch
+# #329: avoid a process-exit TimerGroup destructor in unrelated clients.
+# Keep the original bundler timing operations under LLVM's managed registry.
+Patch1:         llvm23-managed-offload-timers.patch
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-cmake
+BuildRequires:  drm-coreutils
+BuildRequires:  drm-libarchive
 BuildRequires:  %{__make}
 BuildRequires:  %{__tar}
 BuildRequires:  %{__xz}
@@ -65,6 +70,7 @@ printf '%s  %s\n' b28945d031922f7231c062f5a0b0bcfb2c21d6bf0f899cbce7dab26f48bcdb
 printf '%s  %s\n' f38bd19b7f2d22cafa755841e6ce9375b9a2e6d41f7b974e4953d6b084839001 '%{SOURCE2}' | /usr/bin/shasum -a 256 -c -
 %setup -q -n llvm-project-%{version}.src
 %patch -P 0 -p1
+%patch -P 1 -p1
 
 %build
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin

@@ -1,0 +1,54 @@
+--- a/llvm/lib/Object/OffloadBundle.cpp
++++ b/llvm/lib/Object/OffloadBundle.cpp
+@@ -25,9 +25,12 @@
+ using namespace llvm;
+ using namespace llvm::object;
+ 
+-static llvm::TimerGroup
+-    OffloadBundlerTimerGroup("Offload Bundler Timer Group",
+-                             "Timer group for offload bundler");
++// Use LLVM's managed timer registry only when the bundler is used. A
++// file-scope TimerGroup also runs its destructor in unrelated LLVM clients.
++static TimerGroup &getOffloadBundlerTimerGroup() {
++  return NamedRegionTimer::getNamedTimerGroup(
++      "Offload Bundler Timer Group", "Timer group for offload bundler");
++}
+ 
+ // Extract an Offload bundle (usually a Offload Bundle) from a fat_bin
+ // section
+@@ -313,7 +316,7 @@
+                              "Unknown compressing method");
+ 
+   llvm::Timer DecompressTimer("Decompression Timer", "Decompression time",
+-                              OffloadBundlerTimerGroup);
++                              getOffloadBundlerTimerGroup());
+   if (Verbose)
+     DecompressTimer.startTimer();
+ 
+@@ -335,7 +338,7 @@
+     // Recalculate MD5 hash for integrity check.
+     llvm::Timer HashRecalcTimer("Hash Recalculation Timer",
+                                 "Hash recalculation time",
+-                                OffloadBundlerTimerGroup);
++                                getOffloadBundlerTimerGroup());
+     HashRecalcTimer.startTimer();
+     llvm::MD5 Hash;
+     llvm::MD5::MD5Result Result;
+@@ -389,7 +392,7 @@
+                              "Compression not supported");
+ 
+   llvm::Timer HashTimer("Hash Calculation Timer", "Hash calculation time",
+-                        OffloadBundlerTimerGroup);
++                        getOffloadBundlerTimerGroup());
+   if (Verbose)
+     HashTimer.startTimer();
+   llvm::MD5 Hash;
+@@ -406,7 +409,7 @@
+       Input.getBuffer().size());
+ 
+   llvm::Timer CompressTimer("Compression Timer", "Compression time",
+-                            OffloadBundlerTimerGroup);
++                            getOffloadBundlerTimerGroup());
+   if (Verbose)
+     CompressTimer.startTimer();
+   llvm::compression::compress(P, BufferUint8, CompressedBuffer);

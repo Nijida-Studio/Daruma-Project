@@ -1,0 +1,53 @@
+--- a/llvm/lib/Object/OffloadBundle.cpp
++++ b/llvm/lib/Object/OffloadBundle.cpp
+@@ -26,8 +26,12 @@
+ using namespace llvm;
+ using namespace llvm::object;
+ 
+-static TimerGroup OffloadBundlerTimerGroup("Offload Bundler Timer Group",
+-                                           "Timer group for offload bundler");
++// Use LLVM's managed timer registry only when the bundler is used. A
++// file-scope TimerGroup also runs its destructor in unrelated LLVM clients.
++static TimerGroup &getOffloadBundlerTimerGroup() {
++  return NamedRegionTimer::getNamedTimerGroup(
++      "Offload Bundler Timer Group", "Timer group for offload bundler");
++}
+ 
+ // Returns the on-disk size recorded in the compressed offload bundle header at
+ // the start of \p Blob, or std::nullopt if the header carries no size field.
+@@ -344,7 +348,7 @@
+   if (!compression::zstd::isAvailable() && !compression::zlib::isAvailable())
+     return createStringError("compression not supported.");
+   Timer HashTimer("Hash Calculation Timer", "Hash calculation time",
+-                  OffloadBundlerTimerGroup);
++                  getOffloadBundlerTimerGroup());
+   if (VerboseStream)
+     HashTimer.startTimer();
+   MD5 Hash;
+@@ -360,7 +364,7 @@
+       reinterpret_cast<const uint8_t *>(Input.getBuffer().data()),
+       Input.getBuffer().size());
+   Timer CompressTimer("Compression Timer", "Compression time",
+-                      OffloadBundlerTimerGroup);
++                      getOffloadBundlerTimerGroup());
+   if (VerboseStream)
+     CompressTimer.startTimer();
+   compression::compress(P, BufferUint8, CompressedBuffer);
+@@ -576,7 +580,7 @@
+   auto StoredHash = Normalized.Hash;
+ 
+   Timer DecompressTimer("Decompression Timer", "Decompression time",
+-                        OffloadBundlerTimerGroup);
++                        getOffloadBundlerTimerGroup());
+   if (VerboseStream)
+     DecompressTimer.startTimer();
+ 
+@@ -598,7 +602,7 @@
+ 
+     // Recalculate MD5 hash for integrity check.
+     Timer HashRecalcTimer("Hash Recalculation Timer", "Hash recalculation time",
+-                          OffloadBundlerTimerGroup);
++                          getOffloadBundlerTimerGroup());
+     HashRecalcTimer.startTimer();
+     MD5 Hash;
+     MD5::MD5Result Result;
