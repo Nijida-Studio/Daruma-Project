@@ -42,6 +42,10 @@ Patch5:         llvm21-managed-offload-timers.patch
 # subtype 12 to LLVM 21 without renumbering any existing architecture.
 # SDK 27 stubs list arm64e.x1 even when linking ordinary arm64 programs.
 Patch6:         llvm21-textapi-arm64e-x1.patch
+# ODTS #340: llvmorg-23.1.8 compiler-rt Darwin arm64 suite selection and
+# three XFAIL directives only. All RUN lines and assertions remain intact.
+# Run the omitted LSan configuration separately and require success below.
+Patch7:         llvm21-darwin-compiler-rt-expectations.patch
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-cmake
@@ -94,6 +98,7 @@ printf '%s  %s\n' f38bd19b7f2d22cafa755841e6ce9375b9a2e6d41f7b974e4953d6b0848390
 %patch -P 4 -p1
 %patch -P 5 -p1
 %patch -P 6 -p1
+%patch -P 7 -p1
 
 %build
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
@@ -164,8 +169,8 @@ trap '/bin/rm -rf "$checktmp"' EXIT
 # can exercise every setgid assertion without changing the upstream test.
 /usr/bin/chgrp "$(/usr/bin/id -g)" "$checktmp"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
-# Run original applicable compiler, LLVM and linker suites. No expected
-# results are modified. Runtime suites remain separate targets.
+# Preserve upstream RUN lines and checks. Patch7 records the only changes
+# to expected outcomes. Unexpected passes and failures remain fatal.
 # Lit per-test timeouts require psutil, unavailable in the bootstrap Python.
 # Bound the whole original suite with GNU timeout; a timeout remains a failure.
 check_failed=0
@@ -178,6 +183,19 @@ for suite in check-llvm check-clang check-lld check-compiler-rt; do
     check_failed=1
   fi
 done
+# LLVM 23 excludes this suite from the default Darwin arm64 list (#131678).
+# Retain the LLVM 21 cases as a separate, mandatory diagnostic. A missing
+# configuration or nonzero exit must still fail the package check.
+lsan_suite="$PWD/build/runtimes/runtimes-bins/compiler-rt/test/sanitizer_common/lsan-arm64-Darwin"
+test -s "$lsan_suite/lit.site.cfg.py"
+echo "Checking supplemental SanitizerCommon LSan arm64 Darwin suite"
+if /usr/local/bin/timeout -k 15s 90m /usr/local/bin/python3 build/bin/llvm-lit -sv --show-unsupported --show-xfail "$lsan_suite"; then
+  echo "Supplemental LSan suite completed"
+else
+  rc=$?
+  echo "Supplemental LSan suite failed (exit $rc)"
+  check_failed=1
+fi
 test "$check_failed" = 0
 build/bin/clang --version
 build/bin/llvm-config --version

@@ -70,6 +70,14 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 - **Verification:** A separate DBS probe applied all five file changes to the release sources. All 124 TextAPI tests including the new mixed-slice regression passed. Native C and C++ consumers linked and ran against unmodified SDKs 26.5, 27.2 and 27.3 at deployment target 13.0. The private library passed 470 LLD tests and three separately invoked LLD unit tests with the original fixtures.
 - **Retest:** Confirm in the next full DBS build and independent source rebuild before acceptance.
 
+### LLVM21-009 — Darwin arm64 runtime classifications differ between LLVM releases
+- **Affected:** LLVM 21.1.8 on Darwin arm64. The baseline under LLVM21-005 remains open.
+- **Responsibility:** Daruma backport of the [LLVM 23.1.8 test policy](https://github.com/llvm/llvm-project/tree/llvmorg-23.1.8/compiler-rt/test), tracked in [#340](https://github.com/Nijida-Studio/Daruma-Project/issues/340).
+- **Disposition:** Classification only. [Patch7](llvm21-darwin-compiler-rt-expectations.patch) adds two ARM ASan and one Darwin arm64 UBSan expected-failure directives, with no changes to test commands or assertions. Unexpected passes remain failures. Darwin/dead-strip.c is unaffected.
+- **Coverage:** Upstream omits the Darwin arm64 SanitizerCommon LSan configuration from the default suite because of [LLVM #131678](https://github.com/llvm/llvm-project/issues/131678). Daruma runs it separately and requires success. Six prior failures remain unresolved. A missing configuration or failed run blocks the package.
+- **Verification:** A dedicated DBS probe matched all three patched test files byte-for-byte against the authenticated 23.1.8 archive. It checked the CMake selection, lit conditions and all 245 original LSan test names. The previous full run stopped under the disk reserve rule. Its 63 additional temporary-file failures after termination are not a valid completion.
+- **Retest:** Confirm both groups in a clean full build and independent rebuild. Revisit the classifications on SDK or compiler changes and remove superseded backports.
+
 ### LLVM21-003 — Incorrect Darwin/macOS host version mapping
 - **Affected:** LLVM 21.1.8, Darwin 27.
 - **Responsibility:** Daruma for package integration and the documented correction/workaround; original upstream/platform defect remains distinct.

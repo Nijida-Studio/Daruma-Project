@@ -1,0 +1,43 @@
+--- a/compiler-rt/test/asan/TestCases/Posix/new_array_cookie_test.cpp
++++ b/compiler-rt/test/asan/TestCases/Posix/new_array_cookie_test.cpp
+@@ -6,4 +6,7 @@
+ 
+ // UNSUPPORTED: ios
++
++// Poisoning C++ array redzones is not implemented on arm
++// XFAIL: target=arm{{.*}}
+ 
+ #include <stdio.h>
+--- a/compiler-rt/test/asan/TestCases/Posix/new_array_cookie_uaf_test.cpp
++++ b/compiler-rt/test/asan/TestCases/Posix/new_array_cookie_uaf_test.cpp
+@@ -5,4 +5,7 @@
+ 
+ // UNSUPPORTED: ios
++
++// Poisoning C++ array redzones is not implemented on arm
++// XFAIL: target=arm{{.*}}
+ 
+ #include <stdio.h>
+--- a/compiler-rt/test/sanitizer_common/TestCases/Posix/dedup_token_length_test.cpp
++++ b/compiler-rt/test/sanitizer_common/TestCases/Posix/dedup_token_length_test.cpp
+@@ -10,4 +10,8 @@
+ 
+ // REQUIRES: stable-runtime
++
++// rdar://158303080 top few frames are at times inaccurate in ubsan fast stack
++// unwind on darwin
++// XFAIL: (darwin && ubsan && (arm64-target-arch || arm64e-target-arch))
+ 
+ // XFAIL: target={{.*netbsd.*}} && !asan
+--- a/compiler-rt/test/sanitizer_common/CMakeLists.txt
++++ b/compiler-rt/test/sanitizer_common/CMakeLists.txt
+@@ -90,7 +90,8 @@
+     # FIXME(dliew): LSan i386 on Darwin is completely broken right now.
+     # so don't run the tests by default.
++    # Tests fail on arm64, see https://github.com/llvm/llvm-project/issues/131678
+     if (NOT (CMAKE_SYSTEM_NAME MATCHES "Darwin" AND
+              ${tool} STREQUAL "lsan" AND
+-             ${arch} STREQUAL "i386"))
++             (${arch} STREQUAL "i386" OR ${arch} MATCHES "arm64")))
+       list(APPEND SANITIZER_COMMON_TESTSUITES
+            ${CMAKE_CURRENT_BINARY_DIR}/${CONFIG_NAME})
