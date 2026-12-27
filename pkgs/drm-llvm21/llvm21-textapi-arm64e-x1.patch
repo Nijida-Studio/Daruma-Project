@@ -1,0 +1,110 @@
+--- a/llvm/include/llvm/BinaryFormat/MachO.h
++++ b/llvm/include/llvm/BinaryFormat/MachO.h
+@@ -1643,6 +1643,7 @@
+   CPU_SUBTYPE_ARM64_ALL = 0,
+   CPU_SUBTYPE_ARM64_V8 = 1,
+   CPU_SUBTYPE_ARM64E = 2,
++  CPU_SUBTYPE_ARM64E_X1 = 12,
+ 
+   // arm64e uses the capability bits to encode ptrauth ABI information.
+   // Bit 63 marks the binary as Versioned.
+--- a/llvm/include/llvm/TextAPI/Architecture.h
++++ b/llvm/include/llvm/TextAPI/Architecture.h
+@@ -29,7 +29,9 @@
+ #define ARCHINFO(Arch, Type, SubType, NumBits) AK_##Arch,
+ #include "llvm/TextAPI/Architecture.def"
+ #undef ARCHINFO
+-  AK_unknown, // this has to go last.
++  AK_unknown,
++  // Append new slices after AK_unknown to preserve LLVM 21 enum values.
++  AK_arm64e_x1,
+ };
+ 
+ /// Convert a CPU Type and Subtype pair to an architecture slice.
+--- a/llvm/lib/TextAPI/Architecture.cpp
++++ b/llvm/lib/TextAPI/Architecture.cpp
+@@ -28,6 +28,12 @@
+ #include "llvm/TextAPI/Architecture.def"
+ #undef ARCHINFO
+ 
++  // LLVM 21's ARCHINFO uses one token for the enum and its spelling.
++  // The SDK spelling of this slice is not a C++ identifier.
++  if (CPUType == MachO::CPU_TYPE_ARM64 &&
++      (CPUSubType & ~MachO::CPU_SUBTYPE_MASK) == MachO::CPU_SUBTYPE_ARM64E_X1)
++    return AK_arm64e_x1;
++
+   return AK_unknown;
+ }
+ 
+@@ -36,6 +42,7 @@
+ #define ARCHINFO(Arch, Type, Subtype, NumBits) .Case(#Arch, AK_##Arch)
+ #include "llvm/TextAPI/Architecture.def"
+ #undef ARCHINFO
++      .Case("arm64e.x1", AK_arm64e_x1)
+       .Default(AK_unknown);
+ }
+ 
+@@ -46,6 +53,8 @@
+     return #Arch;
+ #include "llvm/TextAPI/Architecture.def"
+ #undef ARCHINFO
++  case AK_arm64e_x1:
++    return "arm64e.x1";
+   case AK_unknown:
+     return "unknown";
+   }
+@@ -62,6 +71,8 @@
+     return std::make_pair(Type, Subtype);
+ #include "llvm/TextAPI/Architecture.def"
+ #undef ARCHINFO
++  case AK_arm64e_x1:
++    return std::make_pair(MachO::CPU_TYPE_ARM64, MachO::CPU_SUBTYPE_ARM64E_X1);
+   case AK_unknown:
+     return std::make_pair(0, 0);
+   }
+@@ -82,6 +93,8 @@
+     return NumBits == 64;
+ #include "llvm/TextAPI/Architecture.def"
+ #undef ARCHINFO
++  case AK_arm64e_x1:
++    return true;
+   case AK_unknown:
+     return false;
+   }
+--- a/llvm/lib/TextAPI/TextStubCommon.cpp
++++ b/llvm/lib/TextAPI/TextStubCommon.cpp
+@@ -137,6 +137,7 @@
+   IO.bitSetCase(Archs, #arch, 1U << static_cast<int>(AK_##arch));
+ #include "llvm/TextAPI/Architecture.def"
+ #undef ARCHINFO
++  IO.bitSetCase(Archs, "arm64e.x1", 1U << static_cast<int>(AK_arm64e_x1));
+ }
+ 
+ void ScalarTraits<Architecture>::output(const Architecture &Value, void *,
+--- a/llvm/unittests/TextAPI/TextStubV4Tests.cpp
++++ b/llvm/unittests/TextAPI/TextStubV4Tests.cpp
+@@ -19,6 +19,24 @@
+ 
+ 
+ namespace TBDv4 {
++
++TEST(TBDv4, Arm64eX1Slice) {
++  static const char Stub[] =
++      "--- !tapi-tbd\n"
++      "tbd-version: 4\n"
++      "targets: [ arm64-macos, arm64e-macos, arm64e.x1-macos ]\n"
++      "install-name: /usr/lib/libExample.dylib\n"
++      "...\n";
++  auto Result = TextAPIReader::get(MemoryBufferRef(Stub, "Example.tbd"));
++  ASSERT_TRUE(!!Result);
++  EXPECT_EQ(AK_arm64 | AK_arm64e | AK_arm64e_x1, (*Result)->getArchitectures());
++  EXPECT_EQ("arm64e.x1", getArchitectureName(AK_arm64e_x1));
++  EXPECT_EQ(AK_unknown, getArchitectureFromName("arm64e.x2"));
++  EXPECT_TRUE(is64Bit(AK_arm64e_x1));
++  auto CPU = getCPUTypeFromArchitecture(AK_arm64e_x1);
++  EXPECT_EQ(12U, CPU.second);
++  EXPECT_EQ(AK_arm64e_x1, getArchitectureFromCpuType(CPU.first, CPU.second));
++}
+ 
+ TEST(TBDv4, ReadFile) {
+   static const char TBDv4File[] =

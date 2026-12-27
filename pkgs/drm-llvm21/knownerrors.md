@@ -53,6 +53,15 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 
 ## Behavior issues addressed by the Daruma build
 
+### LLVM21-007 — SDK 27 text stubs rejected during native arm64 linking
+- **Affected:** LLVM 21.1.8 ld64.lld with SDK 27.2 and its arm64e.x1 entries.
+- **Responsibility:** Daruma compatibility backport from LLVM 23.1.8 under [#338](https://github.com/Nijida-Studio/Daruma-Project/issues/338).
+- **Disposition:** Candidate correction. The ongoing full build of 1f9a2ae predates this patch.
+- **Symptom / impact:** TextAPI rejects the unrecognized slice in libc++.tbd and libSystem.tbd before selecting the requested ordinary arm64 slice.
+- **Correction:** [Patch6](llvm21-textapi-arm64e-x1.patch) adds a distinct architecture name and Mach-O subtype 12, preserving all previous enum values and unknown-name rejection. No SDK files or original test expectations change.
+- **Verification:** A separate DBS probe applied all five file changes to the release sources. All 124 TextAPI tests including the new mixed-slice regression passed. Native C and C++ consumers linked and ran against unmodified SDKs 26.5, 27.2 and 27.3 at deployment target 13.0. The private library passed 470 LLD tests and three separately invoked LLD unit tests with the original fixtures.
+- **Retest:** Confirm in the next full DBS build and independent source rebuild before acceptance.
+
 ### LLVM21-003 — Incorrect Darwin/macOS host version mapping
 - **Affected:** LLVM 21.1.8, Darwin 27.
 - **Responsibility:** Daruma for package integration and the documented correction/workaround; original upstream/platform defect remains distinct.
