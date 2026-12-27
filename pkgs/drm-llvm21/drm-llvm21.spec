@@ -192,8 +192,11 @@ done
 # configuration or nonzero exit must still fail the package check.
 lsan_suite="$PWD/build/runtimes/runtimes-bins/compiler-rt/test/sanitizer_common/lsan-arm64-Darwin"
 test -s "$lsan_suite/lit.site.cfg.py"
+# ODTS #342: Darwin compiler-rt walks frame records. Keep leaf records in
+# these test programs so the caller of a leaf is visible to the unwinder.
+# This lit parameter affects only this suite, never the shipped compiler.
 echo "Checking supplemental SanitizerCommon LSan arm64 Darwin suite"
-if /usr/local/bin/timeout -k 15s 90m /usr/local/bin/python3 build/bin/llvm-lit -sv --show-unsupported --show-xfail "$lsan_suite"; then
+if /usr/local/bin/timeout -k 15s 90m /usr/local/bin/python3 build/bin/llvm-lit -sv --show-unsupported --show-xfail --param=append_target_cflags=-mno-omit-leaf-frame-pointer "$lsan_suite"; then
   echo "Supplemental LSan suite completed"
 else
   rc=$?

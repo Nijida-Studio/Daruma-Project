@@ -39,7 +39,7 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 ### LLVM21-005 — Residual compiler-rt test failures
 - **Affected:** LLVM 21.1.8 on Darwin 27.
 - **Responsibility:** Daruma for integration investigation; separate upstream or platform attribution not yet established.
-- **Disposition:** The full build at d8b38da reported six unexpected SanitizerCommon LSan failures and one ASan failure after LLVM21-009. The focused LLVM21-010 run resolved five LSan failures. LSan Posix/dedup_token_length_test.cpp and ASan Darwin/dead-strip.c remain open.
+- **Disposition:** The full build at d8b38da reported six unexpected SanitizerCommon LSan failures and one ASan failure after LLVM21-009. The focused LLVM21-010 run resolved five LSan failures. LLVM21-011 addresses the sixth LSan failure in the supplemental configuration. ASan Darwin/dead-strip.c remains open.
 - **Correction:** No final package acceptance; distinguish confirmed causes as separate entries after diagnosis. [#324](https://github.com/Nijida-Studio/Daruma-Project/issues/324).
 - **Retest:** Fresh complete original compiler-rt suite; never waive failures.
 
@@ -84,6 +84,13 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 - **Correction:** [Patch8](llvm21-darwin-arm64-tls.patch) backports [LLVM #242018](https://github.com/llvm/llvm-project/commit/4a3ac30a53ba0417941cab04f51c6ce8a8a67feb), including the upstream assertions for the main and worker threads. No suppressions or changed expectations.
 - **Verification:** Both strengthened thread tests failed before the change and passed afterwards. The private runtime restored getpw_getgr.cpp, options-help.cpp, printf-ldbl.c, sanitizer_coverage_stack_depth.cpp and scanf-ldbl.c. Of 245 tests, 88 passed, 148 were unsupported, eight failed as expected and one failed unexpectedly. The remaining deduplication test reports FOO() instead of bar as the second frame.
 - **Retest:** Require the original primary and supplemental suites in a full DBS build and independent rebuild. Remove the patch once the source includes the upstream correction.
+
+### LLVM21-011 — Missing caller in Darwin arm64 LSan stack traces
+- **Affected:** LLVM 21.1.8 supplemental Darwin arm64 LSan tests. [ODTS #342](https://github.com/Nijida-Studio/Daruma-Project/issues/342).
+- **Cause:** LLVM 21 disables slow unwinding on Apple targets in sanitizer_stacktrace.h. The compiled leaf function in Posix/dedup_token_length_test.cpp had no frame record. Fast unwinding skipped bar and reported FOO() as the second frame.
+- **Daruma adjustment:** Pass -mno-omit-leaf-frame-pointer via the upstream lit append_target_cflags parameter only for the supplemental LSan test programs. The test binary now sets up a frame in the leaf. The installed compiler defaults, upstream test sources, RUN lines and assertions are unchanged. This does not fix unwinding of arbitrary programs built without leaf frames.
+- **Verification:** With Patch8 alone, 88 tests passed and one failed unexpectedly. With leaf frames retained, 89 passed, 148 were unsupported and eight failed as expected. All 245 cases were retained.
+- **Retest:** Repeat with default flags after Darwin unwinder or Clang updates. Remove the setting when the complete stack is available by default.
 
 ### LLVM21-003 — Incorrect Darwin/macOS host version mapping
 - **Affected:** LLVM 21.1.8, Darwin 27.
