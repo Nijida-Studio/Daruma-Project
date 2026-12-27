@@ -159,6 +159,10 @@ export HOME="$PWD/daruma-test-home"
 checktmp="$(/usr/bin/mktemp -d /tmp/drm-llvm21-check.XXXXXX)"
 export TMPDIR="$checktmp"
 trap '/bin/rm -rf "$checktmp"' EXIT
+# ODTS #339: Darwin inherits the parent group (wheel in /tmp). Use the
+# effective build group on this private directory so FileSystemTest.permissions
+# can exercise every setgid assertion without changing the upstream test.
+/usr/bin/chgrp "$(/usr/bin/id -g)" "$checktmp"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 # Run original applicable compiler, LLVM and linker suites. No expected
 # results are modified. Runtime suites remain separate targets.

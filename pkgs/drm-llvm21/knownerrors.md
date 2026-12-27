@@ -51,6 +51,14 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 - **Correction / verification:** Require a nonempty UUID, propagate pipeline failures and stream source files without AppleDouble metadata. A small isolated DBS probe verified a native C/C++ executable, its dSYM and byte-identical sources.
 - **Retest:** Compare every image and debug source in a full package build.
 
+### LLVM21-008 — Group inheritance in short Darwin test paths
+- **Affected:** LLVM 21.1.8 when a private directory under /tmp inherits a group outside the build user's groups.
+- **Responsibility:** Daruma test environment, tracked in [#339](https://github.com/Nijida-Studio/Daruma-Project/issues/339).
+- **Disposition:** Candidate correction. The initial full run of 1f9a2ae retained the failing FileSystemTest.permissions result.
+- **Symptom / impact:** Darwin inherits the directory group. The wheel group on the test files prevented the setgid checks from observing their requested modes.
+- **Correction / verification:** Set only the new mode-0700 test directory to the builder's effective group. The same unmodified LLVM 21 test failed with wheel and passed with the effective group. LLVM 23 already changes its test file group. A DBS probe passed all 42 file-system and socket tests, including all four socket cases.
+- **Retest:** Keep the short path and all upstream assertions. Recheck the full suite when changing the host or LLVM release.
+
 ## Behavior issues addressed by the Daruma build
 
 ### LLVM21-007 — SDK 27 text stubs rejected during native arm64 linking
