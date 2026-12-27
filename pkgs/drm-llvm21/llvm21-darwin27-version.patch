@@ -1,0 +1,36 @@
+--- a/llvm/lib/TargetParser/Triple.cpp
++++ b/llvm/lib/TargetParser/Triple.cpp
+@@ -1449,9 +1449,12 @@
+     } else if (Version.getMajor() < 25) {
+       // darwin20-24 corresponds to macOS 11-15.
+       Version = VersionTuple(11 + Version.getMajor() - 20);
++    } else if ((Version.getMajor() == 25) || (Version.getMajor() == 26)) {
++      // darwin25-26 corresponds to macOS 26-27.
++      Version = VersionTuple(Version.getMajor() + 1);
+     } else {
+-      // darwin25 corresponds with macOS26+.
+-      Version = VersionTuple(Version.getMajor() + 1);
++      // Starting with darwin27, it naturally corresponds to the same macOS
++      // version.
+     }
+     break;
+   case MacOSX:
+--- a/llvm/unittests/TargetParser/TripleTest.cpp
++++ b/llvm/unittests/TargetParser/TripleTest.cpp
+@@ -2445,6 +2445,16 @@
+   T.getMacOSXVersion(Version);
+   EXPECT_EQ(VersionTuple(27), Version);
+ 
++  T = Triple("x86_64-apple-darwin27");
++  EXPECT_TRUE(T.isMacOSX());
++  T.getMacOSXVersion(Version);
++  EXPECT_EQ(VersionTuple(27), Version);
++
++  T = Triple("x86_64-apple-darwin30");
++  EXPECT_TRUE(T.isMacOSX());
++  T.getMacOSXVersion(Version);
++  EXPECT_EQ(VersionTuple(30), Version);
++
+   // Check invalid ranges are remapped.
+   T = Triple("arm64-apple-visionos6.0");
+   EXPECT_FALSE(T.isMacOSX());

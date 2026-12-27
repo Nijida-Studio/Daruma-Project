@@ -1,0 +1,40 @@
+From 3b9f7913148d0f5d952ce85e8d8dd6ae4fec678b Mon Sep 17 00:00:00 2001
+From: Mads Marquart <mads@marquart.dk>
+Date: Thu, 9 Apr 2026 05:29:56 +0200
+Subject: [PATCH] [LSAN] Add extra suppressions on Apple Aarch64 (#117478)
+
+- _fetchInitializingClassList for startup code in dyld.
+- dyld4::RuntimeState::_instantiateTLVs for thread locals.
+
+Fixes https://github.com/llvm/llvm-project/issues/115992, now it shows
+the following instead (in a project using thread locals):
+```
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+      3        120 *_fetchInitializingClassList*
+      1        104 *dyld4::RuntimeState::_instantiateTLVs*
+-----------------------------------------------------
+```
+---
+ compiler-rt/lib/lsan/lsan_common.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/compiler-rt/lib/lsan/lsan_common.cpp b/compiler-rt/lib/lsan/lsan_common.cpp
+index 39537b67b681d..411291636d98f 100644
+--- a/compiler-rt/lib/lsan/lsan_common.cpp
++++ b/compiler-rt/lib/lsan/lsan_common.cpp
+@@ -121,6 +121,13 @@ static const char kStdSuppressions[] =
+ #  if SANITIZER_APPLE
+     // For Darwin and os_log/os_trace: https://reviews.llvm.org/D35173
+     "leak:*_os_trace*\n"
++#    if SANITIZER_ARM64
++    // Apple Aarch64 leaks in dyld on startup.
++    // See https://github.com/llvm/llvm-project/issues/115992.
++    "leak:*_fetchInitializingClassList*\n"
++    // Apple Aarch64 leaks when using thread locals.
++    "leak:*dyld4::RuntimeState::_instantiateTLVs*\n"
++#    endif
+ #  endif
+     // TLS leak in some glibc versions, described in
+     // https://sourceware.org/bugzilla/show_bug.cgi?id=12650.

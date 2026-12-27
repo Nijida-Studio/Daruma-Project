@@ -1,0 +1,18 @@
+--- a/compiler-rt/lib/builtins/CMakeLists.txt
++++ b/compiler-rt/lib/builtins/CMakeLists.txt
+@@ -645,11 +645,10 @@
+       if(pat STREQUAL "cas" OR NOT size STREQUAL "16")
+         set(source_asm "${CMAKE_CURRENT_SOURCE_DIR}/aarch64/lse.S")
+         set(helper_asm "${OA_HELPERS_DIR}/outline_atomic_${pat}${size}_${model}.S")
+-        add_custom_command(
+-          OUTPUT "${helper_asm}"
+-          COMMAND ${CMAKE_COMMAND} -E ${COMPILER_RT_LINK_OR_COPY} "${source_asm}" "${helper_asm}"
+-          DEPENDS "${source_asm}"
+-        )
++        # Multiple Darwin architecture targets share these outputs. Generate
++        # each identical source once at configure time, rather than allowing
++        # parallel Make targets to race while creating the same symbolic link.
++        configure_file("${source_asm}" "${helper_asm}" COPYONLY)
+         set_source_files_properties("${helper_asm}"
+           PROPERTIES
+           COMPILE_DEFINITIONS "L_${pat};SIZE=${size};MODEL=${model}"
