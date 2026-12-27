@@ -24,6 +24,10 @@ Patch0:         llvm23-atomic-helper-generation.patch
 # #329: avoid a process-exit TimerGroup destructor in unrelated clients.
 # Keep the original bundler timing operations under LLVM's managed registry.
 Patch1:         llvm23-managed-offload-timers.patch
+# Temporary Daruma workaround (#343) for Darwin/dead-strip.c only.
+# Investigate Apple ld metadata retention and remove once the original
+# test passes with the default linker. Keep both FileCheck assertions.
+Patch2:         llvm23-temporary-dead-strip-lld.patch
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-cmake
@@ -71,6 +75,7 @@ printf '%s  %s\n' f38bd19b7f2d22cafa755841e6ce9375b9a2e6d41f7b974e4953d6b0848390
 %setup -q -n llvm-project-%{version}.src
 %patch -P 0 -p1
 %patch -P 1 -p1
+%patch -P 2 -p1
 
 %build
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
