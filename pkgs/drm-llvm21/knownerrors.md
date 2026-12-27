@@ -39,7 +39,7 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 ### LLVM21-005 — Residual compiler-rt test failures
 - **Affected:** LLVM 21.1.8 on Darwin 27.
 - **Responsibility:** Daruma for integration investigation; separate upstream or platform attribution not yet established.
-- **Disposition:** Open; ten residual failures in the latest retained diagnostic suite (six SanitizerCommon LSan, one SanitizerCommon UBSan, three ASan).
+- **Disposition:** The full build at d8b38da reported six unexpected SanitizerCommon LSan failures and one ASan failure after LLVM21-009. The focused LLVM21-010 run resolved five LSan failures. LSan Posix/dedup_token_length_test.cpp and ASan Darwin/dead-strip.c remain open.
 - **Correction:** No final package acceptance; distinguish confirmed causes as separate entries after diagnosis. [#324](https://github.com/Nijida-Studio/Daruma-Project/issues/324).
 - **Retest:** Fresh complete original compiler-rt suite; never waive failures.
 
@@ -74,9 +74,16 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 - **Affected:** LLVM 21.1.8 on Darwin arm64. The baseline under LLVM21-005 remains open.
 - **Responsibility:** Daruma backport of the [LLVM 23.1.8 test policy](https://github.com/llvm/llvm-project/tree/llvmorg-23.1.8/compiler-rt/test), tracked in [#340](https://github.com/Nijida-Studio/Daruma-Project/issues/340).
 - **Disposition:** Classification only. [Patch7](llvm21-darwin-compiler-rt-expectations.patch) adds two ARM ASan and one Darwin arm64 UBSan expected-failure directives, with no changes to test commands or assertions. Unexpected passes remain failures. Darwin/dead-strip.c is unaffected.
-- **Coverage:** Upstream omits the Darwin arm64 SanitizerCommon LSan configuration from the default suite because of [LLVM #131678](https://github.com/llvm/llvm-project/issues/131678). Daruma runs it separately and requires success. Six prior failures remain unresolved. A missing configuration or failed run blocks the package.
+- **Coverage:** Upstream omits the Darwin arm64 SanitizerCommon LSan configuration from the default suite because of [LLVM #131678](https://github.com/llvm/llvm-project/issues/131678). Daruma runs it separately and requires success. See LLVM21-010 for the follow-up on the six failures. A missing configuration or failed run blocks the package.
 - **Verification:** A dedicated DBS probe matched all three patched test files byte-for-byte against the authenticated 23.1.8 archive. It checked the CMake selection, lit conditions and all 245 original LSan test names. The previous full run stopped under the disk reserve rule. Its 63 additional temporary-file failures after termination are not a valid completion.
 - **Retest:** Confirm both groups in a clean full build and independent rebuild. Revisit the classifications on SDK or compiler changes and remove superseded backports.
+
+### LLVM21-010 — Darwin arm64 thread storage omitted from leak checks
+- **Affected:** LLVM 21.1.8 on Apple Silicon. [ODTS #341](https://github.com/Nijida-Studio/Daruma-Project/issues/341).
+- **Cause:** The runtime reported an empty thread-local storage range. LSan could report live allocations referenced through pthread keys as leaks.
+- **Correction:** [Patch8](llvm21-darwin-arm64-tls.patch) backports [LLVM #242018](https://github.com/llvm/llvm-project/commit/4a3ac30a53ba0417941cab04f51c6ce8a8a67feb), including the upstream assertions for the main and worker threads. No suppressions or changed expectations.
+- **Verification:** Both strengthened thread tests failed before the change and passed afterwards. The private runtime restored getpw_getgr.cpp, options-help.cpp, printf-ldbl.c, sanitizer_coverage_stack_depth.cpp and scanf-ldbl.c. Of 245 tests, 88 passed, 148 were unsupported, eight failed as expected and one failed unexpectedly. The remaining deduplication test reports FOO() instead of bar as the second frame.
+- **Retest:** Require the original primary and supplemental suites in a full DBS build and independent rebuild. Remove the patch once the source includes the upstream correction.
 
 ### LLVM21-003 — Incorrect Darwin/macOS host version mapping
 - **Affected:** LLVM 21.1.8, Darwin 27.

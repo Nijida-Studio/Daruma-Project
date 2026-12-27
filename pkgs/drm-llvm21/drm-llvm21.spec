@@ -46,6 +46,9 @@ Patch6:         llvm21-textapi-arm64e-x1.patch
 # three XFAIL directives only. All RUN lines and assertions remain intact.
 # Run the omitted LSan configuration separately and require success below.
 Patch7:         llvm21-darwin-compiler-rt-expectations.patch
+# ODTS #341: llvm/llvm-project#242018, 4a3ac30a53ba0417941cab04f51c6ce8a8a67feb.
+# Restore Darwin arm64 TLS scanning and include both upstream thread checks.
+Patch8:         llvm21-darwin-arm64-tls.patch
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-cmake
@@ -99,6 +102,7 @@ printf '%s  %s\n' f38bd19b7f2d22cafa755841e6ce9375b9a2e6d41f7b974e4953d6b0848390
 %patch -P 5 -p1
 %patch -P 6 -p1
 %patch -P 7 -p1
+%patch -P 8 -p1
 
 %build
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
