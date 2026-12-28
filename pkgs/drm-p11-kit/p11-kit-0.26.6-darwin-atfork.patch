@@ -1,0 +1,30 @@
+--- a/common/library.c
++++ b/common/library.c
+@@ -44,6 +44,9 @@
+ #include "message.h"
+ 
+ #include <assert.h>
++#ifdef __APPLE__
++#include <mach-o/dyld.h>
++#endif
+ #ifdef HAVE_LOCALE_H
+ #include <locale.h>
+ #endif
+@@ -166,6 +169,17 @@
+ 		p11_message_locale = newlocale (LC_ALL_MASK, "POSIX", (locale_t) 0);
+ #endif
+ 
++#ifdef __APPLE__
++	/* Darwin has no ELF -z nodelete. Keep one loader reference for
++	 * the lifetime of the atfork callback, only in loadable images.
++	 * RTLD_NOLOAD restricts this to the already loaded image. */
++	Dl_info image;
++	if (dladdr ((const void *)count_forks, &image) &&
++	    image.dli_fbase != (const void *)_dyld_get_image_header (0)) {
++		if (!dlopen (image.dli_fname, RTLD_NOLOAD | RTLD_LOCAL | RTLD_LAZY))
++			p11_debug ("could not retain atfork image: %s", dlerror ());
++	}
++#endif
+ 	pthread_atfork (NULL, NULL, count_forks);
+ }
+ 

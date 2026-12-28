@@ -1,0 +1,112 @@
+--- a/tools/sexp-conv-test
++++ b/tools/sexp-conv-test
+@@ -1,4 +1,11 @@
+ #! /bin/sh
++
++# Darwin clears DYLD variables when starting a system shell. Restore the
++# existing upstream test library directory inside this test script.
++if [ "$(uname -s)" = Darwin ] && [ -n "${TEST_SHLIB_DIR:-}" ]; then
++  DYLD_LIBRARY_PATH="$TEST_SHLIB_DIR"
++  export DYLD_LIBRARY_PATH
++fi
+ 
+ if [ -z "$srcdir" ] ; then
+   srcdir=`pwd`
+--- a/tools/pkcs1-conv-test
++++ b/tools/pkcs1-conv-test
+@@ -1,4 +1,11 @@
+ #! /bin/sh
++
++# Darwin clears DYLD variables when starting a system shell. Restore the
++# existing upstream test library directory inside this test script.
++if [ "$(uname -s)" = Darwin ] && [ -n "${TEST_SHLIB_DIR:-}" ]; then
++  DYLD_LIBRARY_PATH="$TEST_SHLIB_DIR"
++  export DYLD_LIBRARY_PATH
++fi
+ 
+ if [ -z "$srcdir" ] ; then
+   srcdir=`pwd`
+--- a/tools/nettle-pbkdf2-test
++++ b/tools/nettle-pbkdf2-test
+@@ -1,4 +1,11 @@
+ #! /bin/sh
++
++# Darwin clears DYLD variables when starting a system shell. Restore the
++# existing upstream test library directory inside this test script.
++if [ "$(uname -s)" = Darwin ] && [ -n "${TEST_SHLIB_DIR:-}" ]; then
++  DYLD_LIBRARY_PATH="$TEST_SHLIB_DIR"
++  export DYLD_LIBRARY_PATH
++fi
+ 
+ if [ -z "$srcdir" ] ; then
+   srcdir=`pwd`
+--- a/examples/setup-env
++++ b/examples/setup-env
+@@ -1,4 +1,11 @@
+ #! /bin/sh
++
++# Darwin clears DYLD variables when starting a system shell. Restore the
++# existing upstream test library directory inside this test script.
++if [ "$(uname -s)" = Darwin ] && [ -n "${TEST_SHLIB_DIR:-}" ]; then
++  DYLD_LIBRARY_PATH="$TEST_SHLIB_DIR"
++  export DYLD_LIBRARY_PATH
++fi
+ 
+ set -e
+ 
+--- a/examples/teardown-env
++++ b/examples/teardown-env
+@@ -1,4 +1,11 @@
+ #! /bin/sh
++
++# Darwin clears DYLD variables when starting a system shell. Restore the
++# existing upstream test library directory inside this test script.
++if [ "$(uname -s)" = Darwin ] && [ -n "${TEST_SHLIB_DIR:-}" ]; then
++  DYLD_LIBRARY_PATH="$TEST_SHLIB_DIR"
++  export DYLD_LIBRARY_PATH
++fi
+ 
+ rm -rf testkey testkey.pub testsignature testsignature2 \
+     testdata testtmp \
+--- a/examples/rsa-sign-test
++++ b/examples/rsa-sign-test
+@@ -1,4 +1,11 @@
+ #! /bin/sh
++
++# Darwin clears DYLD variables when starting a system shell. Restore the
++# existing upstream test library directory inside this test script.
++if [ "$(uname -s)" = Darwin ] && [ -n "${TEST_SHLIB_DIR:-}" ]; then
++  DYLD_LIBRARY_PATH="$TEST_SHLIB_DIR"
++  export DYLD_LIBRARY_PATH
++fi
+ 
+ if [ -z "$srcdir" ] ; then
+   srcdir=`pwd`
+--- a/examples/rsa-verify-test
++++ b/examples/rsa-verify-test
+@@ -1,4 +1,11 @@
+ #! /bin/sh
++
++# Darwin clears DYLD variables when starting a system shell. Restore the
++# existing upstream test library directory inside this test script.
++if [ "$(uname -s)" = Darwin ] && [ -n "${TEST_SHLIB_DIR:-}" ]; then
++  DYLD_LIBRARY_PATH="$TEST_SHLIB_DIR"
++  export DYLD_LIBRARY_PATH
++fi
+ 
+ if [ -z "$srcdir" ] ; then
+   srcdir=`pwd`
+--- a/examples/rsa-encrypt-test
++++ b/examples/rsa-encrypt-test
+@@ -1,4 +1,11 @@
+ #! /bin/sh
++
++# Darwin clears DYLD variables when starting a system shell. Restore the
++# existing upstream test library directory inside this test script.
++if [ "$(uname -s)" = Darwin ] && [ -n "${TEST_SHLIB_DIR:-}" ]; then
++  DYLD_LIBRARY_PATH="$TEST_SHLIB_DIR"
++  export DYLD_LIBRARY_PATH
++fi
+ 
+ if [ -z "$srcdir" ] ; then
+   srcdir=`pwd`
