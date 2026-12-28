@@ -14,6 +14,8 @@ License:        GPL-3.0-or-later AND LicenseRef-SWIG-Universities AND LicenseRef
 URL:            https://www.swig.org/
 Source0:        https://downloads.sourceforge.net/project/swig/swig/swig-%{version}/swig-%{version}.tar.gz
 Source99:       daruma-dsym.sh
+# SWIG 441dbf3deb1d8ea0ae0628d8c73994eb56be8742 (test files only)
+Patch0:         swig-4.5.1-ruby41.patch
 # Official 4.5.1 release, SHA256 and SHA1 matched Buildroot swig.hash.
 # 4.5.x provides upstream Ruby 4.1 TypedData API compatibility.
 Requires:       daruma-skeleton
@@ -55,7 +57,9 @@ Matching dSYM bundles and source files from the same package build.
 %prep
 printf '%%s  %%s\n' 7fec50b27deddab5455a9633780b6341eddfb96215a7619e93a76eb27178f653 '%{SOURCE0}' | /usr/bin/shasum -a 256 -c -
 printf '%%s  %%s\n' fecf0552e5963769371211fdc986c3c95b827c2b1670f444406c67f282aa034e '%{SOURCE99}' | /usr/bin/shasum -a 256 -c -
+echo "77ef1ebdbd43993a4d8a83b38c196d95c0f46d2f6ff7df2657eff1ca6207b022  %{PATCH0}" | /usr/bin/shasum -a 256 -c -
 %setup -q -n swig-%{version}
+%patch -P 0 -p1
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" LC_ALL=C
