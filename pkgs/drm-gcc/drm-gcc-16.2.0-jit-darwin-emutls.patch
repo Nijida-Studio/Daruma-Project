@@ -1,0 +1,145 @@
+--- a/gcc/jit/jit-builtins.cc
++++ b/gcc/jit/jit-builtins.cc
+@@ -483,7 +483,7 @@
+     case BT_UINT32: return m_ctxt->get_int_type (4, false);
+     case BT_UINT64: return m_ctxt->get_int_type (8, false);
+     case BT_UINT128: return m_ctxt->get_int_type (16, false);
+-    // case BT_WORD:
++    case BT_WORD: return m_ctxt->get_int_type (UNITS_PER_WORD, false);
+     // case BT_UNWINDWORD:
+     case BT_FLOAT: return m_ctxt->get_type (GCC_JIT_TYPE_FLOAT);
+     case BT_DOUBLE: return m_ctxt->get_type (GCC_JIT_TYPE_DOUBLE);
+@@ -610,6 +610,14 @@
+   /* build_common_builtin_nodes does most of this, but not all.
+      We can't loop through all of the builtin_data array, we don't
+      support all types yet.  */
++  /* Lowering emulated TLS uses these declarations even if the user
++     never explicitly requested a call to a runtime helper.  */
++  if (!targetm.have_tls)
++    {
++      (void)get_builtin_function_by_id (BUILT_IN_EMUTLS_GET_ADDRESS);
++      if (targetm.emutls.register_common)
++        (void)get_builtin_function_by_id (BUILT_IN_EMUTLS_REGISTER_COMMON);
++    }
+   (void)get_builtin_function_by_id (BUILT_IN_TRAP);
+   (void)get_builtin_function_by_id (BUILT_IN_POPCOUNT);
+   (void)get_builtin_function_by_id (BUILT_IN_POPCOUNTL);
+--- a/gcc/jit/jit-playback.h
++++ b/gcc/jit/jit-playback.h
+@@ -442,6 +442,9 @@
+ 
+   auto_vec<function *> m_functions;
+   auto_vec<tree> m_globals;
++#ifdef __APPLE__
++  std::vector<std::string> m_emutls_exports;
++#endif
+   tree m_const_char_ptr;
+ 
+   /* Source location handling.  */
+--- a/gcc/jit/jit-playback.cc
++++ b/gcc/jit/jit-playback.cc
+@@ -3651,6 +3651,9 @@
+ 	}
+ 
+       result_obj = new result (get_logger (), handle, handover_tempdir);
++#ifdef __APPLE__
++      result_obj->set_emutls_exports (m_emutls_exports);
++#endif
+     }
+   else
+     result_obj = NULL;
+@@ -3708,7 +3711,16 @@
+       /* Finalize globals. See how FORTRAN 95 does it in gfc_be_parse_file()
+          for a simple reference. */
+       FOR_EACH_VEC_ELT (m_globals, i, global)
+-        rest_of_decl_compilation (global, true, true);
++        {
++#ifdef __APPLE__
++          /* Save the names while the trees are live.  The result outlives
++             both the playback context and the compiler's GC heap.  */
++          if (!targetm.have_tls && TREE_PUBLIC (global)
++              && !DECL_EXTERNAL (global) && DECL_THREAD_LOCAL_P (global))
++            m_emutls_exports.emplace_back (IDENTIFIER_POINTER (DECL_NAME (global)));
++#endif
++          rest_of_decl_compilation (global, true, true);
++        }
+ 
+       wrapup_global_declarations (m_globals.address(), m_globals.length());
+ 
+--- a/gcc/jit/jit-result.h
++++ b/gcc/jit/jit-result.h
+@@ -20,6 +20,11 @@
+ 
+ #ifndef JIT_RESULT_H
+ #define JIT_RESULT_H
++
++#ifdef __APPLE__
++#include <string>
++#include <vector>
++#endif
+ 
+ #ifdef _WIN32
+ #include <minwindef.h>
+@@ -49,7 +54,17 @@
+   void *
+   get_global (const char *name);
+ 
++#ifdef __APPLE__
++  void set_emutls_exports (std::vector<std::string> &names)
++  {
++    m_emutls_exports.swap (names);
++  }
++#endif
++
+ private:
++#ifdef __APPLE__
++  std::vector<std::string> m_emutls_exports;
++#endif
+   handle m_dso_handle;
+   tempdir *m_tempdir;
+ };
+--- a/gcc/jit/jit-result.cc
++++ b/gcc/jit/jit-result.cc
+@@ -30,6 +30,11 @@
+ 
+ #ifdef _WIN32
+ #include "jit-w32.h"
++#endif
++
++#ifdef __APPLE__
++/* Use the coalesced libgcc helper, just as generated code does.  */
++extern "C" void *__emutls_get_address (void *);
+ #endif
+ 
+ namespace gcc {
+@@ -131,6 +136,18 @@
+   /* Clear any existing error.  */
+   dlerror ();
+ 
++#ifdef __APPLE__
++  /* Darwin's libgcc exports a control object for each emulated TLS
++     global.  Resolve only known exports and obtain the address on
++     the calling thread, never the address of the descriptor.  */
++  for (const auto &exported : m_emutls_exports)
++    if (exported == name)
++      {
++        std::string symbol = "__emutls_v." + exported;
++        void *control = dlsym (m_dso_handle, symbol.c_str ());
++        return control ? __emutls_get_address (control) : NULL;
++      }
++#endif
+   global = dlsym (m_dso_handle, name);
+ 
+   if ((error = dlerror()) != NULL)  {
+--- a/gcc/tree-emutls.cc
++++ b/gcc/tree-emutls.cc
+@@ -812,6 +812,9 @@
+     cgraph_build_static_cdtor ('I', ctor_body, DEFAULT_INIT_PRIORITY);
+ 
+   delete tls_map;
++  tls_map = NULL;
++  /* A subsequent JIT compilation has a new GC heap.  */
++  emutls_object_type = NULL_TREE;
+ 
+   return 0;
+ }

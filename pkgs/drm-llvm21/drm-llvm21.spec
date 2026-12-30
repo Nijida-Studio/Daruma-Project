@@ -6,7 +6,7 @@
 %global debug_path /usr/local/src/debug/%{name}-%{version}-%{release}
 Name:           drm-llvm21
 Version:        21.1.8
-Release:        1
+Release:        2
 Summary:        Native LLVM 21 and Clang compatibility toolchain
 License:        Apache-2.0 WITH LLVM-exception
 URL:            https://llvm.org/
@@ -53,6 +53,9 @@ Patch8:         llvm21-darwin-arm64-tls.patch
 # Investigate Apple ld metadata retention and remove once the original
 # test passes with the default linker. Keep both FileCheck assertions.
 Patch9:         llvm21-temporary-dead-strip-lld.patch
+# #171: Keep the Mach-O file summary and external symbol flags in JSON.
+# Daruma patch for CPython JIT stencil generation with assertions enabled.
+Patch10:        llvm21-readobj-macho-json-171-ce7f401cdff4.patch
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-cmake
@@ -108,6 +111,9 @@ printf '%s  %s\n' f38bd19b7f2d22cafa755841e6ce9375b9a2e6d41f7b974e4953d6b0848390
 %patch -P 7 -p1
 %patch -P 8 -p1
 %patch -P 9 -p1
+printf '%%s  %%s\n' ce7f401cdff4e42fcea860e83d086401a36d3f5d974060cadd7a723c9004c70f '%{PATCH10}' | /usr/bin/shasum -a 256 -c -
+%patch -P 10 -p1
+printf '%%s  %%s\n' 7f79e94bd5b4928c755fed85a729ba4ea28eca42e504811a0833b5afd33655c7 llvm/tools/llvm-readobj/MachODumper.cpp | /usr/bin/shasum -a 256 -c -
 
 %build
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin

@@ -11,10 +11,12 @@ Source1:        https://www.python.org/ftp/python/%{version}/Python-%{version}.t
 Source99:       daruma-dsym.sh
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
-BuildRequires:  drm-llvm21 >= 21.1.8
+# Require the Mach-O metadata correction for native JIT stencils.
+BuildRequires:  drm-llvm21 >= 21.1.8-2
 BuildRequires:  drm-pkgconf
 BuildRequires:  drm-mpdecimal-devel
 BuildRequires:  drm-gdbm-devel
+BuildRequires:  drm-gettext-devel
 BuildRequires:  drm-expat-devel
 BuildRequires:  drm-sqlite
 BuildRequires:  drm-libffi-devel
@@ -33,6 +35,7 @@ BuildRequires:  %{__xz}
 Requires:       daruma-skeleton
 Requires:       drm-mpdecimal
 Requires:       drm-gdbm
+Requires:       drm-gettext
 Requires:       drm-gdbm-compat
 Requires:       drm-expat
 Requires:       drm-sqlite
@@ -106,6 +109,7 @@ export HOME="$PWD/daruma-test-home" TMPDIR="$PWD/daruma-test-tmp"
 mkdir -p "$HOME" "$TMPDIR" bootstrap-build final-build
 # Self-contained same-source compiler for the JIT generator; only this private
 # bootstrap omits test modules and pip. It is not shipped or installed.
+test "$(%{llvm}/bin/llvm-config --assertion-mode)" = ON
 src="$PWD"
 (cd bootstrap-build; "$src/configure" --prefix="$src/bootstrap-private" --disable-test-modules --with-system-expat --with-system-libmpdec --with-openssl=%{_prefix} --with-openssl-rpath=auto --with-ensurepip=no --enable-experimental-jit=no; %{__make} -j4)
 bootstrap="$src/bootstrap-build/python.exe"
@@ -146,11 +150,38 @@ done
 /usr/bin/otool -L "$root/lib/python%{pyver}/lib-dynload/"_tkinter*.so | grep -F '%{tk}/lib/libtk8.6.dylib'
 /usr/bin/otool -L "$root/lib/python%{pyver}/lib-dynload/"_tkinter*.so | grep -F '%{tcl}/lib/libtcl8.6.dylib'
 cd final-build
-DYLD_LIBRARY_PATH="$PWD" ./python.exe -I -c 'import sys, ssl, sqlite3, decimal, dbm.gnu, pyexpat, ctypes, bz2, lzma, zlib, compression.zstd, readline, curses, tkinter, idlelib, ensurepip; assert sys._jit.is_available(); assert tkinter.Tcl().eval("info patchlevel") == "8.6.19"; print(sys.version, ssl.OPENSSL_VERSION, sqlite3.sqlite_version, decimal.__libmpdec_version__, "JIT available; native Tcl/Tk binding imported")'
+DYLD_LIBRARY_PATH="$PWD" ./python.exe -I -c 'import sys, ssl, sqlite3, decimal, dbm.gnu, pyexpat, ctypes, bz2, lzma, zlib, compression.zstd, readline, curses, tkinter, idlelib, ensurepip; assert sys._jit.is_available(); assert sys._jit.is_enabled(); assert tkinter.Tcl().eval("info patchlevel") == "8.6.19"; print(sys.version, ssl.OPENSSL_VERSION, sqlite3.sqlite_version, decimal.__libmpdec_version__, "JIT enabled by default, native Tcl/Tk binding imported")'
+# Use a private, short directory for Darwin UNIX sockets. Query the same
+# Darwin group list as getgroups(2) and the same database as Daruma ncurses.
+checktmp="$(/usr/bin/mktemp -d /tmp/dpy.XXXXXX)"
+/usr/bin/chgrp "$(/usr/bin/id -g)" "$checktmp"
+mkdir "$checktmp/bin"
+ln -s /usr/bin/id "$checktmp/bin/id"
+export TMPDIR="$checktmp" PATH="$checktmp/bin:$PATH" TERMINFO="%{_datadir}/terminfo"
+test -d "$TERMINFO"
+test "$(command -v infocmp)" = "%{_bindir}/infocmp"
+infocmp -l1 dumb > /dev/null
+# System shells and empty environments do not pass DYLD_LIBRARY_PATH.
+# Give a private copy of the launcher a short absolute path to this build's
+# libpython, also valid when venv copies the launcher. Keep the RPM unchanged.
+lib=libpython%{pyver}.dylib
+cmp "$root/bin/python%{pyver}" ./python.exe
+cmp "$root/lib/$lib" "./$lib"
+ln -s "$PWD/$lib" "$checktmp/$lib"
+cp ./python.exe ./python-check.exe
+trap '/bin/rm -f ./python-check.exe "$checktmp/$lib" "$checktmp/bin/id"; /bin/rmdir "$checktmp/bin" "$checktmp"' EXIT
+/usr/bin/install_name_tool -change "%{app}/lib/$lib" "$checktmp/$lib" ./python-check.exe
+/usr/bin/codesign --force --sign - --timestamp=none ./python-check.exe
+/usr/bin/codesign --verify --strict ./python-check.exe
+/usr/bin/otool -L ./python-check.exe | grep -F "$checktmp/$lib"
+./python-check.exe -I -c 'import sys; assert sys._jit.is_available() and sys._jit.is_enabled()'
 # Upstream standard regression target deliberately excludes interactive GUI
 # resources; the complete Aqua GUI acceptance is tracked in TK-001 / MS8.
-%{__make} test TESTOPTS='-j4' > daruma-python-test.log 2>&1 || { cat daruma-python-test.log; exit 1; }
+%{__make} test TESTPYTHON='$(RUNSHARED) ./python-check.exe -E $(TESTPYTHONOPTS)' TESTOPTS="-j4 --tempdir=$checktmp" > daruma-python-test.log 2>&1 || { cat daruma-python-test.log; exit 1; }
 cat daruma-python-test.log
+cmp "$root/bin/python%{pyver}" ./python.exe
+cmp "$root/lib/$lib" "./$lib"
+/usr/bin/otool -L "$root/bin/python%{pyver}" | grep -F "%{app}/lib/$lib"
 
 %files
 %defattr(-,root,wheel,-)

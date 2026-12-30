@@ -6,10 +6,11 @@
 # Contact: projects@nijida.de
 # ODTS Task: #250
 # https://github.com/Nijida-Studio/Daruma-Project/issues/250
+# Static development metadata follow-up: #256
 
 Name:           drm-libgpg-error
 Version:        1.62
-Release:        1
+Release:        2
 Summary:        Native GnuPG runtime and error code library
 License:        LGPL-2.1-or-later AND GPL-3.0-or-later
 URL:            https://gnupg.org/related_software/libgpg-error/
@@ -89,6 +90,15 @@ test -d "$SDKROOT/usr/include"
     --enable-shared --enable-static --enable-threads=posix --enable-nls \
     --with-libintl-prefix="%{_prefix}" --with-libiconv-prefix="%{_prefix}" \
     --with-readline="%{_prefix}" --enable-install-gpg-error-config
+# The native NLS-enabled Darwin archive needs the dependencies that configure
+# detected for its shared library; libintl does not publish a .pc file.
+# Publish these as private flags only. The framework options are single driver
+# arguments: gpgrt-config otherwise deduplicates separate -framework tokens.
+grep -E '^LIBINTL = .*(-lintl|libintl)' src/Makefile
+grep -E '^LIBINTL = .*CoreFoundation' src/Makefile
+grep -E '^LIBINTL = .*CoreServices' src/Makefile
+grep -Fx 'Libs.private: ' src/gpg-error.pc
+/usr/bin/sed -i '' 's|^Libs.private: $|Libs.private: -lintl -liconv -Wl,-framework,CoreFoundation -Wl,-framework,CoreServices|' src/gpg-error.pc
 %{__make} -j1
 
 %install
@@ -155,11 +165,45 @@ int main(void) {
   return 0;
 }
 C
-$CC $(%{_bindir}/pkgconf --cflags gpg-error) daruma-gpgrt-check.c $(%{_bindir}/pkgconf --libs gpg-error) -o daruma-gpgrt-check
-/usr/bin/otool -L daruma-gpgrt-check | grep -F '%{_libdir}/libgpg-error.'
-DYLD_LIBRARY_PATH="%{buildroot}%{_libdir}" ./daruma-gpgrt-check
-$CC $(%{_bindir}/pkgconf --cflags gpg-error) daruma-gpgrt-check.c "%{buildroot}%{_libdir}/libgpg-error.a" -L%{_libdir} -lintl -liconv -o daruma-gpgrt-check-static
-./daruma-gpgrt-check-static
+# Read the candidate metadata without a sysroot: the dependencies are native
+# libraries in the installed Daruma prefix. Explicitly prepend the staged
+# include/library paths, and select the staged archive for static consumers.
+# No manually supplied dependency flags may hide incomplete metadata.
+unset PKG_CONFIG_SYSROOT_DIR
+pc="%{_bindir}/pkgconf"
+gpgrt="%{buildroot}%{_bindir}/gpgrt-config"
+for provider in pkgconf gpgrt-config; do
+    if test "$provider" = pkgconf; then
+        cflags="$($pc --cflags gpg-error)"
+        shared="$($pc --libs gpg-error)"
+        static="$($pc --static --libs gpg-error)"
+    else
+        cflags="$("$gpgrt" --libdir="%{buildroot}%{_libdir}" gpg-error --cflags)"
+        shared="$("$gpgrt" --libdir="%{buildroot}%{_libdir}" gpg-error --libs)"
+        static="$("$gpgrt" --libdir="%{buildroot}%{_libdir}" gpg-error --static --libs)"
+    fi
+    printf '%%s shared: %%s\n%%s static: %%s\n' "$provider" "$shared" "$provider" "$static"
+    test "$shared" = '-L%{_libdir} -lgpg-error' || test "$shared" = '-lgpg-error'
+    for flag in -lgpg-error -lintl -liconv -Wl,-framework,CoreFoundation -Wl,-framework,CoreServices; do
+        echo " $static " | grep -F -- " $flag "
+    done
+    $CC -I"%{buildroot}%{_includedir}" $cflags daruma-gpgrt-check.c -L"%{buildroot}%{_libdir}" $shared -o "daruma-gpgrt-$provider-shared"
+    /usr/bin/otool -L "daruma-gpgrt-$provider-shared" | grep -F '%{_libdir}/libgpg-error.'
+    DYLD_LIBRARY_PATH="%{buildroot}%{_libdir}" "./daruma-gpgrt-$provider-shared"
+    set --
+    for arg in $static; do
+        if test "$arg" = -lgpg-error; then
+            arg="%{buildroot}%{_libdir}/libgpg-error.a"
+        fi
+        set -- "$@" "$arg"
+    done
+    $CC -I"%{buildroot}%{_includedir}" $cflags daruma-gpgrt-check.c "$@" -o "daruma-gpgrt-$provider-static"
+    if /usr/bin/otool -L "daruma-gpgrt-$provider-static" | grep -F 'libgpg-error.'; then exit 1; fi
+    /usr/bin/otool -L "daruma-gpgrt-$provider-static" | grep -F '%{_libdir}/libintl.'
+    test "$(/usr/bin/lipo -archs "daruma-gpgrt-$provider-static")" = arm64
+    "./daruma-gpgrt-$provider-static"
+    echo "PASS: Daruma $provider shared and static archive consumers"
+done
 
 %files
 %defattr(-,root,wheel,-)

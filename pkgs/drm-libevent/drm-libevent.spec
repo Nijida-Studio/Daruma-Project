@@ -9,7 +9,7 @@
 
 Name:           drm-libevent
 Version:        2.1.13
-Release:        1
+Release:        2
 Summary:        Native event notification library
 License:        BSD-3-Clause
 URL:            https://libevent.org/
@@ -25,6 +25,7 @@ BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-gcc >= 16.2.0
 BuildRequires:  drm-libtool
 BuildRequires:  drm-openssl-devel
+BuildRequires:  drm-python
 BuildRequires:  %{__make}
 BuildRequires:  %{__tar}
 Provides:       libevent = %{version}-%{release}
@@ -45,7 +46,7 @@ Headers, shared library links, static archives and pkg-config metadata.
 %package tools
 Summary:        RPC generator for %{name}
 Requires:       %{name} = %{version}-%{release}
-Requires:       python3
+Requires:       drm-python
 %description tools
 The upstream Python RPC source generator. Install with a native Python 3 provider.
 
@@ -74,14 +75,14 @@ export CPPFLAGS="-I%{_includedir}"
 export CFLAGS="-std=gnu17 -O2 -g -gdwarf-4 -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source -fdebug-prefix-map=$PWD=%{debug_path}/source -arch arm64"
 export LDFLAGS="-arch arm64 -L%{_libdir}"
 ./configure --prefix="%{_prefix}" --libdir="%{_libdir}" --includedir="%{_includedir}" --mandir="%{_mandir}" --enable-shared --enable-static --enable-openssl --enable-thread-support
-%{__make} -j4
+%{__make} -j2
 
 %install
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" LC_ALL=C
 %{__make} install DESTDIR="%{buildroot}"
 rm -f "%{buildroot}%{_libdir}"/libevent*.la
-# The installed Python tool explicitly selects Python 3. Source and tests are unchanged.
-/usr/bin/sed -i '' '1s|^#!/usr/bin/env python$|#!/usr/bin/env python3|' "%{buildroot}%{_bindir}/event_rpcgen.py"
+# The installed optional tool directly selects the Daruma Python interpreter.
+/usr/bin/sed -i '' '1s|^#!/usr/bin/env python$|#!/opt/daruma.opt/python/bin/python3|' "%{buildroot}%{_bindir}/event_rpcgen.py"
 /usr/bin/install -d "%{buildroot}%{_defaultdocdir}/packages/%{name}" "%{buildroot}%{_defaultlicensedir}/%{name}"
 /usr/bin/install -m 0644 README.md ChangeLog "%{buildroot}%{_defaultdocdir}/packages/%{name}/"
 /usr/bin/install -m 0644 LICENSE "%{buildroot}%{_defaultlicensedir}/%{name}/"
@@ -91,6 +92,23 @@ rm -f "%{buildroot}%{_libdir}"/libevent*.la
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" LC_ALL=C
 %{daruma_compilers}
 %{__make} -j1 check
+# Ordinary RPC source generation and native C compilation with staged headers.
+test -x /opt/daruma.opt/python/bin/python3
+rpcgen="%{buildroot}%{_bindir}/event_rpcgen.py"
+test "$(head -n 1 "$rpcgen")" = '#!/opt/daruma.opt/python/bin/python3'
+mkdir -p daruma-rpcgen-check
+(
+  cd daruma-rpcgen-check
+  cat > greeting.rpc <<'EOF'
+struct greeting {
+    string text = 1;
+}
+EOF
+  "$rpcgen" greeting.rpc greeting.gen.h greeting.gen.c
+  test -s greeting.gen.h && test -s greeting.gen.c
+  "$CC" -I"%{buildroot}%{_includedir}" -c greeting.gen.c -o greeting.gen.o
+  test "$(/usr/bin/lipo -archs greeting.gen.o)" = arm64
+)
 for name in libevent libevent_core libevent_extra libevent_pthreads libevent_openssl; do
   test "$(/usr/bin/lipo -archs "%{buildroot}%{_libdir}/$name.dylib")" = arm64
   test "$(/usr/bin/lipo -archs "%{buildroot}%{_libdir}/$name.a")" = arm64

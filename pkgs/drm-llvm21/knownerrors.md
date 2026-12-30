@@ -1,6 +1,6 @@
 ---
 package: drm-llvm21
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 # Known errors — drm-llvm21
@@ -94,6 +94,13 @@ Categories distinguish confirmed upstream behavior issues (report to the origina
 - **Daruma adjustment:** Pass -mno-omit-leaf-frame-pointer via the upstream lit append_target_cflags parameter only for the supplemental LSan test programs. The test binary now sets up a frame in the leaf. The installed compiler defaults, upstream test sources, RUN lines and assertions are unchanged. This does not fix unwinding of arbitrary programs built without leaf frames.
 - **Verification:** With Patch8 alone, 88 tests passed and one failed unexpectedly. With leaf frames retained, 89 passed, 148 were unsupported and eight failed as expected. All 245 cases were retained.
 - **Retest:** Repeat with default flags after Darwin unwinder or Clang updates. Remove the setting when the complete stack is available by default.
+
+### LLVM21-012 — Mach-O metadata for CPython JIT stencil generation
+- **Affected** — LLVM 21.1.8 on Darwin arm64 with assertions enabled, building [CPython 3.15.3 for #171](https://github.com/Nijida-Studio/Daruma-Project/issues/171).
+- **Cause** — The generic file summary wrote named JSON fields inside the driver's array before opening a file object. The tool exited before the Python reader received any output. Ordinary external symbol markers also used raw text. LLVM documents this output style for ELF. Mach-O support remains unconfirmed.
+- **Daruma adjustment** — [Patch10](llvm21-readobj-macho-json-171-ce7f401cdff4.patch) scopes the JSON summary and sections to one file and emits two independent symbol flags as booleans. Text output, shared printers, LLVM assertions and the CPython reader are unchanged. This is a downstream patch.
+- **Verification** — Isolated 21.1.8-2 DBS and independent source RPM builds each recorded 77,375 passes, 118 expected failures, 44,298 unsupported and 228 skipped across five suites. No unexpected results. CPython generated arm64 JIT stencils and reported the JIT enabled by default. This covers the consumer's request only.
+- **Retest** — Keep LLVM 21 through MS8. Recheck the supported interface and the full Python build before carrying this change to a later toolchain. Remove it when an equivalent upstream change is verified.
 
 ### LLVM21-003 — Incorrect Darwin/macOS host version mapping
 - **Affected:** LLVM 21.1.8, Darwin 27.

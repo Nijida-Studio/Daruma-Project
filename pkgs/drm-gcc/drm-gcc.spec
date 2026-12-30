@@ -104,7 +104,7 @@
 
 Name:           drm-gcc
 Version:        16.2.0
-Release:        6
+Release:        7
 Summary:        GNU Compiler Collection for Apple Silicon macOS
 License:        GPL-3.0-or-later AND GPL-3.0-or-later WITH GCC-exception-3.1 AND GFDL-1.3-no-invariants-or-later
 URL:            https://gcc.gnu.org/
@@ -481,6 +481,26 @@ Patch181:        drm-gcc-16.2.0-darwin-sarif-release-urls.patch
 Patch182:       drm-gcc-16.2.0-daruma-pthread.patch
 # Patch182 SHA256: 0e5d02a833462a9043ced467ad307efb40ed552d9820699922b32ce5d5cb1c39
 
+# Match adjacent two-location diagnostics with Tcl 8.6.
+Patch183:       drm-gcc-16.2.0-gfortran-dg-lineanchor.patch
+# Patch183 SHA256: 51f2c6a47a2f3bbc749ce8265b3d3700853319adcf71f6787fb096238bf70cc9
+# Keep the public mode and operator in Module1's access clause.
+Patch184:       drm-gcc-16.2.0-algol68-module-access.patch
+# Patch184 SHA256: be33d81d001c1584114d84faebf944f2fc9b574ce3fb63a23c698b3391646a10
+# Use the compiler's BF16 type without an x86-only header.
+Patch185:       drm-gcc-16.2.0-jit-portable-bfloat16.patch
+# Patch185 SHA256: 1c9bd7f692721f4311f2c96699cc7e45ecee226aa38fb21c1e6e17107bc2ef95
+# Load object format detection for the existing alias probe.
+Patch186:       drm-gcc-16.2.0-jit-file-format.patch
+# Patch186 SHA256: b4e1a87537be4edd2b9cae851710df5a8491d11a57f77ec2de19de59950f0edf
+
+# Keep anonymous record constructors in their normal Mach-O section.
+Patch187:       drm-gcc-16.2.0-darwin-anonymous-record-section.patch
+# Patch187 SHA256: ebae1e15b9481799f1081fcdb8c3ca050d2628d61e3fa885fc62034a6f3ae6cb
+# Support emulated TLS through JIT lowering, lookup and repeated compilation.
+Patch188:       drm-gcc-16.2.0-jit-darwin-emutls.patch
+# Patch188 SHA256: 8a652776421475b3c7175143c0f3c3b5b68aca10ef40b54bab6f59f9267bbd94
+
 Requires:       daruma-pthread >= 0.1.0
 Requires:       daruma-pthread-devel >= 0.1.0
 BuildRequires:  daruma-pthread-devel >= 0.1.0
@@ -501,10 +521,14 @@ BuildRequires:  drm-isl
 BuildRequires:  drm-zlib
 BuildRequires:  drm-zstd
 BuildRequires:  drm-libiconv
+# ODTS #169: native Algol 68 garbage collector.
+BuildRequires:  drm-bdw-gc >= 7.6.2
 BuildRequires:  drm-m4
 BuildRequires:  drm-bison
 BuildRequires:  drm-texinfo
 BuildRequires:  drm-dejagnu
+BuildRequires:  drm-expect
+BuildRequires:  drm-tcl
 BuildRequires:  drm-graphviz
 # ODTS #105: generate the fixincludes checks.
 BuildRequires:  drm-autogen
@@ -531,9 +555,27 @@ the system linker, assembler, SDK, and libSystem.
 The Stage 3 package uses a full three-stage native compiler bootstrap,
 starting with Apple Clang and comparing the resulting GCC stages. Daruma
 supplies the numerical and compression libraries, GNU Make, M4, Bison,
-Texinfo and DejaGnu. Apple Flex, Expect and Tcl are temporary host tools.
-Native language support and clean build validation are deferred to
-subsequent Daruma stages.
+Texinfo, DejaGnu, Expect and Tcl. Apple Flex is a temporary host tool.
+Algol 68 and libgccjit are optional matching-release subpackages.
+
+%package algol68
+Summary:        GNU Algol 68 compiler and runtime
+Requires:       %{name} = %{version}-%{release}
+Requires:       drm-bdw-gc >= 7.6.2
+%description algol68
+Native GNU Algol 68 compiler, runtime and language documentation.
+
+%package jit
+Summary:        GNU compiler JIT shared library
+Requires:       %{name} = %{version}-%{release}
+%description jit
+Native GCC JIT shared library for programs using GCC's compiler API.
+
+%package jit-devel
+Summary:        Development files for the GNU compiler JIT library
+Requires:       %{name}-jit = %{version}-%{release}
+%description jit-devel
+Headers, linker name and API documentation for libgccjit.
 
 %prep
 # ODTS #104: bsdtar needs UTF-8 for non-ASCII GCC testsuite paths.
@@ -723,7 +765,13 @@ export LC_ALL=C
 %patch -P 180 -p1
 %patch -P 181 -p1
 %patch -P 182 -p1
-sed -i '' 's|@DARUMA_LIBDIR@|%{_libdir}|g' gcc/config/aarch64/darwin.h libstdc++-v3/src/Makefile.am libstdc++-v3/src/Makefile.in
+%patch -P 183 -p1
+%patch -P 184 -p1
+%patch -P 185 -p1
+%patch -P 186 -p1
+%patch -P 187 -p1
+%patch -P 188 -p1
+/usr/bin/sed -i '' 's|@DARUMA_LIBDIR@|%{_libdir}|g' gcc/config/aarch64/darwin.h libstdc++-v3/src/Makefile.am libstdc++-v3/src/Makefile.in
 
 %build
 export PATH="%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -799,7 +847,10 @@ echo "Resuming the completed GCC bootstrap; install and tests still run."
     --with-gcc-major-version-only \
     --program-suffix=-%{gcc_major} \
     --with-pkgversion="Daruma GCC %{version}-%{release}" \
-    --enable-languages=c,c++,objc,obj-c++,fortran \
+    --enable-languages=c,c++,objc,obj-c++,fortran,algol68,jit \
+    --enable-host-shared \
+    --enable-algol68-gc \
+    --with-target-bdw-gc="%{_prefix}" \
     --enable-checking=release \
     --disable-multilib \
     --with-boot-ldflags="-static-libstdc++ -static-libgcc -Wl,-rpath,%{_libdir}" \
@@ -850,6 +901,9 @@ rm -f "%{buildroot}%{_datadir}/info/dir"
 test -x "%{buildroot}%{_bindir}/gcc-%{gcc_major}"
 test -x "%{buildroot}%{_bindir}/g++-%{gcc_major}"
 test -x "%{buildroot}%{_bindir}/gfortran-%{gcc_major}"
+test -x "%{buildroot}%{_bindir}/ga68-%{gcc_major}"
+test -r "%{buildroot}%{gcc_runtime_dir}/libgccjit.0.dylib"
+test -L "%{buildroot}%{gcc_runtime_dir}/libgccjit.dylib"
 # Do not install unversioned gcc, cc, c++, g++ or cpp.
 for cmd in gcc cc c++ g++ cpp; do
     test ! -e "%{buildroot}%{_bindir}/$cmd"
@@ -879,7 +933,7 @@ for filetype in l f; do
 done
 
 # A resumed build must not reuse a manifest from an earlier install.
-rm -f gcc.files gcc-staged.paths
+rm -f gcc.files gcc-algol68.files gcc-jit.files gcc-jit-devel.files gcc-staged.paths
 
 %check
 %{daruma_compilers}
@@ -890,14 +944,18 @@ export PATH="%{?daruma_check_path:%{daruma_check_path}:}%{_bindir}:/usr/bin:/bin
 export CPATH="%{_includedir}"
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH
-export EXPECT=/usr/bin/expect
-export TCLSH=/usr/bin/tclsh
+# Pass both to make as well: GCC's Makefile overrides environment defaults.
+export EXPECT="%{_bindir}/expect"
+export TCLSH="%{_bindir}/tclsh"
 
 # Generate the manifest after RPM post-processing (e.g. man/info compression).
 # Capture GCC's target-dependent payload without owning shared FHS parents.
-# Stage 6 will replace this monolithic manifest with ABI-specific subpackages.
+# Split optional language/JIT files from the existing core payload.
 find "%{buildroot}" ! -type d -print | LC_ALL=C sort > gcc-staged.paths
 : > gcc.files
+: > gcc-algol68.files
+: > gcc-jit.files
+: > gcc-jit-devel.files
 while IFS= read -r staged; do
     path="${staged#%{buildroot}}"
     case "$path" in
@@ -905,9 +963,17 @@ while IFS= read -r staged; do
         "%{_bindir}/"*|"%{_libdir}/gcc/"*|"%{gcc_libexec_dir}/gcc/"*|"%{_includedir}/"*|"%{_datadir}/info/"*|"%{_mandir}/"*|"%{_datadir}/gcc/"*|"%{_datadir}/gcc-%{gcc_major}/"*|"%{_datadir}/gcc-%{version}/"*) ;;
         *) echo "Unexpected GCC payload: $path" >&2; exit 1 ;;
     esac
-    printf '%%s\n' "$path" >> gcc.files
+    manifest=gcc.files
+    case "$path" in
+        */libgccjit.h|*/libgccjit++.h|*/libgccjit.dylib|*/libgccjit.info*) manifest=gcc-jit-devel.files ;;
+        */libgccjit.*.dylib) manifest=gcc-jit.files ;;
+        */ga68|*/ga68-*|*/a681|*/aarch64-apple-darwin*-ga68-*|*/libga68*|*/ga68.info*|*/ga68-*.info*|*/ga68*.1*|*.7algol*|*/algol68/*) manifest=gcc-algol68.files ;;
+    esac
+    printf '%%s\n' "$path" >> "$manifest"
 done < gcc-staged.paths
-test -s gcc.files
+for manifest in gcc.files gcc-algol68.files gcc-jit.files gcc-jit-devel.files; do
+    test -s "$manifest"
+done
 # Register package-private directories, leaving shared FHS parents alone.
 for subtree in "%{gcc_runtime_dir}" "%{gcc_libexec_dir}/gcc" \
     "%{_includedir}/c++/%{gcc_major}" "%{_datadir}/gcc-%{gcc_major}" "%{_datadir}/gcc-%{version}"; do
@@ -930,11 +996,15 @@ check-jsonschema --version
 python3 -c 'import pytest, jsonschema'
 test_status=0
 %{__make} -k -j4 check CFLAGS="-O2" CFLAGS_FOR_TARGET="-O2" RUNTEST="%{_bindir}/runtest" \
+    EXPECT="$EXPECT" TCLSH="$TCLSH" \
     BOOT_CFLAGS="-O2 -g0" \
     BOOT_LDFLAGS="-Wl,-headerpad_max_install_names" \
     LDFLAGS_FOR_TARGET="-Wl,-headerpad_max_install_names" || test_status=$?
 find . -name '*.sum' -type f | LC_ALL=C sort > daruma-test-files
 test -s daruma-test-files
+# Both newly enabled languages must have produced ordinary DejaGnu summaries.
+grep -Eq '(^|/)(algol68|ga68)[^/]*\.sum$' daruma-test-files
+grep -Eq '(^|/)(jit|libgccjit)[^/]*\.sum$' daruma-test-files
 summary="%{buildroot}%{gcc_docdir}/testsuite-summary.txt"
 : > "$summary"
 while IFS= read -r testfile; do
@@ -971,3 +1041,12 @@ done < daruma-macho-candidates
 %doc %{gcc_docdir}/
 %dir %{_defaultlicensedir}/%{name}
 %license %{_defaultlicensedir}/%{name}/COPYING*
+
+%files algol68 -f gcc-algol68.files
+%defattr(-,root,wheel,-)
+
+%files jit -f gcc-jit.files
+%defattr(-,root,wheel,-)
+
+%files jit-devel -f gcc-jit-devel.files
+%defattr(-,root,wheel,-)

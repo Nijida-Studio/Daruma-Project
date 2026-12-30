@@ -1,0 +1,77 @@
+diff --git a/llvm/tools/llvm-readobj/MachODumper.cpp b/llvm/tools/llvm-readobj/MachODumper.cpp
+--- a/llvm/tools/llvm-readobj/MachODumper.cpp
++++ b/llvm/tools/llvm-readobj/MachODumper.cpp
+@@ -18,7 +18,10 @@
+ #include "llvm/Object/MachO.h"
+ #include "llvm/Support/BinaryStreamReader.h"
+ #include "llvm/Support/Casting.h"
++#include "llvm/Support/FormatVariadic.h"
+ #include "llvm/Support/ScopedPrinter.h"
++#include "llvm/TargetParser/Triple.h"
++#include <optional>
+ 
+ using namespace llvm;
+ using namespace object;
+@@ -30,6 +33,9 @@
+   MachODumper(const MachOObjectFile *Obj, ScopedPrinter &Writer)
+       : ObjDumper(Writer, Obj->getFileName()), Obj(Obj) {}
+ 
++  void printFileSummary(StringRef FileStr, ObjectFile &Object,
++                        ArrayRef<std::string> InputFilenames,
++                        const Archive *A) override;
+   void printFileHeaders() override;
+   void printSectionHeaders() override;
+   void printRelocations() override;
+@@ -73,6 +79,7 @@
+   void printSectionHeaders(const MachOObjectFile *Obj);
+ 
+   const MachOObjectFile *Obj;
++  std::optional<DictScope> FileScope;
+ };
+ 
+ } // namespace
+@@ -419,6 +426,22 @@
+   Symbol.Value        = Entry.n_value;
+ }
+ 
++void MachODumper::printFileSummary(StringRef FileStr, ObjectFile &Object,
++                                   ArrayRef<std::string> InputFilenames,
++                                   const Archive *A) {
++  if (!isa<JSONScopedPrinter>(W))
++    return ObjDumper::printFileSummary(FileStr, Object, InputFilenames, A);
++
++  // Keep the file object open for the sections and other data that follow.
++  FileScope.emplace(W);
++  DictScope Summary(W, "FileSummary");
++  W.printString("File", FileStr);
++  W.printString("Format", Object.getFileFormatName());
++  W.printString("Arch", Triple::getArchTypeName(Object.getArch()));
++  W.printString("AddressSize",
++                formatv("{0}bit", 8 * Object.getBytesInAddress()).str());
++}
++
+ void MachODumper::printFileHeaders() {
+   DictScope H(W, "MachHeader");
+   if (!Obj->is64Bit()) {
+@@ -690,10 +713,17 @@
+   if (MOSymbol.Type & MachO::N_STAB) {
+     W.printHex("Type", "SymDebugTable", MOSymbol.Type);
+   } else {
+-    if (MOSymbol.Type & MachO::N_PEXT)
+-      W.startLine() << "PrivateExtern\n";
+-    if (MOSymbol.Type & MachO::N_EXT)
+-      W.startLine() << "Extern\n";
++    bool IsPrivateExtern = MOSymbol.Type & MachO::N_PEXT;
++    bool IsExtern = MOSymbol.Type & MachO::N_EXT;
++    if (isa<JSONScopedPrinter>(W)) {
++      W.printBoolean("PrivateExtern", IsPrivateExtern);
++      W.printBoolean("Extern", IsExtern);
++    } else {
++      if (IsPrivateExtern)
++        W.startLine() << "PrivateExtern\n";
++      if (IsExtern)
++        W.startLine() << "Extern\n";
++    }
+     W.printEnum("Type", uint8_t(MOSymbol.Type & MachO::N_TYPE),
+                 ArrayRef(MachOSymbolTypes));
+   }

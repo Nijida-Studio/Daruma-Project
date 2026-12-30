@@ -1,0 +1,14 @@
+--- a/gcc/config/darwin.cc
++++ b/gcc/config/darwin.cc
+@@ -1844,6 +1844,11 @@
+       if (TREE_CODE (name) == TYPE_DECL)
+         name = DECL_NAME (name);
+ 
++      /* Anonymous records may have a TYPE_DECL without a name.  Only
++         named records can be Objective-C string constructors.  */
++      if (!name || TREE_CODE (name) != IDENTIFIER_NODE)
++        return base_section;
++
+       if (!strcmp (IDENTIFIER_POINTER (name), "__builtin_ObjCString"))
+ 	{
+ 	  if (flag_next_runtime)
