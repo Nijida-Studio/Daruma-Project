@@ -1,0 +1,11 @@
+--- a/libs/python/test/polymorphism2.py
++++ b/libs/python/test/polymorphism2.py
+@@ -82,7 +82,7 @@
+    # remove the option that upsets unittest
+    import sys
+    sys.argv = [ x for x in sys.argv if x != '--broken-auto-ptr' ]
+-   unittest.main()
++   unittest.main(module=__name__)
+ 
+ # This nasty hack basically says that if we're loaded by another module, we'll
+ # be testing polymorphism2_auto_ptr_ext instead of polymorphism2_ext.

@@ -1,0 +1,13 @@
+--- a/gio/tests/gschema-compile.c
++++ b/gio/tests/gschema-compile.c
+@@ -25,7 +25,9 @@
+     test->opt,
+     NULL
+   };
+-  gchar *envp[] = { NULL };
++  /* The assertions below compare diagnostics in the C locale.
++   * Native gettext may choose the macOS user language in an empty environment. */
++  gchar *envp[] = { "LC_ALL=C", NULL };
+ 
+   execve (argv[0], (char **) argv, envp);
+   g_assert_not_reached ();

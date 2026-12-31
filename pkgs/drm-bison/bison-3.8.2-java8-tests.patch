@@ -1,0 +1,27 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -241,7 +241,7 @@
+ AM_CONDITIONAL([ENABLE_D], [test x"$DC" != x])
+ 
+ # Java.
+-gt_JAVACOMP([1.7], [1.7])
++gt_JAVACOMP([1.8], [1.8])
+ gt_JAVAEXEC
+ AM_CONDITIONAL([ENABLE_JAVA], [test x"$CONF_JAVAC" != x && test x"$CONF_JAVA" != x])
+ 
+--- a/configure
++++ b/configure
+@@ -12478,11 +12478,11 @@
+ fi
+ rm -rf conftest*
+ 
+-  source_version=1.7
++  source_version=1.8
+   test -n "$source_version" || {
+     as_fn_error $? "missing source-version argument to gt_JAVACOMP" "$LINENO" 5
+   }
+-  target_version=1.7
++  target_version=1.8
+   case "$source_version" in
+     1.3) goodcode='class conftest {}'
+          failcode='class conftestfail { static { assert(true); } }' ;;
