@@ -92,7 +92,7 @@ GEM_HOME='%{buildroot}%{gemdir}' GEM_PATH='%{buildroot}%{gemdir}:%{gemdir}' %{ru
 GEM_HOME='%{buildroot}%{gemdir}' GEM_PATH='%{buildroot}%{gemdir}:%{gemdir}' %{ruby} %{ruby_gem} install --local --no-document --no-user-install --bindir '%{buildroot}%{_bindir}' '%{SOURCE1}'
 root='%{buildroot}%{gemroot}'
 test -f '%{buildroot}%{gemdir}/specifications/hoe-%{version}.gemspec'
-head -n1 '%{buildroot}%{_bindir}/sow' | grep -Fx '#!/opt/daruma.opt/ruby/bin/ruby'
+head -n1 '%{buildroot}%{_bindir}/sow' | grep -Fx '#!/opt/daruma.opt/ruby/bin/ruby -w'
 cache='%{buildroot}%{gemdir}/cache/hoe-%{version}.gem'
 test -f "$cache"
 /bin/rm -- "$cache"
@@ -104,7 +104,7 @@ for f in History.rdoc Hoe.pdf; do install -m0644 "$root/$f" '%{buildroot}%{_defa
 # the private runtime template tree, because sow copies and renders it.
 /bin/rm -- "$root/.autotest" "$root/History.rdoc" "$root/Hoe.pdf" "$root/Manifest.txt" "$root/README.rdoc" "$root/Rakefile"
 /bin/rm -r -- "$root/test"
-test "$(find "$root/lib" -type f | wc -l | tr -d '[:space:]')" = 20
+test "$(find "$root/lib" -type f | wc -l | tr -d '[:space:]')" = 19
 test "$(find "$root/template" -type f | wc -l | tr -d '[:space:]')" = 8
 test -f "$root/template/.autotest.erb"
 
