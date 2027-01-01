@@ -4,12 +4,20 @@
 
 **Package identity:** `popt` · [upstream](https://github.com/rpm-software-management/popt) · MIT · **Environment:** Build Base System. [Package Epic #401](https://github.com/Nijida-Studio/Daruma-Project/issues/401) · [Work task #409](https://github.com/Nijida-Studio/Daruma-Project/issues/409).
 
-| &nbsp; | Package files | Contents |
-| :--- | :--- | :--- |
-| &nbsp; | [SPEC](popt.spec) | [English](#english) |
-| &nbsp; | [Release history](releases.md) | [Deutsch](#deutsch) |
-| &nbsp; | [Patches](patches.md) | [日本語](#日本語) |
-| &nbsp; | [Known errors /](knownerrors-1.19-5.md)<br>[Acceptance limits](knownerrors-1.19-5.md) | [Package status /](#package-status)<br>[Paketstatus /](#package-status)<br>[パッケージの状態](#package-status) |
+<table align="right">
+  <thead>
+    <tr><th>Package files</th><th>Contents</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><a href="popt.spec">SPEC</a></td><td><a href="#english">English</a></td></tr>
+    <tr><td><a href="releases.md">Release history</a></td><td><a href="#deutsch">Deutsch</a></td></tr>
+    <tr><td><a href="patches.md">Patches</a></td><td><a href="#日本語">日本語</a></td></tr>
+    <tr>
+      <td><a href="knownerrors-1.19-5.md">Known errors /<br>Acceptance limits</a></td>
+      <td><a href="#package-status">Package status /<br>Paketstatus /<br>パッケージの状態</a></td>
+    </tr>
+  </tbody>
+</table>
 
 ## English
 
