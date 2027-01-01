@@ -135,8 +135,9 @@ test -s popt.lang
 : > popt.default.lang
 : > popt.optional.lang
 /usr/bin/awk '
-    NF != 2 || $2 !~ /\/locale\/[^/]+\/LC_MESSAGES\/popt[.]mo$/ { exit 1 }
-    $2 ~ /\/locale\/(en|de|ja)([_@.-][^/]*)?\/LC_MESSAGES\/popt[.]mo$/ { print > "popt.default.lang"; next }
+    { n = split($2, path, "/"); locale = path[n-2] }
+    NF != 2 || path[n-3] != "locale" || locale == "" || path[n-1] != "LC_MESSAGES" || path[n] != "popt.mo" { exit 1 }
+    locale ~ /^(en|de|ja)([_@.-].*)?$/ { print > "popt.default.lang"; next }
     { print > "popt.optional.lang" }
 ' popt.lang
 test "$(/usr/bin/wc -l < popt.lang | /usr/bin/tr -d '[:space:]')" = 36
