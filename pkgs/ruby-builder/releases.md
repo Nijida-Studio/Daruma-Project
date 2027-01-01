@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 3.3.0 | 1 | Built and tested locally; unsigned/uninstalled; unpublished | [#450](https://github.com/Nijida-Studio/Daruma-Project/issues/450) |
+| 3.3.0 | 1 | Built, tested, signed and installed locally; unpublished | [#450](https://github.com/Nijida-Studio/Daruma-Project/issues/450) |
 
 ## Source provenance
 
@@ -43,3 +43,15 @@
 - **`ruby-builder-3.3.0-1.src.rpm`**
 
   SHA-256: `7345675cc574519c33bb7456577b5bacfcfa36a29e4abaf3a92cddf8011b16b2`
+
+#### Signed local acceptance — 2027-01-01
+
+Both binary RPMs were signed with the Daruma local build key, fingerprint `3F803D27AC0044D69DE9081DBE712D95F2DC3C52`. Normal RPM6 trusted signature and five digest checks, test transaction, actual installation, RPM verification and database verification passed. Installed Ruby 4.1 activates Builder 3.3.0 and produces correctly escaped Japanese XML; the `rubygem(builder)` capability resolves. No public release or clean-guest acceptance.
+
+- **`ruby-builder-3.3.0-1.noarch.rpm`**
+
+  SHA-256: `68e166001fbc9c2a044bd24cda935f4d10a67fa54f4c7bf2997b07c9ec6859b3`
+
+- **`ruby-builder-doc-3.3.0-1.noarch.rpm`**
+
+  SHA-256: `a026bad7b05c132aaab29c541d22e84fea409b444037c84d8f44a557edca167a`

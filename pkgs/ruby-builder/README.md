@@ -44,12 +44,12 @@ Builder は構造化された XML マークアップと XML 出力イベント�
 
 ## Package status
 
-**English:** 3.3.0-1 completed the regular native DBS build and original upstream suite (96 tests, 185 assertions, no failures/errors/skips), with verified extracted native XML generation. Two binary RPMs and one SRPM are prepared and digest-verified but unsigned and not yet installed. Clean-guest acceptance and public release are pending.
+**English:** 3.3.0-1 completed the regular native DBS build and original upstream suite (96 tests, 185 assertions, no failures/errors/skips), with verified extracted native XML generation. Both binary RPMs are locally signed, installed and verified; the source RPM is retained. Clean-guest acceptance and public release are pending.
 
-**Deutsch:** 3.3.0-1 wurde regulär mit dem nativen DBS gebaut und bestand die Originaltests vollständig (96 Tests, 185 Assertions, keine Fehler oder übersprungenen Tests). Die native XML-Erzeugung aus dem entpackten Haupt-RPM wurde bestätigt. Zwei Binär-RPMs und ein Source-RPM wurden erstellt und auf Prüfsummen geprüft, aber noch nicht signiert oder installiert. Abnahme in einer sauberen VM und öffentliche Veröffentlichung stehen aus.
+**Deutsch:** 3.3.0-1 wurde regulär mit dem nativen DBS gebaut und bestand die Originaltests vollständig (96 Tests, 185 Assertions, keine Fehler oder übersprungenen Tests). Die native XML-Erzeugung aus dem entpackten Haupt-RPM wurde bestätigt. Beide Binär-RPMs sind lokal signiert, installiert und verifiziert; das Source-RPM bleibt erhalten. Abnahme in einer sauberen VM und öffentliche Veröffentlichung stehen aus.
 
-**日本語:** 3.3.0-1 はネイティブ DBS による通常のビルドと upstream の元のテストスイート（96 件、185 アサーション、失敗・エラー・スキップなし）を完了しました。展開したメイン RPM でネイティブ XML 生成を検証済みです。2 個のバイナリ RPM と 1 個のソース RPM は作成済みでダイジェストを検証しましたが、署名とインストールは未完了です。クリーンなゲスト環境での受け入れ試験と一般公開も未完了です。
+**日本語:** 3.3.0-1 はネイティブ DBS による通常のビルドと upstream の元のテストスイート（96 件、185 アサーション、失敗・エラー・スキップなし）を完了しました。展開したメイン RPM でネイティブ XML 生成を検証済みです。2 個のバイナリ RPM はローカルで署名、インストール、検証済みです。ソース RPM は保管しています。クリーンなゲスト環境での受け入れ試験と一般公開も未完了です。
 
 ## Known errors
 
-- **2027-01-01 · [3.3.0-1](knownerrors-3.3.0-1.md)** — Original tests and native extracted XML consumer pass; signing, local installation and clean-guest acceptance pending.
+- **2027-01-01 · [3.3.0-1](knownerrors-3.3.0-1.md)** — Original tests and native extracted XML consumer pass; signed local installation verified; clean-guest acceptance pending.
