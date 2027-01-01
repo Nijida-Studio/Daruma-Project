@@ -35,11 +35,11 @@ Node.js は JavaScript プログラム、コマンドラインツール、ネッ
 
 ## Package status
 
-**English:** The Stage 6 build is in progress. Signing, installation, clean-guest acceptance and publication are pending.
+**English:** The local Stage 6 build and full test suite passed. Signing, installation, clean-guest acceptance and publication are pending.
 
-**Deutsch:** Der Stage-6-Build läuft. Signierung, Installation, Abnahme im frischen Gastsystem und Veröffentlichung stehen aus.
+**Deutsch:** Der lokale Stage-6-Build und die vollständige Testsuite waren erfolgreich. Signierung, Installation, Abnahme im frischen Gastsystem und Veröffentlichung stehen aus.
 
-**日本語:** Stage 6 のビルドを実行中です。署名、インストール、新規ゲスト環境での検証、公開は未実施です。
+**日本語:** ローカル環境で Stage 6 のビルドと全テストが成功しました。署名、インストール、新規ゲスト環境での検証、公開は未実施です。
 
 ## Known errors
 
