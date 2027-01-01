@@ -41,12 +41,12 @@ Hoe は Rake と RubyGems によるプロジェクトのビルド、テスト、
 
 ## Package status
 
-**English:** 4.7.2-1 completed its regular native DBS build. The original upstream `rake test` passed 38 tests, 140 assertions without failure/error/skip; all five original files also passed `rake test:isolated`. Staged and extracted native `sow` project generation verified. Two binary RPMs and one SRPM digest-verified but unsigned and uninstalled. Clean-guest acceptance and public release pending.
+**English:** 4.7.2-1 completed its regular native DBS build. The original upstream `rake test` passed 38 tests, 140 assertions without failure/error/skip; all five original files also passed `rake test:isolated`. Staged and extracted native `sow` project generation verified. Both binary RPMs are locally signed, installed and verified; the source RPM is retained. Clean-guest acceptance and public release pending.
 
-**Deutsch:** 4.7.2-1 wurde regulär mit dem nativen DBS gebaut. Der originale Upstream-Test `rake test` bestand 38 Tests und 140 Assertions ohne Fehler oder ausgelassene Tests; `rake test:isolated` prüfte alle fünf Originaldateien erfolgreich. Die native `sow`-Projektgenerierung wurde im Staging und aus dem entpackten Haupt-RPM bestätigt. Zwei Binär-RPMs und ein Source-RPM sind auf Prüfsummen geprüft, aber noch nicht signiert oder installiert. Abnahme in einer sauberen VM und öffentliche Veröffentlichung stehen aus.
+**Deutsch:** 4.7.2-1 wurde regulär mit dem nativen DBS gebaut. Der originale Upstream-Test `rake test` bestand 38 Tests und 140 Assertions ohne Fehler oder ausgelassene Tests; `rake test:isolated` prüfte alle fünf Originaldateien erfolgreich. Die native `sow`-Projektgenerierung wurde im Staging und aus dem entpackten Haupt-RPM bestätigt. Beide Binär-RPMs sind lokal signiert, installiert und verifiziert; das Source-RPM bleibt erhalten. Abnahme in einer sauberen VM und öffentliche Veröffentlichung stehen aus.
 
-**日本語:** 4.7.2-1 はネイティブ DBS による通常のビルドを完了しました。upstream の元の `rake test` は 38 件、140 アサーション、失敗・エラー・スキップなしで成功し、`rake test:isolated` でも元の 5 ファイルすべてが成功しました。ステージングと展開済みメイン RPM のネイティブ `sow` によるプロジェクト生成を検証済みです。2 個のバイナリ RPM と 1 個のソース RPM はダイジェストを検証しましたが、署名とインストールは未完了です。クリーンなゲスト環境での受け入れ試験と一般公開も未完了です。
+**日本語:** 4.7.2-1 はネイティブ DBS による通常のビルドを完了しました。upstream の元の `rake test` は 38 件、140 アサーション、失敗・エラー・スキップなしで成功し、`rake test:isolated` でも元の 5 ファイルすべてが成功しました。ステージングと展開済みメイン RPM のネイティブ `sow` によるプロジェクト生成を検証済みです。2 個のバイナリ RPM はローカルで署名、インストール、検証済みです。ソース RPM は保管しています。クリーンなゲスト環境での受け入れ試験と一般公開も未完了です。
 
 ## Known errors
 
-- **2027-01-01 · [4.7.2-1](knownerrors-4.7.2-1.md)** — Original full and isolated test suites plus native project generation pass; local installation and clean-guest acceptance pending.
+- **2027-01-01 · [4.7.2-1](knownerrors-4.7.2-1.md)** — Original full and isolated test suites plus native project generation pass; signed local installation verified; clean-guest acceptance pending.

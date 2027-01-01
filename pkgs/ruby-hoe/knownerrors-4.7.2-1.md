@@ -16,7 +16,7 @@ No established functional runtime error. Initial recipe's wrapper check expected
 
 ### Local migration
 
-No binary installation or signing performed yet. The candidate contains source-identical runtime files and templates, RubyGems-installed metadata and a native wrapper with warning flag. The actual extracted main alone creates its isolated template directory and project; optional docs not required. Reinstall via RPM rather than relying on gem pristine, which may need to retrieve the discarded installer.
+Both binary RPMs were locally signed, installed and verified on 2027-01-01. Normal RPM6 signature, digest, transaction, package and database checks passed; installed Ruby activation, expected Rake version and capability resolution passed. The candidate contains source-identical runtime files and templates, RubyGems-installed metadata and a native wrapper with warning flag. The actual extracted main alone creates its isolated template directory and project; optional docs not required. Reinstall via RPM rather than relying on gem pristine, which may need to retrieve the discarded installer.
 
 ### Clean-guest acceptance
 

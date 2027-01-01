@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 4.7.2 | 1 | Built and tested locally; unsigned/uninstalled; unpublished | [#464](https://github.com/Nijida-Studio/Daruma-Project/issues/464) |
+| 4.7.2 | 1 | Built, tested, signed and installed locally; unpublished | [#464](https://github.com/Nijida-Studio/Daruma-Project/issues/464) |
 
 ## Source provenance
 
@@ -43,3 +43,15 @@
 - **`ruby-hoe-4.7.2-1.src.rpm`**
 
   SHA-256: `fd7b3b09301070ee92220db5aad5ef66e12e292d6d31d8b78edeb464e28eb59e`
+
+#### Signed local acceptance — 2027-01-01
+
+Both binary RPMs were signed with the Daruma local build key, fingerprint `3F803D27AC0044D69DE9081DBE712D95F2DC3C52`. Normal RPM6 trusted signatures and five digest checks per package, test transaction, actual installation, package and database verification passed. Installed Ruby activates Hoe 4.7.2 and Rake 13.4.2; the `rubygem(hoe)` capability resolves. No clean-guest acceptance or public release.
+
+- **`ruby-hoe-4.7.2-1.noarch.rpm`**
+
+  SHA-256: `cced4c1c1540ec4ada47d5e65f2fcf63d00df99e89aedeb5a24957780d59e267`
+
+- **`ruby-hoe-doc-4.7.2-1.noarch.rpm`**
+
+  SHA-256: `3c5ccdf6a6cad18272b7428000e36049376542d7991280783a15fb6adbd86e93`
