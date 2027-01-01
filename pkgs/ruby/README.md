@@ -64,4 +64,4 @@ gem list
 
 ## Known errors
 
-- **2027-01-01 · [4.1.0-2](knownerrors-4.1.0-2.md)** — Migration verification in progress.
+- **2027-01-01 · [4.1.0-2](knownerrors-4.1.0-2.md)** — Initial candidate rejected for inherited embedding metadata defect; corrected build in progress.

@@ -9,7 +9,7 @@
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
 | 4.1.0 | 1 | Historical bootstrap, locally installed | [#158](https://github.com/Nijida-Studio/Daruma-Project/issues/158) |
-| 4.1.0 | 2 | Migration candidate, building | [#440](https://github.com/Nijida-Studio/Daruma-Project/issues/440) |
+| 4.1.0 | 2 | Initial candidate rejected; corrected build in progress | [#440](https://github.com/Nijida-Studio/Daruma-Project/issues/440) |
 
 ## Source provenance
 
@@ -19,7 +19,9 @@
 
 - Six pinned official RubyGems RSpec closure archives are independently checked in the [SPEC](ruby.spec). All seven source hashes and existing helper matched before build.
 - Historical bootstrap SPEC: [drm-ruby.spec](../drm-ruby/drm-ruby.spec), SHA-256 `09bc1d0028a9f6474abe49ae480e4ffd7e1e52f6814b5803656a7b44223c9a17`.
-- Current migration SPEC build commit `199fc392e97b1398a3f9c32f4059d84f85721f75`; SHA-256 `9893cd66c4ecfbb2d8226e348f7dfa9c93b6cf8ec563f49f687754a5878b2693`.
+- Initial migration SPEC build commit `199fc392e97b1398a3f9c32f4059d84f85721f75`; SHA-256 `9893cd66c4ecfbb2d8226e348f7dfa9c93b6cf8ec563f49f687754a5878b2693`.
+- Corrected SPEC build commit `3d6f3e3253cef3fa6227d7a8a66c2fbbac722655`; SHA-256 `492480d4cca07c04b96cab80c0ae644c00ff755ff2322cddba69bd5462cdfdc2`.
+- Upstream interpreter revision reported by native build: `149c31e378` (2026-12-25).
 
 ## Release records
 
@@ -44,4 +46,34 @@
 
 ### 4.1.0-2
 
-2027-01-01: migration to upstream name and versioned legacy Provides/Obsoletes. Separate static-devel, doc and debugsrc outputs. Runtime prefix and feature switches unchanged. Removed 39 copied bundled .gem cache archives only in BUILDROOT; retain cache directory, installed bundled code and metadata. Exact source, normal DBS all original tests; no additional SRPM replay. Build pending.
+2027-01-01: migration to upstream name and versioned legacy Provides/Obsoletes. Separate static-devel, doc and debugsrc outputs. Runtime prefix and feature switches unchanged. Removed 39 copied bundled .gem cache archives only in BUILDROOT; retain cache directory, installed bundled code and metadata. Exact source, normal DBS all original tests; no additional SRPM replay. Initial normal build exit 0. Bootstrap 2,163 pass; tool 319 tests, 1,504 assertions, 11 skips; test-all 42,504 tests, 8,962,661 assertions, 186 skips; separate username 1 test, 3 assertions; RubySpec 3,479 files, 33,911 examples, 384,122 expectations, 0 tagged; syntax-suggest 171 examples; dedicated YJIT/ZJIT 205 tests, 8,699 assertions, 1 skip. Zero failures/errors. Six binary RPMs and SRPM, all five digest checks valid; unsigned. Private audit exit 0 for intended inspection of this **rejected** candidate: 82 gems individually activated; private local gem installation and Bundler lock/check/require; interpreter, YJIT and ZJIT independently return 338350; native C extension and explicitly linked shared/static embedding; actual English, German fallback and Japanese IRB locales; 100 strict code-verified ARM64 Mach-O and corresponding dSYM UUIDs; 1,628 debug source files, including 1,502 byte-identical direct upstream archive paths; package-only LLDB core and BigDecimal source lookup. No unwanted runtime paths or duplicate ownership. Raw shared pkgconf consumer reproducibly failed because the historical .pc omitted its own nonstandard library path. Do not install or mix this artifact set.
+
+#### Artifact checksums (rejected initial build)
+
+
+- **`ruby-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `52f70a1f6c1b0364ea60ca26a04a5c37c6ec2188d5e169cc12390e5cf82ef971`
+- **`ruby-debug-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `2a38e67e25ef95229ad4f37c90895cb63cee83171615f6302ccadfdfe5e9ade0`
+- **`ruby-debugsrc-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `c8148fbead0bb07648cd8212feefe557424f3b35f2112c3430da4a598b4a9a26`
+- **`ruby-devel-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `1c1bd905e14d98d09102175ee95cee4081013044c84eb0975d6c96b0935997fe`
+- **`ruby-doc-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `0fc8ffbd3e034aba64ab2e65154280201755c6a83039517eea8957dc00d90fdd`
+- **`ruby-static-devel-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `430a404d68f7b75b2ff7aabc9a5859812964a23988d4e9f3d126d55e632ad72d`
+- **`ruby-4.1.0-2.src.rpm`**
+
+  SHA-256: `041f9b31b0dee6c9a04c996ccbb266830a88182c2adc196bf2f70d1b02ba6799`
+
+
+#### Corrected build (2027-01-01)
+
+The same unpublished release is being rebuilt with a narrow shared `ruby-4.1.pc` prefix-library-path correction and new optional `ruby-static-4.1.pc` in static-devel. Raw staged native embedding probes are added after all original upstream tests. Private copies already link and run correctly; final corrected normal build and extraction audit pending.
