@@ -12,25 +12,25 @@ Select a linked digit or letter to jump to the corresponding group in the single
 
 **[All](#all)**
 
-0 1 2 3 4 5 6 7 8 9 [A](#all-a) B C D E F G H I J K L M N O [P](#all-p) Q [R](#all-r) [S](#all-s) T U V W X Y Z
+0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O [P](#all-p) Q [R](#all-r) [S](#all-s) T U V W X Y Z
 
 <a name="libraries"></a>
 
 **Libraries**
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O [P](#all-p) Q [R](#all-r) S T U V W X Y Z
+0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O [P](#all-p) Q R S T U V W X Y Z
 
 <a name="text"></a>
 
 **Text**
 
-0 1 2 3 4 5 6 7 8 9 [A](#all-a) B C D E F G H I J K L M N O P Q R [S](#all-s) T U V W X Y Z
+0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q [R](#all-r) [S](#all-s) T U V W X Y Z
 
 <a name="development"></a>
 
 **Development**
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O [P](#all-p) Q R S T U V W X Y Z
+0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O [P](#all-p) Q [R](#all-r) S T U V W X Y Z
 
 <a name="system"></a>
 
@@ -64,12 +64,6 @@ Select a linked digit or letter to jump to the corresponding group in the single
 
 ## All
 
-<a name="all-a"></a>
-
-### A
-
-- [asciidoctor](asciidoctor/README.md) — AsciiDoc document and manual-page processor. · Text
-
 <a name="all-p"></a>
 
 ### P
@@ -82,6 +76,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 ### R
 
 - [ruby](ruby/README.md) — Ruby interpreter, standard libraries and JIT compilers. · Development
+- [ruby-asciidoctor](ruby-asciidoctor/README.md) — AsciiDoc document and manual-page processor. · Text
 
 <a name="all-s"></a>
 
