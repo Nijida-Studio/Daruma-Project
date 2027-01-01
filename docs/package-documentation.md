@@ -52,7 +52,7 @@ Use this exact section order and common navigation markup. Substitute real value
     <tr><td><a href="releases.md">Release history</a></td><td><a href="#deutsch">Deutsch</a></td></tr>
     <tr><td><a href="patches.md">Patches</a></td><td><a href="#日本語">日本語</a></td></tr>
     <tr>
-      <td><a href="knownerrors-<version>-<release>.md">Known errors /<br>Acceptance limits</a></td>
+      <td><a href="#known-errors">Known errors /<br>Acceptance limits</a></td>
       <td><a href="#package-status">Package status /<br>Paketstatus /<br>パッケージの状態</a></td>
     </tr>
   </tbody>
@@ -79,9 +79,13 @@ Use this exact section order and common navigation markup. Substitute real value
 **Deutsch:** <Equivalent status.>
 
 **日本語:** <Equivalent status.>
+
+## Known errors
+
+- **<YYYY-MM-DD> · [<version>-<release>](knownerrors-<version>-<release>.md)** — <short verified status or known issue summary>
 ```
 
-The README is the durable, version-independent package description. Update it only as necessary to reflect real changes in purpose, features, package identity or verified current status; prefer concise additions over rewriting stable content. Keep detailed release-by-release changes in releases.md. All languages convey the same facts. Provide a short practical example where helpful. Do not invent a CLI for a library. Put detailed history, provenance, known issues and patch rationale in the linked records, not three times in the README. No repeated menu at the bottom. The stable section anchors and stacked multilingual link labels are deliberate.
+The README is the durable, version-independent package description. Update it only as necessary to reflect real changes in purpose, features, package identity or verified current status; prefer concise additions over rewriting stable content. Keep detailed release-by-release changes in releases.md; append only a short linked record to the Known errors log at the bottom of the README as new release-specific files are added. All languages convey the same facts. Provide a short practical example where helpful. Do not invent a CLI for a library. Put detailed history, provenance, known issues and patch rationale in the linked records, not three times in the README. No repeated menu at the bottom. The stable section anchors and stacked multilingual link labels are deliberate.
 
 All three linked Markdown document types begin with the same right-aligned return link to the package README, followed by their standard title and Work Task link.
 
@@ -197,7 +201,7 @@ Use the following order:
 <Only applicable platform, packaging, diagnostics and provider limits.>
 ```
 
-Use stable defect IDs and links. If no defects are established, say so explicitly under Known errors; link corrected source defects in patches instead of inventing new defects. Outstanding acceptance is not a runtime bug. Keep the distinction between actual failure, platform limitation, and unperformed verification. On the future generated package web page, render the version-specific known-error records as one chronological, release-labelled log list at the very bottom, beneath the primary package overview and other information. Preserve historical entries and stable error IDs; make the log directly reachable from the page navigation.
+Use stable defect IDs and links. If no defects are established, say so explicitly under Known errors; link corrected source defects in patches instead of inventing new defects. Outstanding acceptance is not a runtime bug. Keep the distinction between actual failure, platform limitation, and unperformed verification. The README itself includes one chronological, release-labelled Known errors log list at its very bottom, below the package status. The menu points to the stable #known-errors anchor, not to one particular release; each log entry links to its version-specific error record and may provide a short verified summary, without duplicating details. Preserve historical entries and stable error IDs. The future website renders this very same README section, with the same menu and position, instead of constructing a separate list.
 
 ## SPEC consistency
 

@@ -13,7 +13,7 @@
     <tr><td><a href="releases.md">Release history</a></td><td><a href="#deutsch">Deutsch</a></td></tr>
     <tr><td><a href="patches.md">Patches</a></td><td><a href="#日本語">日本語</a></td></tr>
     <tr>
-      <td><a href="knownerrors-1.11.5-2.md">Known errors /<br>Acceptance limits</a></td>
+      <td><a href="#known-errors">Known errors /<br>Acceptance limits</a></td>
       <td><a href="#package-status">Package status /<br>Paketstatus /<br>パッケージの状態</a></td>
     </tr>
   </tbody>
@@ -61,3 +61,7 @@ man ./example.1
 **Deutsch:** Version 1.11.5, Daruma-Release 2, wurde gebaut, getestet, mit dem lokalen Build-Schlüssel signiert und erfolgreich installiert. Eine öffentliche Veröffentlichung ist noch nicht erfolgt. Der bisherige SPEC `../drm-scdoc/drm-scdoc.spec` beschreibt den lokal abgelösten Bootstrap-Release 1 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität.
 
 **日本語:** バージョン 1.11.5、Daruma リリース 2 はビルド、テスト、ローカルビルド鍵による署名、インストールが完了しています。一般公開はまだ行っていません。`../drm-scdoc/drm-scdoc.spec` はローカルで置き換えられたブートストラップ・リリース 1 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。
+
+## Known errors
+
+- **2027-01-01 · [1.11.5-2](knownerrors-1.11.5-2.md)** — SCDOC-001: upstream test-harness reporting limitation; externally guarded. No runtime bug established.

@@ -13,7 +13,7 @@
     <tr><td><a href="releases.md">Release history</a></td><td><a href="#deutsch">Deutsch</a></td></tr>
     <tr><td><a href="patches.md">Patches</a></td><td><a href="#日本語">日本語</a></td></tr>
     <tr>
-      <td><a href="knownerrors-1.19-5.md">Known errors /<br>Acceptance limits</a></td>
+      <td><a href="#known-errors">Known errors /<br>Acceptance limits</a></td>
       <td><a href="#package-status">Package status /<br>Paketstatus /<br>パッケージの状態</a></td>
     </tr>
   </tbody>
@@ -58,3 +58,7 @@ pkg-config --cflags --libs popt
 **Deutsch:** Version 1.19, Daruma-Release 5, wurde erfolgreich gebaut und getestet. Sieben unsignierte Binär-RPMs und ein SRPM liegen als unveröffentlichte Kandidaten vor; Signierung, lokale Installation und Abnahme in einer sauberen VM stehen noch aus. Der bisherige SPEC `../drm-popt/drm-popt.spec` beschreibt den weiterhin installierten Bootstrap-Release 4 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität.
 
 **日本語:** バージョン 1.19、Daruma リリース 5 はビルドとテストが完了しています。署名されていないバイナリ RPM 7 個とソース RPM 1 個が未公開の候補版として用意されています。署名、ローカルへのインストール、クリーンな VM での受け入れ確認は未実施です。`../drm-popt/drm-popt.spec` は現在もインストールされているブートストラップ・リリース 4 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。
+
+## Known errors
+
+- **2027-01-01 · [1.19-5](knownerrors-1.19-5.md)** — Two corrected pkg-config metadata defects; no unresolved runtime bug established. Local migration and clean-guest acceptance pending.
