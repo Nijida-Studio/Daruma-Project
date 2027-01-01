@@ -3,13 +3,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # Package Epic: https://github.com/Nijida-Studio/Daruma-Project/issues/401
 # Stage 6 catalog Item: https://github.com/Nijida-Studio/Daruma-Project/issues/402
+# Default-language Item: https://github.com/Nijida-Studio/Daruma-Project/issues/431
+# Default-language Work task: https://github.com/Nijida-Studio/Daruma-Project/issues/432
 # SPEC and build Work task: https://github.com/Nijida-Studio/Daruma-Project/issues/403
 # Patch documentation: https://github.com/Nijida-Studio/Daruma-Project/issues/412
 # Previous bootstrap: https://github.com/Nijida-Studio/Daruma-Project/issues/98 https://github.com/Nijida-Studio/Daruma-Project/issues/104 https://github.com/Nijida-Studio/Daruma-Project/issues/15
 # Preserve drm-popt 1.19-4 history.
 Name:           popt
 Version:        1.19
-Release:        5
+Release:        6
 Summary:        Command-line option parsing library
 License:        MIT
 URL:            https://github.com/rpm-software-management/popt
@@ -43,9 +45,10 @@ Obsoletes:      drm-popt < %{version}-%{release}
 
 %description
 Popt is a command-line option parsing library for native Apple Silicon macOS.
-This package supplies the shared library and license. Header, linker and
-pkg-config files, static archive, documentation, translations, and matching
-Darwin debug information are packaged independently.
+This package supplies the shared library, license and default Daruma languages:
+English (source-language fallback), German and Japanese. Header, linker and
+pkg-config files, static archive, documentation, additional translations, and
+matching Darwin debug information are packaged independently.
 
 %package devel
 Summary:        Development headers, linker and pkg-config files for popt
@@ -88,7 +91,7 @@ The upstream README, credits and original Popt PDF manual.
 Summary:        Popt message translations
 Requires:       %{name} = %{version}-%{release}
 %description lang
-Upstream gettext message catalogs for optional localized diagnostics and help.
+Additional upstream gettext message catalogs beyond the default Daruma languages.
 
 %prep
 printf '%%s  %%s\n' c25a4838fc8e4c1c8aacb8bd620edb3084a3d63bf8987fdad3ca2758c63240f9 '%{SOURCE0}' | /usr/bin/shasum -a 256 -c -
@@ -126,6 +129,26 @@ rm -f "%{buildroot}%{_libdir}/libpopt.la"
 /bin/sh '%{SOURCE99}' '%{buildroot}' '%{debug_path}'
 %find_lang popt
 test -s popt.lang
+# Daruma default languages: EN, DE, JA. Match the actual locale directory,
+# preserving find_lang's original language annotations and file-only ownership.
+# Popt 1.19 has no English catalog: native source strings supply that locale.
+: > popt.default.lang
+: > popt.optional.lang
+/usr/bin/awk '
+    NF != 2 || $2 !~ /\/locale\/[^/]+\/LC_MESSAGES\/popt[.]mo$/ { exit 1 }
+    $2 ~ /\/locale\/(en|de|ja)([_@.-][^/]*)?\/LC_MESSAGES\/popt[.]mo$/ { print > "popt.default.lang"; next }
+    { print > "popt.optional.lang" }
+' popt.lang
+test "$(/usr/bin/wc -l < popt.lang | /usr/bin/tr -d '[:space:]')" = 36
+test "$(/usr/bin/wc -l < popt.default.lang | /usr/bin/tr -d '[:space:]')" = 2
+test "$(/usr/bin/wc -l < popt.optional.lang | /usr/bin/tr -d '[:space:]')" = 34
+/usr/bin/grep -F '/locale/de/LC_MESSAGES/popt.mo' popt.default.lang
+/usr/bin/grep -F '/locale/ja/LC_MESSAGES/popt.mo' popt.default.lang
+LC_ALL=C /usr/bin/sort popt.lang > popt.all.sorted
+/bin/cat popt.default.lang popt.optional.lang | LC_ALL=C /usr/bin/sort > popt.partition.sorted
+/usr/bin/cmp popt.all.sorted popt.partition.sorted
+/usr/bin/awk '{ if (seen[$2]++) exit 1 }' popt.partition.sorted
+echo 'Daruma Popt locale partition: 2 default, 34 optional (36 total, disjoint)'
 
 %check
 %{daruma_compilers}
@@ -182,7 +205,7 @@ if printf '%%s\n' "$linked_libraries" | /usr/bin/grep -Eq '/opt/homebrew/|/rpm/b
 # NLS: validate a real compiled catalog (and all original catalog files are packaged).
 %{_bindir}/msgunfmt "%{buildroot}%{_datadir}/locale/de/LC_MESSAGES/popt.mo" | /usr/bin/grep -F 'msgstr'
 
-%files
+%files -f popt.default.lang
 %defattr(-,root,wheel,-)
 %{_libdir}/libpopt.[0-9]*.dylib
 %dir %{_defaultlicensedir}/%{name}
@@ -215,5 +238,5 @@ if printf '%%s\n' "$linked_libraries" | /usr/bin/grep -Eq '/opt/homebrew/|/rpm/b
 %doc %{_defaultdocdir}/packages/%{name}/CREDITS
 %doc %{_defaultdocdir}/packages/%{name}/popt.pdf
 
-%files lang -f popt.lang
+%files lang -f popt.optional.lang
 %defattr(-,root,wheel,-)
