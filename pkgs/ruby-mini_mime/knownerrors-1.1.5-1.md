@@ -16,7 +16,7 @@ Current MIME::Types 3.7.1 with data 3.2026.1229 fails the unchanged full parity 
 
 ### Local migration
 
-Both binary RPM candidates are unsigned and not installed. No historical MIME::Types package or gem was installed system-wide.
+Both exact binary RPMs were locally signed, verified by the trusted RPM keyring and installed through the normal transaction. RPM and database verification passed. Both full original tests against the installed gem passed (9 runs, 23 assertions per profile, 0 failures, errors or skips). No historical MIME::Types package or gem was installed system-wide.
 
 ### Clean-guest acceptance
 

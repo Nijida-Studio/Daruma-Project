@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 1.1.5 | 1 | Native verified candidate; unsigned, installation pending | [#516](https://github.com/Nijida-Studio/Daruma-Project/issues/516) |
+| 1.1.5 | 1 | Locally signed, installed and verified | [#516](https://github.com/Nijida-Studio/Daruma-Project/issues/516) |
 
 ## Source provenance
 
@@ -55,3 +55,13 @@ SHA-256: `b666928c62b21f414b2566dc9bfccfac7b25f0e960bf673fa4a03b9c23ead878`
 - **ruby-mini_mime-1.1.5-1.src.rpm**
 
   SHA-256: `570271e1adcd4556f6995af99877b3096c32278b701420d8164d14f23705e628`
+
+**2027-01-01 — Local signed installation.** Both exact binary RPM candidates were signed by the local Daruma build key, verified against the trusted installed RPM keyring and installed by the ordinary RPM6 test and actual transaction. Inventory changed only by the two new packages; RPM and database verification passed. The installed gem provides `rubygem(mini_mime) = 1.1.5`; the original database has the expected file owner. Both complete original installed functional profiles passed (9 runs, 23 assertions, zero failures, errors or skips). The historical comparator gems are not system-wide installed.
+
+- **ruby-mini_mime-1.1.5-1.noarch.rpm** (signed local copy)
+
+  SHA-256: `1a7a502227169153332eb9f05e064953297a0f0cb47d1f84e379fd6c9d6a6c40`
+
+- **ruby-mini_mime-doc-1.1.5-1.noarch.rpm** (signed local copy)
+
+  SHA-256: `33bd9a0eb2410b9debd58b5c75c7ee30b72de67e0d2fdf2da8f3a10670d30249`
