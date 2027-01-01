@@ -19,6 +19,8 @@
   </tbody>
 </table>
 
+<br clear="all">
+
 ## English
 
 Popt is a small C library for processing command-line options. It supports short and long options, aliases and generated help text; it is not a stand-alone command-line tool. Daruma uses it notably as a dependency of RPM 6. Native programs can use the library through its public C interface and pkg-config metadata.

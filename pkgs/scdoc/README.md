@@ -19,6 +19,8 @@
   </tbody>
 </table>
 
+<br clear="all">
+
 ## English
 
 scdoc is a small C99 command-line generator that turns plain, readable scdoc markup into roff manual pages. It reads standard input, writes standard output, supports the standard `SOURCE_DATE_EPOCH` reproducible-build date and requires no large documentation runtime. Daruma uses it to generate RPM 6's manual pages at build time.
