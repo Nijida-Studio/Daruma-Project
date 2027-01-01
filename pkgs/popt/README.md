@@ -53,13 +53,13 @@ pkg-config --cflags --libs popt
 
 ## Package status
 
-**English:** Version 1.19, Daruma release 5, was built, tested, signed with the local build key and installed successfully as seven RPMs. It has not been publicly released. The existing `../drm-popt/drm-popt.spec` is the historical bootstrap release 4, superseded locally and retained until clean-guest migration is accepted. Both refer to one package identity. Release 6 was rebuilt and verified locally with German and Japanese in its main RPM; signing, installation and clean-guest acceptance remain pending.
+**English:** Version 1.19, Daruma release 5, was built, tested, signed with the local build key and installed successfully as seven RPMs. It has not been publicly released. The existing `../drm-popt/drm-popt.spec` is the historical bootstrap release 4, superseded locally and retained until clean-guest migration is accepted. Both refer to one package identity. Release 6 was rebuilt, locally signed, and installed successfully with German and Japanese in its main RPM; clean-guest acceptance remains pending.
 
-**Deutsch:** Version 1.19, Daruma-Release 5, wurde gebaut, getestet, mit dem lokalen Build-Schlüssel signiert und erfolgreich als sieben RPMs installiert. Eine öffentliche Veröffentlichung ist noch nicht erfolgt. Der bisherige SPEC `../drm-popt/drm-popt.spec` beschreibt den lokal abgelösten Bootstrap-Release 4 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität. Release 6 wurde mit Deutsch und Japanisch im Hauptpaket lokal gebaut und geprüft; Signatur, Installation und Abnahme in einer sauberen VM stehen noch aus.
+**Deutsch:** Version 1.19, Daruma-Release 5, wurde gebaut, getestet, mit dem lokalen Build-Schlüssel signiert und erfolgreich als sieben RPMs installiert. Eine öffentliche Veröffentlichung ist noch nicht erfolgt. Der bisherige SPEC `../drm-popt/drm-popt.spec` beschreibt den lokal abgelösten Bootstrap-Release 4 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität. Release 6 wurde mit Deutsch und Japanisch im Hauptpaket lokal gebaut, signiert und erfolgreich installiert; die Abnahme in einer sauberen VM steht noch aus.
 
-**日本語:** バージョン 1.19、Daruma リリース 5 はビルド、テスト、ローカルビルド鍵による署名、7 個の RPM のインストールが完了しています。一般公開はまだ行っていません。`../drm-popt/drm-popt.spec` はローカルで置き換えられたブートストラップ・リリース 4 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。リリース 6 はメイン RPM にドイツ語と日本語を収録してローカルでビルド・検証済みです。署名、インストール、クリーンなゲスト環境での受け入れ試験は未完了です。
+**日本語:** バージョン 1.19、Daruma リリース 5 はビルド、テスト、ローカルビルド鍵による署名、7 個の RPM のインストールが完了しています。一般公開はまだ行っていません。`../drm-popt/drm-popt.spec` はローカルで置き換えられたブートストラップ・リリース 4 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。リリース 6 はメイン RPM にドイツ語と日本語を収録してローカルでビルド・署名・インストール済みです。クリーンなゲスト環境での受け入れ試験は未完了です。
 
 ## Known errors
 
 - **2027-01-01 · [1.19-5](knownerrors-1.19-5.md)** — Two corrected pkg-config metadata defects; no unresolved runtime bug established. Local migration verified; clean-guest acceptance pending.
-- **2027-01-01 · [1.19-6](knownerrors-1.19-6.md)** — Default-language partition verified; local upgrade and clean-guest acceptance pending.
+- **2027-01-01 · [1.19-6](knownerrors-1.19-6.md)** — Default-language partition and local signed upgrade verified; clean-guest acceptance pending.
