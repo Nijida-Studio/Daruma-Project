@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 1.0.0 | 1 | Native verified candidate; unsigned, installation pending | [#523](https://github.com/Nijida-Studio/Daruma-Project/issues/523) |
+| 1.0.0 | 1 | Locally signed, installed and verified; clean-guest acceptance pending | [#523](https://github.com/Nijida-Studio/Daruma-Project/issues/523) |
 
 ## Source provenance
 
@@ -45,3 +45,15 @@ SHA-256: `73e0f4c80391ce9828b2b97a3b55efbe588027c6c1ce69d6dc3ff7708171f71f`
 - **ruby-memoist3-1.0.0-1.src.rpm**
 
   SHA-256: `f07327a6a709da38df7f4ca904e290916a56f981a08f8772d062cd78dee2cb9d`
+
+**2027-01-01 — Local signed installation.** Both binary RPMs passed trusted signature and digest verification with the Daruma local build key, the normal RPM transaction test and installation. RPM verification and database verification passed. The original installed-gem suite passed 32 runs, 152 assertions, no failures, errors or skips; the actual installed gem path and RPM capability `rubygem(memoist3) = 1.0.0` were confirmed. No clean-guest or public release claim.
+
+#### Artifact checksums (locally signed)
+
+- **ruby-memoist3-1.0.0-1.noarch.rpm**
+
+  SHA-256: `6a91e4b911dad015a8135675a8ba20fd2d5510c03b3498fc2fce74d161d69f99`
+
+- **ruby-memoist3-doc-1.0.0-1.noarch.rpm**
+
+  SHA-256: `dfc4fea65302bcd9ef2f5bb709c97a8a6c9a766e244227810452379bc333d461`

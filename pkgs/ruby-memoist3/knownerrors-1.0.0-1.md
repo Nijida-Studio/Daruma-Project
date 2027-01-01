@@ -16,7 +16,7 @@ No runtime error was established.
 
 ### Local migration
 
-Both binary RPM candidates and source RPM passed all five digest checks but remain unsigned. Signed installation and installed consumer acceptance are pending.
+Both binary RPMs passed the normal trusted signature and digest checks, transaction test, installation, RPM verification and database verification. The original installed-gem suite passed all 32 runs and 152 assertions without failures, errors or skips. The source RPM remains unsigned. No public release key was used.
 
 ### Clean-guest acceptance
 

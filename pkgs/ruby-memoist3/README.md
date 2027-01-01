@@ -35,12 +35,12 @@ Memoist3 はメソッド呼び出しの結果をキャッシュする Memoist �
 
 ## Package status
 
-**English:** 1.0.0-1 completed regular native DBS build. The unchanged original Rake functional suite and staged and separately extracted payload passed with the declared Minitest 5 series: 32 runs, 152 assertions, no failures, errors or skips. Both binary RPM candidates are unsigned and not installed. Clean-guest acceptance is pending.
+**English:** 1.0.0-1 completed regular native DBS build. The unchanged original Rake functional suite and staged and separately extracted payload passed with the declared Minitest 5 series: 32 runs, 152 assertions, no failures, errors or skips. Both binary RPMs are locally signed, installed and verified; the installed original suite passed all 32 tests and 152 assertions. Clean-guest acceptance is pending.
 
-**Deutsch:** 1.0.0-1 wurde regulär mit dem nativen DBS gebaut. Die unveränderten ursprünglichen Rake-Funktionstests sowie Staging und separat entpackte RPM-Nutzlast bestanden mit der deklarierten Minitest-5-Serie: 32 Tests, 152 Assertions, keine Fehler oder ausgelassenen Tests. Beide Binär-RPM-Kandidaten sind unsigniert und nicht installiert. VM-Abnahme steht aus.
+**Deutsch:** 1.0.0-1 wurde regulär mit dem nativen DBS gebaut. Die unveränderten ursprünglichen Rake-Funktionstests sowie Staging und separat entpackte RPM-Nutzlast bestanden mit der deklarierten Minitest-5-Serie: 32 Tests, 152 Assertions, keine Fehler oder ausgelassenen Tests. Beide Binär-RPMs sind lokal signiert, installiert und verifiziert; die Originaltests der installierten Bibliothek bestanden mit 32 Tests und 152 Assertions. VM-Abnahme steht aus.
 
-**日本語:** 1.0.0-1 はネイティブ DBS による通常のビルドを完了しました。宣言された Minitest 5 系で、元の Rake 機能テスト、ステージング済み、および展開済み RPM テストは 32 件、152 アサーションに成功し、失敗・エラー・スキップはありません。バイナリ RPM 候補は未署名・未インストールです。クリーンなゲストでの受け入れ試験は未完了です。
+**日本語:** 1.0.0-1 はネイティブ DBS による通常のビルドを完了しました。宣言された Minitest 5 系で、元の Rake 機能テスト、ステージング済み、および展開済み RPM テストは 32 件、152 アサーションに成功し、失敗・エラー・スキップはありません。両方のバイナリ RPM はローカル署名済み、インストール済み、検証済みです。インストール後の元のテストも 32 件、152 アサーションに成功しました。クリーンなゲストでの受け入れ試験は未完了です。
 
 ## Known errors
 
-- **2027-01-01 · [1.0.0-1](knownerrors-1.0.0-1.md)** — Original functional tests and staged/extracted consumers green; signed installation pending.
+- **2027-01-01 · [1.0.0-1](knownerrors-1.0.0-1.md)** — Original functional tests and staged/extracted consumers green; signed local installation and original installed suite verified.
