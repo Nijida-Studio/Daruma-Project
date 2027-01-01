@@ -2,12 +2,12 @@
 
 **Package identity:** `popt` · [upstream](https://github.com/rpm-software-management/popt) · MIT · **Environment:** Build Base System. [Package Epic #401](https://github.com/Nijida-Studio/Daruma-Project/issues/401) · [Work task #409](https://github.com/Nijida-Studio/Daruma-Project/issues/409).
 
-| Package database | Package files | Contents |
-| --- | --- | --- |
-| [Package database](../README.md) | [SPEC](popt.spec) | [English](#english) |
-| [All packages](../README.md#all) | [Release history](releases.md) | [Deutsch](#deutsch) |
-| [Libraries](../README.md#libraries) | [Patches](patches.md) | [日本語](#日本語) |
-| | [Known errors and acceptance limits](knownerrors-1.19-5.md) | [Package status / Paketstatus / パッケージの状態](#package-status) |
+| &nbsp; | Package files | Contents |
+| :--- | :--- | :--- |
+| [All packages](../README.md#all) | [SPEC](popt.spec) | [English](#english) |
+| [Libraries](../README.md#libraries) | [Release history](releases.md) | [Deutsch](#deutsch) |
+| &nbsp; | [Patches](patches.md) | [日本語](#日本語) |
+| &nbsp; | [Known errors /](knownerrors-1.19-5.md)<br>[Acceptance limits](knownerrors-1.19-5.md) | [Package status /](#package-status)<br>[Paketstatus /](#package-status)<br>[パッケージの状態](#package-status) |
 
 ## English
 

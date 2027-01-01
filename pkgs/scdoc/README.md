@@ -2,12 +2,12 @@
 
 **Package identity:** `scdoc` · [upstream](https://git.sr.ht/~sircmpwn/scdoc) · MIT · **Environment:** Build Base System. [Package Epic #398](https://github.com/Nijida-Studio/Daruma-Project/issues/398) · [Work task #404](https://github.com/Nijida-Studio/Daruma-Project/issues/404).
 
-| Package database | Package files | Contents |
-| --- | --- | --- |
-| [Package database](../README.md) | [SPEC](scdoc.spec) | [English](#english) |
-| [All packages](../README.md#all) | [Release history](releases.md) | [Deutsch](#deutsch) |
-| [Text](../README.md#text) | [Patches](patches.md) | [日本語](#日本語) |
-| | [Known errors and acceptance limits](knownerrors-1.11.5-2.md) | [Package status / Paketstatus / パッケージの状態](#package-status) |
+| &nbsp; | Package files | Contents |
+| :--- | :--- | :--- |
+| [All packages](../README.md#all) | [SPEC](scdoc.spec) | [English](#english) |
+| [Text](../README.md#text) | [Release history](releases.md) | [Deutsch](#deutsch) |
+| &nbsp; | [Patches](patches.md) | [日本語](#日本語) |
+| &nbsp; | [Known errors /](knownerrors-1.11.5-2.md)<br>[Acceptance limits](knownerrors-1.11.5-2.md) | [Package status /](#package-status)<br>[Paketstatus /](#package-status)<br>[パッケージの状態](#package-status) |
 
 ## English
 
