@@ -2,7 +2,7 @@
 
 # popt
 
-**Package identity:** `popt` · [upstream](https://github.com/rpm-software-management/popt) · MIT · **Environment:** Build Base System. [Package Epic #401](https://github.com/Nijida-Studio/Daruma-Project/issues/401) · [Work task #409](https://github.com/Nijida-Studio/Daruma-Project/issues/409).
+**[Package identity](../../docs/package-documentation.md#package-identity):** `popt` · [upstream](https://github.com/rpm-software-management/popt) · MIT · **Environment:** Build Base System. [Package Epic #401](https://github.com/Nijida-Studio/Daruma-Project/issues/401) · [Work task #409](https://github.com/Nijida-Studio/Daruma-Project/issues/409).
 
 <table align="right">
   <thead>

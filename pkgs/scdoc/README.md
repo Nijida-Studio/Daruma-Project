@@ -2,7 +2,7 @@
 
 # scdoc
 
-**Package identity:** `scdoc` · [upstream](https://git.sr.ht/~sircmpwn/scdoc) · MIT · **Environment:** Build Base System. [Package Epic #398](https://github.com/Nijida-Studio/Daruma-Project/issues/398) · [Work task #404](https://github.com/Nijida-Studio/Daruma-Project/issues/404).
+**[Package identity](../../docs/package-documentation.md#package-identity):** `scdoc` · [upstream](https://git.sr.ht/~sircmpwn/scdoc) · MIT · **Environment:** Build Base System. [Package Epic #398](https://github.com/Nijida-Studio/Daruma-Project/issues/398) · [Work task #404](https://github.com/Nijida-Studio/Daruma-Project/issues/404).
 
 <table align="right">
   <thead>

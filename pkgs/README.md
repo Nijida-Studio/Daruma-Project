@@ -4,6 +4,8 @@ A catalog of Daruma source packages (one entry per SPEC identity). Each entry li
 
 [Package catalog and website integration #232](https://github.com/Nijida-Studio/Daruma-Project/issues/232) · [Shared catalog documentation #414](https://github.com/Nijida-Studio/Daruma-Project/issues/414) · [Index task #415](https://github.com/Nijida-Studio/Daruma-Project/issues/415)
 
+[Package documentation standard](../docs/package-documentation.md) · [Package identity and environment](../docs/package-documentation.md#package-identity)
+
 ## Index
 
 Select a linked digit or letter to jump to the corresponding group in the single alphabetical list below. Category rows indicate available initials; all entries are listed only once. Plain digits and letters have no catalogued packages yet.
