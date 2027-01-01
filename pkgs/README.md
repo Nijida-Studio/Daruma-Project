@@ -42,7 +42,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 
 **Networking**
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q [R](#all-r) S T U V W X Y Z
 
 <a name="graphics-and-multimedia"></a>
 
@@ -78,6 +78,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 - [ruby](ruby/README.md) — Ruby interpreter, standard libraries and JIT compilers. · Development
 - [ruby-asciidoctor](ruby-asciidoctor/README.md) — AsciiDoc document and manual-page processor. · Text
 - [ruby-builder](ruby-builder/README.md) — Ruby XML markup and event builder library. · Libraries
+- [ruby-net-ftp](ruby-net-ftp/README.md) — Ruby FTP and FTPS client library. · Networking
 
 <a name="all-s"></a>
 
