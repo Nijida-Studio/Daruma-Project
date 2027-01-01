@@ -10,4 +10,10 @@ Do not package transient caches, generated logs, temporary files, or other state
 
 Before accepting a new release, inspect the actual RPM file lists and ownership boundaries for each nonempty subpackage. Verify that shared-directory ownership, file overlap, installed runtime functionality, and upgrade behavior are intentional. Apply this policy progressively when a SPEC is migrated or rebuilt; do not rewrite historical release records.
 
+## Default package languages
+
+Daruma's standard languages are English, German and Japanese. Include the available upstream resources for these languages in the default package that owns the corresponding software or data. English may be the source-language fallback rather than a separate translation file. German and Japanese are included when upstream supplies them; do not generate empty or invented translations. Package other available translations in the optional `-lang` subpackage when they can be separated without breaking functionality, and do not emit an empty `-lang` package.
+
+Partition generated language manifests into exact disjoint file lists, check that they cover the intended upstream language resources and retain shared-directory ownership with the appropriate provider. Verify default-language use with only the default package installed and optional languages with `-lang`. Apply this policy progressively when migrating packages or rebuilding an existing catalogued SPEC, not to an active build.
+
 See the [package documentation standard](package-documentation.md) for catalog conventions.
