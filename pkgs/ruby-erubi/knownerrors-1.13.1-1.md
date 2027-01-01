@@ -16,7 +16,7 @@ No runtime error established. The historical CI Rake patch is included upstream 
 
 ### Local migration
 
-Both binary RPM candidates and source RPM passed all five digest checks but remain unsigned. Signed upgrade and installed consumer acceptance are pending; 1.10.0-1 remains installed.
+Both exact binary RPMs were locally signed, verified by the trusted RPM keyring, and installed through the normal upgrade transaction. Only the two old Erubi RPMs were replaced. RPM verification and database check passed. Original installed tests passed with both Minitest versions (100 runs and 173 assertions per profile, no failures, errors or skips). The source RPM remains unsigned.
 
 ### Clean-guest acceptance
 

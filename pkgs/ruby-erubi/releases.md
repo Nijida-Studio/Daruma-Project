@@ -9,7 +9,7 @@
 | Upstream version | Daruma release | Status | Work |
 | --- | --- | --- | --- |
 | 1.10.0 | 1 | Locally signed, installed and verified | [#500](https://github.com/Nijida-Studio/Daruma-Project/issues/500) |
-| 1.13.1 | 1 | Native verified candidate; unsigned, installation pending | [#513](https://github.com/Nijida-Studio/Daruma-Project/issues/513) |
+| 1.13.1 | 1 | Locally signed, installed and verified | [#513](https://github.com/Nijida-Studio/Daruma-Project/issues/513) |
 
 ## Source provenance
 
@@ -86,3 +86,13 @@ SHA-256: `5984cf48a835cc3a6a74f43ea9b6462a8f7561e8c96c57276b9f318f9bf9b34f`
 - **ruby-erubi-1.13.1-1.src.rpm**
 
   SHA-256: `96209c5a5f0e9914cca5b138579033a75a86166dcf99925a124fdb2bb4ff3196`
+
+**2027-01-01 — Local signed upgrade.** Both exact binary RPM candidates were signed by the local Daruma build key, verified against the trusted installed RPM keyring (all five digests and signature), and upgraded through the ordinary RPM6 test and actual transaction. Inventory changed only the two Erubi 1.10.0-1 packages to 1.13.1-1. RPM verification and database check passed. The installed gem provides `rubygem(erubi) = 1.13.1`; capture_block.rb has the expected owner. The unchanged original suite passed against the actual installed gem under both Minitest profiles, 100 runs / 173 assertions each, 0 failures, errors or skips.
+
+- **ruby-erubi-1.13.1-1.noarch.rpm** (signed local copy)
+
+  SHA-256: `6f5559038548fc590125703e341a55cc93f9acefece2b80cc37fc42044f422c2`
+
+- **ruby-erubi-doc-1.13.1-1.noarch.rpm** (signed local copy)
+
+  SHA-256: `a351a8a48d78c62d26382c2ca7d03f08306dc2e834d6e67777594150768829d4`
