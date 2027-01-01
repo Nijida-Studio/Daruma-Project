@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 0.3.9 | 1 | Built and tested locally; unsigned/uninstalled; unpublished | [#457](https://github.com/Nijida-Studio/Daruma-Project/issues/457) |
+| 0.3.9 | 1 | Built, tested, signed and installed locally; unpublished | [#457](https://github.com/Nijida-Studio/Daruma-Project/issues/457) |
 
 ## Source provenance
 
@@ -39,3 +39,11 @@
 - **`ruby-net-ftp-0.3.9-1.src.rpm`**
 
   SHA-256: `31bd89ed23191222ca7c0fe9d1e61bd814cc92db73d12cf5a25e2c6590518fc8`
+
+#### Signed local acceptance — 2027-01-01
+
+The binary RPM was signed with Daruma's local build key, fingerprint `3F803D27AC0044D69DE9081DBE712D95F2DC3C52`. Normal RPM6 trusted signature and five digest checks, test transaction, actual installation, package and database verification passed. Installed Ruby activates Net::FTP 0.3.9 (net-protocol 0.4.0, time 0.5.0, OpenSSL 4.1.0); the `rubygem(net-ftp)` capability resolves. No external connection, clean-guest acceptance or public release.
+
+- **`ruby-net-ftp-0.3.9-1.noarch.rpm`**
+
+  SHA-256: `38f8ef0d113851fb047fc1d54095b92bec877f2653addab0fe3ac5b87bc772cd`

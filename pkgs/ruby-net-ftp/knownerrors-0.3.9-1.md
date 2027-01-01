@@ -16,7 +16,7 @@ No established functional runtime error. The initial upstream test manifest omit
 
 ### Local migration
 
-No binary installation or signing performed yet. The candidate contains source-identical runtime library, original license and README, and RubyGems-generated installed gemspec; the original gem installer remains solely in Source1 of the SRPM. Actual isolated extracted activation and ordinary local loopback FTP passed. Reinstall via RPM rather than relying on gem pristine, which may need to retrieve the discarded installer.
+The binary RPM was locally signed, installed and verified on 2027-01-01. Normal RPM6 signature, digest, transaction, package and database checks passed; installed Ruby activation, expected bundled dependencies and capability resolution passed. The candidate contains source-identical runtime library, original license and README, and RubyGems-generated installed gemspec; the original gem installer remains solely in Source1 of the SRPM. Actual isolated extracted activation and ordinary local loopback FTP passed. Reinstall via RPM rather than relying on gem pristine, which may need to retrieve the discarded installer.
 
 ### Clean-guest acceptance
 

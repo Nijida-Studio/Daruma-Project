@@ -43,12 +43,12 @@ Net::FTP は File Transfer Protocol（FTP）の純粋な Ruby クライアント
 
 ## Package status
 
-**English:** 0.3.9-1 completed its regular native DBS build and original upstream suite (85 tests, 491 assertions, no failures/errors/omissions), with verified staged and extracted native FTP activation and ordinary loopback operation. One binary RPM and one SRPM are prepared and digest-verified but unsigned and not installed. Clean-guest acceptance and public release are pending.
+**English:** 0.3.9-1 completed its regular native DBS build and original upstream suite (85 tests, 491 assertions, no failures/errors/omissions), with verified staged and extracted native FTP activation and ordinary loopback operation. The binary RPM is locally signed, installed and verified; the source RPM is retained. Clean-guest acceptance and public release are pending.
 
-**Deutsch:** 0.3.9-1 wurde regulär mit dem nativen DBS gebaut und bestand die Originaltests vollständig (85 Tests, 491 Assertions, keine Fehler oder ausgelassenen Tests). Die native FTP-Aktivierung und der reguläre Betrieb mit lokalen Loopback-Testservern wurden sowohl im Staging als auch aus dem entpackten RPM verifiziert. Ein Binär-RPM und ein Source-RPM sind erstellt und auf Prüfsummen geprüft, aber noch nicht signiert oder installiert. Abnahme in einer sauberen VM und öffentliche Veröffentlichung stehen aus.
+**Deutsch:** 0.3.9-1 wurde regulär mit dem nativen DBS gebaut und bestand die Originaltests vollständig (85 Tests, 491 Assertions, keine Fehler oder ausgelassenen Tests). Die native FTP-Aktivierung und der reguläre Betrieb mit lokalen Loopback-Testservern wurden sowohl im Staging als auch aus dem entpackten RPM verifiziert. Das Binär-RPM ist lokal signiert, installiert und verifiziert; das Source-RPM bleibt erhalten. Abnahme in einer sauberen VM und öffentliche Veröffentlichung stehen aus.
 
-**日本語:** 0.3.9-1 はネイティブ DBS による通常のビルドと upstream の元のテストスイート（85 件、491 アサーション、失敗・エラー・省略なし）を完了しました。ステージングと展開済み RPM のネイティブ FTP 有効化、およびローカルループバックでの通常動作を検証済みです。バイナリ RPM とソース RPM は作成済みでダイジェストを検証しましたが、署名とインストールは未完了です。クリーンなゲスト環境での受け入れ試験と一般公開も未完了です。
+**日本語:** 0.3.9-1 はネイティブ DBS による通常のビルドと upstream の元のテストスイート（85 件、491 アサーション、失敗・エラー・省略なし）を完了しました。ステージングと展開済み RPM のネイティブ FTP 有効化、およびローカルループバックでの通常動作を検証済みです。バイナリ RPM はローカルで署名、インストール、検証済みです。ソース RPM は保管しています。クリーンなゲスト環境での受け入れ試験と一般公開も未完了です。
 
 ## Known errors
 
-- **2027-01-01 · [0.3.9-1](knownerrors-0.3.9-1.md)** — Original full test suite and local runtime consumers pass; signing, local installation and clean-guest acceptance pending.
+- **2027-01-01 · [0.3.9-1](knownerrors-0.3.9-1.md)** — Original full test suite and local runtime consumers pass; signed local installation verified; clean-guest acceptance pending.
