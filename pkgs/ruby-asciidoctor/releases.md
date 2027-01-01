@@ -13,7 +13,6 @@
 | 2.0.26 | 3 | Unpublished; canonical Ruby gem name, stage verified, superseded by release 4 | [#443](https://github.com/Nijida-Studio/Daruma-Project/issues/443), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 | 2.0.26 | 4 | Unpublished; upstream Minitest 5.26 backport, superseded by release 5 | [#446](https://github.com/Nijida-Studio/Daruma-Project/issues/446), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 | 2.0.26 | 5 | Unpublished; native Rake 13 test harness migration, superseded by release 6 | [#482](https://github.com/Nijida-Studio/Daruma-Project/issues/482), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
-
 | 2.0.26 | 6 | Unpublished; modern test graph verified privately, provider RPMs pending | [#511](https://github.com/Nijida-Studio/Daruma-Project/issues/511), [#444](https://github.com/Nijida-Studio/Daruma-Project/issues/444), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 
 ## Source provenance
