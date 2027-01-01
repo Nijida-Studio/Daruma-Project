@@ -1,4 +1,4 @@
-# SPEC file for asciidoctor
+# SPEC file for ruby-asciidoctor
 # Daruma — a Nijida Studio project
 # Copyright (c) 2027 Nijida Studio
 # SPDX-License-Identifier: Apache-2.0
@@ -16,14 +16,17 @@
 # ODTS Locale Item/Task: #433 / #434
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/433
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/434
+# ODTS Ruby gem naming Item/Task: #442 / #443
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/442
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/443
 # ODTS Native build/test acceptance: #397
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/397
 %global ruby /opt/daruma.opt/ruby/bin/ruby
 %global ruby_gem /opt/daruma.opt/ruby/bin/gem
 %global gemdir /opt/daruma.opt/ruby/lib/ruby/gems/4.1.0
-Name:           asciidoctor
+Name:           ruby-asciidoctor
 Version:        2.0.26
-Release:        2
+Release:        3
 %global gemroot %{gemdir}/gems/asciidoctor-%{version}
 Summary:        Ruby-based AsciiDoc processor and publishing toolchain
 License:        MIT
@@ -73,6 +76,9 @@ Requires:       daruma-skeleton
 Requires:       drm-ruby >= 4.1.0
 Requires:       drm-ruby < 4.2
 Provides:       rubygem(asciidoctor) = %{version}
+# Compatibility with the former preparation name and dependents such as libzypp.
+Provides:       asciidoctor = %{version}-%{release}
+Obsoletes:      asciidoctor < %{version}-%{release}
 
 %description
 Asciidoctor is a pure Ruby text processor that converts AsciiDoc to HTML,
@@ -85,6 +91,8 @@ and Japanese label resources are included in the main package.
 %package lang
 Summary:        Additional Asciidoctor language resources
 Requires:       %{name} = %{version}-%{release}
+Provides:       asciidoctor-lang = %{version}-%{release}
+Obsoletes:      asciidoctor-lang < %{version}-%{release}
 
 %description lang
 Additional upstream Asciidoctor locale attribute files and translated

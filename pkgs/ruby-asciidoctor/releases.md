@@ -1,6 +1,6 @@
 <p align="right"><a href="README.md">Package README ↑</a></p>
 
-# Release history — asciidoctor
+# Release history — ruby-asciidoctor
 
 [Work task #426](https://github.com/Nijida-Studio/Daruma-Project/issues/426)
 
@@ -9,7 +9,8 @@
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
 | 2.0.26 | 1 | Unpublished; source-only preparation, superseded by release 2 | [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397), [#430](https://github.com/Nijida-Studio/Daruma-Project/issues/430) |
-| 2.0.26 | 2 | Unpublished; language partition verified in staging, full build blocked | [#434](https://github.com/Nijida-Studio/Daruma-Project/issues/434), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
+| 2.0.26 | 2 | Unpublished; language partition verified in staging, superseded by release 3 | [#434](https://github.com/Nijida-Studio/Daruma-Project/issues/434), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
+| 2.0.26 | 3 | Unpublished; canonical Ruby gem name, stage verified, full build blocked | [#443](https://github.com/Nijida-Studio/Daruma-Project/issues/443), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 
 ## Source provenance
 
@@ -62,3 +63,19 @@ SHA-256 (SPEC): `f97d8515b187da24222b3821ec5731bfa3b2e7991bbc8058345ff4f72bc01a2
   SHA-256: `2faee1cca7ab7925adf0533b3df3fb9e98481f28c442b73b8920e5f0b8502897`
 
 RPM6 verified all five header and payload digests; source RPM unsigned. Contains both pinned original source files, exact SPEC and cache-free staging helper. Use release 2 for future acceptance, which remains tracked in #397.
+
+### 2.0.26-3
+
+**2027-01-01 — Canonical Ruby gem package name ([#443](https://github.com/Nijida-Studio/Daruma-Project/issues/443)).** Rename the unpublished Daruma package to `ruby-asciidoctor` and its optional language subpackage to `ruby-asciidoctor-lang`, keeping the same package Epic [#424](https://github.com/Nijida-Studio/Daruma-Project/issues/424). Earlier release records and source artifact names remain historical. Upstream gem identity `asciidoctor`, original CLI `asciidoctor`, asset paths, source files and shared-directory ownership are unchanged. The main package provides `rubygem(asciidoctor) = 2.0.26` and `asciidoctor = 2.0.26-3`; the optional package provides `asciidoctor-lang = 2.0.26-3` and depends on the exact new main package. Obsoletes apply only to older corresponding package versions. No old binary was accepted or installed; actual upgrade remains untested. The `asciidoctor` capability and executable are retained for existing dependents, including the planned libzypp recipe.
+
+The expanded renamed SPEC installed and performed supplemental native checks in a fresh private stage. CLI gem activation, manual-page rendering, three default-language checks and all 35 locale checks passed (38 label assertions). Both explicit file manifests are byte-identical to release 2: 68 main files and 17 private directories, 34 optional language/README files, all 102 staged files accounted without overlap, no cached `.gem` or hidden build artefacts. A normal `rpmbuild -ba` rejected the same 14 unresolved original test-provider packages before build/test assertions. No binary RPM, signing, installation, clean-guest acceptance or public release claimed.
+
+SHA-256 (SPEC): `c28a8296aea3fefb43a5071513e4b4afbee4969685dae3e0ebd313f04b70f052`
+
+#### Artifact checksums (unsigned source-only preparation)
+
+- **`ruby-asciidoctor-2.0.26-3.src.rpm`**
+
+  SHA-256: `5aa90a079b242d96e3cf236238bbcd89c9e752f00fd5a094ff9e326203f2d9a1`
+
+RPM6 verified all five header and payload digests; source RPM unsigned. Contains both pinned original source files, exact renamed SPEC and unchanged staging helper. Use release 3 for future acceptance, which remains tracked in #397.

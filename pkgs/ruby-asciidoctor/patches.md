@@ -1,6 +1,6 @@
 <p align="right"><a href="README.md">Package README ↑</a></p>
 
-# Patch and packaging notes — asciidoctor
+# Patch and packaging notes — ruby-asciidoctor
 
 [Work task #428](https://github.com/Nijida-Studio/Daruma-Project/issues/428)
 
@@ -29,3 +29,7 @@ The SPEC retains upstream `rake test:all` (unit tests and Cucumber feature tests
 
 - **Verification:** actual explicit file manifests cover all 102 files, with no overlaps, hidden/cache files or optional package directory ownership. Default EN/DE/JA labels and all 35 upstream locale resources pass staged Asciidoctor CLI conversion. Upstream CLI requires explicit inclusion of `attributes.adoc` in the document (setting `lang` alone does not automatically load its label translations); the original selector and core behavior are unchanged. English remains the built-in fallback. Native manpage rendering passes. Full build/test acceptance is still blocked at the original dependency gate.
 - **Retest condition:** whenever upstream changes source or label resources, update the exact one-owner manifests and repeat default-only and optional-language conversion; verify signed RPM installation/upgrade and unchanged full upstream regression suite in the intended environment.
+
+### Canonical Ruby gem package name (release 3)
+
+[Work task #443](https://github.com/Nijida-Studio/Daruma-Project/issues/443). No source patch. The RPM names follow the Daruma Ruby naming policy. The upstream gem, CLI, staged file manifests and language boundaries are unchanged. The former names remain versioned compatibility capabilities; obsolete older counterparts are declared without claiming a previously released binary. The original source, source hashes and cache-free staging helper are unchanged. See [release 3](releases.md#2026-3) and [acceptance limits](knownerrors-2.0.26-3.md).
