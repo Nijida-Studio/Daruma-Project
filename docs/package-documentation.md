@@ -161,7 +161,7 @@ SHA-256: `<64 hexadecimal digits>`
 
 Use one section per patch; keep ordinal and path in sync with the SPEC. Use “None” if there are no source patches. Put the exact SHA-256 last in each patch or helper record. FP = established firm/product policy, PB = established platform peculiarity, UB = established upstream bug; do not assign a type without evidence. A house patch is not an upstream submission, and upstream candidate is not upstream acceptance. Do not silently hide original failures, relax signature verification or weaken tests.
 
-### knownerrors-<version>-<release>.md
+### `knownerrors-<version>-<release>.md`
 
 Use the following order:
 
@@ -212,3 +212,5 @@ Maintain the approved Daruma copyright/license and issue-link comment header, th
 The [package database](../pkgs/README.md) has one alphabetical list. The All and broad category rows at the top use the same A–Z / 0–9 layout and jump into it. Unoccupied letters are plain text. List each source package only once; do not list old prefixed names and binary subpackages as additional identities.
 
 Before marking a catalog task complete, compare file names and section order against this standard, check all links and anchor targets, confirm issue references and current package state, and verify exact artifact/checksum records against the build evidence. Keep the still-unscheduled clean-guest or public release work separate.
+
+For website integration, reuse scdoc and popt as navigation smoke-test fixtures: menu → Known errors footer → version report → package README. Check both raw HTML hrefs and Markdown links, Japanese and other section fragments, SPEC destinations, narrow-screen layout and keyboard navigation. A clean-URL link resolver, if used, must preserve fragments and consistently resolve both link syntaxes. Render the existing log rather than generating a duplicate.
