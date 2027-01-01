@@ -16,7 +16,7 @@ None identified in verified functional profiles.
 
 ### Local migration
 
-Candidates are unsigned and not installed. No previous package migration required.
+Both locally signed binary RPMs were installed and verified on 2027-01-01. Normal trusted signature and transaction checks, RPM verification and database verification passed. Independent Bundler profiles loaded the installed gem and ran the unchanged upstream test with Minitest 5.26.2 (34 assertions) and 6.1.0 (36 assertions): zero failures, errors or skips. No previous package migration required.
 
 ### Clean-guest acceptance
 

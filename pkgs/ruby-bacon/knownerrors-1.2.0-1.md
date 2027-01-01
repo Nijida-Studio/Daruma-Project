@@ -16,7 +16,7 @@ No observed native runtime failure in original suite or consumers.
 
 ### Local migration
 
-No prior candidate installed; signature and trusted installation verification pending.
+Both signed binary RPMs installed successfully on 2027-01-01. The trusted signature, normal transaction check, installed package verification and RPM database verification passed. The installed Bacon CLI passed 1 specification and 1 requirement with no errors or failures. No prior package required migration.
 
 ### Clean-guest acceptance
 

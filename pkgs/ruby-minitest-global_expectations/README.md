@@ -35,12 +35,12 @@ Minitest global expectations は Ruby オブジェクトに期待値メソッド
 
 ## Package status
 
-**English:** 1.0.2-1 completed the regular native DBS build. The unchanged original suite and exact staged gem passed with Minitest 5.26.2 (34 assertions) and 6.1.0 (36 assertions), Rake 13.4.2, zero failures, errors or skips. Unsigned local candidates await installation and clean-guest acceptance.
+**English:** 1.0.2-1 completed the regular native DBS build. The unchanged original suite and exact staged gem passed with Minitest 5.26.2 (34 assertions) and 6.1.0 (36 assertions), Rake 13.4.2, zero failures, errors or skips. Both binary RPMs are locally signed, installed and verified. The unchanged original test passed against the installed gem under both Minitest versions. Clean-guest acceptance remains pending.
 
-**Deutsch:** 1.0.2-1 wurde regulär mit dem nativen DBS gebaut. Die unveränderten Originaltests und das vorbereitete Gem bestanden mit Minitest 5.26.2 (34 Assertions) und 6.1.0 (36 Assertions), Rake 13.4.2, ohne Fehler oder ausgelassene Tests. Unsignierte lokale Kandidaten warten auf Installation und Abnahme in einer sauberen VM.
+**Deutsch:** 1.0.2-1 wurde regulär mit dem nativen DBS gebaut. Die unveränderten Originaltests und das vorbereitete Gem bestanden mit Minitest 5.26.2 (34 Assertions) und 6.1.0 (36 Assertions), Rake 13.4.2, ohne Fehler oder ausgelassene Tests. Beide Binär-RPMs sind lokal signiert, installiert und verifiziert. Der unveränderte Originaltest mit dem installierten Gem bestand unter beiden Minitest-Versionen. VM-Abnahme steht aus.
 
-**日本語:** 1.0.2-1 はネイティブ DBS による通常のビルドを完了しました。元のテストとステージング済み gem は Minitest 5.26.2（34 アサーション）および 6.1.0（36 アサーション）、Rake 13.4.2 で成功し、失敗・エラー・スキップはありません。未署名の候補はインストールとクリーンなゲストでの受け入れ試験を待っています。
+**日本語:** 1.0.2-1 はネイティブ DBS による通常のビルドを完了しました。元のテストとステージング済み gem は Minitest 5.26.2（34 アサーション）および 6.1.0（36 アサーション）、Rake 13.4.2 で成功し、失敗・エラー・スキップはありません。2 個のバイナリ RPM はローカルで署名・インストール・検証済みです。インストール済み gem でも両方の Minitest バージョンで元のテストに成功しました。クリーンなゲストでの受け入れ試験は未完了です。
 
 ## Known errors
 
-- **2027-01-01 · [1.0.2-1](knownerrors-1.0.2-1.md)** — Both original and staged functional profiles green; installation and clean-guest acceptance pending.
+- **2027-01-01 · [1.0.2-1](knownerrors-1.0.2-1.md)** — Both original and staged functional profiles green; local signed installation verified; clean-guest acceptance pending.

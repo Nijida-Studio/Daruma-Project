@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | --- | --- | --- |
-| 1.0.2 | 1 | Locally built, unsigned candidate | [#486](https://github.com/Nijida-Studio/Daruma-Project/issues/486) |
+| 1.0.2 | 1 | Locally signed, installed and verified | [#486](https://github.com/Nijida-Studio/Daruma-Project/issues/486) |
 
 ## Source provenance
 
@@ -26,7 +26,7 @@ SHA-256: `b0fda8574322d099d91196c74245ed07a257dbe61e4b6962ec1a71d0cee957e3`
 
 ### 1.0.2-1 — 2027-01-01
 
-Native DBS complete, original `bundle exec rake` under both real Minitest 5.26.2 (1 run, 34 assertions) and bundled 6.1.0 (1 run, 36 assertions), Rake 13.4.2, 0 failures/errors/skips; same original test file against each exact staged gem succeeds. Main 9 paths, doc 3 paths, disjoint, no cache or shared directory ownership. All five RPM digests match. No signing or installation yet.
+Native DBS complete, original `bundle exec rake` under both real Minitest 5.26.2 (1 run, 34 assertions) and bundled 6.1.0 (1 run, 36 assertions), Rake 13.4.2, 0 failures/errors/skips; same original test file against each exact staged gem succeeds. Main 9 paths, doc 3 paths, disjoint, no cache or shared directory ownership. All five RPM digests match. The original build artifacts were unsigned before the separately recorded local signing step.
 
 `ruby-minitest-global_expectations.spec`
 
@@ -43,3 +43,16 @@ SHA-256: `ca23c525b399a5838b2042fd8c0aea405333c87d259346228953d3726bbaeea6`
 `ruby-minitest-global_expectations-1.0.2-1.src.rpm`
 
 SHA-256: `842b460f3c2b463da3c8f9922e6d79fccbfbd84931a4a32977b33a4be7ff75b3`
+
+#### Local signed installation — 2027-01-01
+
+Both binary RPMs were signed with the local Daruma build key, fingerprint `3F803D27AC0044D69DE9081DBE712D95F2DC3C52`. All five digests and trusted signatures, regular transaction test, installation, `rpm -V` and `rpmdb --verifydb` passed. Only the four explicitly approved Bacon and Minitest plugin binary RPMs were added. No public release or clean-guest acceptance is claimed.
+Unchanged installed-gem test: Minitest 5.26.2, 1 run/34 assertions; Minitest 6.1.0, 1 run/36 assertions; zero failures/errors/skips.
+
+**ruby-minitest-global_expectations-1.0.2-1.noarch.rpm (signed)**
+
+SHA-256: `e2dc2b77e101e4002ecab24932b3c16f5e7757282bb81beaacec315ced0fa5c4`
+
+**ruby-minitest-global_expectations-doc-1.0.2-1.noarch.rpm (signed)**
+
+SHA-256: `31d334c0861c4eaec8281fca336576cef466f763b82a5a70a3538010c606d256`

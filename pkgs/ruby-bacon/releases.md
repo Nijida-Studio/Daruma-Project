@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | --- | --- | --- |
-| 1.2.0 | 1 | Locally built; signing and installation pending | [#493](https://github.com/Nijida-Studio/Daruma-Project/issues/493) |
+| 1.2.0 | 1 | Locally signed, installed and verified | [#493](https://github.com/Nijida-Studio/Daruma-Project/issues/493) |
 
 ## Source provenance
 
@@ -43,3 +43,16 @@ SHA-256: `f7dcc646722559fe00e20369e80a483ae050e7ad5d6e275adff5c793a9b53311`
 **ruby-bacon-1.2.0-1.src.rpm**
 
 SHA-256: `9d261a33b046a534eb96cbbb4ab55ed426ff7ac9937f66d46130a6fbb4a30b97`
+
+#### Local signed installation — 2027-01-01
+
+Both binary RPMs were signed with the local Daruma build key, fingerprint `3F803D27AC0044D69DE9081DBE712D95F2DC3C52`. All five digests and trusted signatures, regular transaction test, installation, `rpm -V` and `rpmdb --verifydb` passed. Only the four explicitly approved Bacon and Minitest plugin binary RPMs were added. No public release or clean-guest acceptance is claimed.
+Installed CLI consumer: 1 specification, 1 requirement, zero failures/errors.
+
+**ruby-bacon-1.2.0-1.noarch.rpm (signed)**
+
+SHA-256: `bcdebbf1b0fff339c730f0abdd64e3086b222d9b357807eec557b8993c432e96`
+
+**ruby-bacon-doc-1.2.0-1.noarch.rpm (signed)**
+
+SHA-256: `66c6a1907acb7416b8da20ce6209eabd075e4723d038210d4a120c645a32bed0`

@@ -35,12 +35,12 @@ Bacon は Ruby 用の軽量な仕様・テストフレームワークです。�
 
 ## Package status
 
-**English:** 1.2.0-1 completed the regular native DBS build and original CI suite (50 tests, 408 assertions, no failures or errors). A staged and separately extracted CLI consumer passed. Both binary RPMs and the source RPM are locally built and digest-verified; signing, installation, clean-guest acceptance and public release are pending.
+**English:** 1.2.0-1 completed the regular native DBS build and original CI suite (50 tests, 408 assertions, no failures or errors). A staged and separately extracted CLI consumer passed. Both binary RPMs are locally signed, installed and verified; the source RPM is digest-verified. Clean-guest acceptance and public release remain pending.
 
-**Deutsch:** 1.2.0-1 wurde regulär mit dem nativen DBS gebaut und bestand die Originaltests vollständig (50 Tests, 408 Assertions, keine Fehler). Ein CLI-Test aus dem Stagingbereich sowie aus dem separat entpackten RPM wurde bestanden. Beide Binär-RPMs und das Source-RPM sind lokal gebaut und die Digests verifiziert; Signatur, Installation, saubere VM-Abnahme und öffentliche Veröffentlichung stehen aus.
+**Deutsch:** 1.2.0-1 wurde regulär mit dem nativen DBS gebaut und bestand die Originaltests vollständig (50 Tests, 408 Assertions, keine Fehler). Ein CLI-Test aus dem Stagingbereich sowie aus dem separat entpackten RPM wurde bestanden. Beide Binär-RPMs sind lokal signiert, installiert und verifiziert; die Digests des Source-RPMs sind geprüft. VM-Abnahme und öffentliche Veröffentlichung stehen aus.
 
-**日本語:** 1.2.0-1 はネイティブ DBS による通常のビルドと upstream の元の CI テストスイート（50 件、408 アサーション、失敗・エラーなし）を完了しました。ステージングおよび別途展開した RPM の CLI テストも成功しました。2 個のバイナリ RPM とソース RPM はローカルでビルドされ、ダイジェストを検証済みです。署名、インストール、クリーンなゲスト環境での受け入れ試験、一般公開は未完了です。
+**日本語:** 1.2.0-1 はネイティブ DBS による通常のビルドと upstream の元の CI テストスイート（50 件、408 アサーション、失敗・エラーなし）を完了しました。ステージングおよび別途展開した RPM の CLI テストも成功しました。2 個のバイナリ RPM はローカルで署名・インストール・検証済みです。ソース RPM のダイジェストも検証済みです。クリーンなゲスト環境での受け入れ試験と一般公開は未完了です。
 
 ## Known errors
 
-- **2027-01-01 · [1.2.0-1](knownerrors-1.2.0-1.md)** — Original CI and separate extracted CLI pass; signed installation and clean-guest acceptance pending.
+- **2027-01-01 · [1.2.0-1](knownerrors-1.2.0-1.md)** — Original CI and separate extracted CLI pass; local signed installation verified; clean-guest acceptance pending.
