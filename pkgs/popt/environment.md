@@ -1,15 +1,22 @@
-# Environment roles — Popt
+# Environment roles — popt
 
 [Work task #410](https://github.com/Nijida-Studio/Daruma-Project/issues/410)
 
-| Environment / phase | Role | Reason and evidence |
-| --- | --- | --- |
-| Virgin Daruma common build base | Transitive runtime and development requirements | The provisional base manifest ([#179](https://github.com/Nijida-Studio/Daruma-Project/issues/179)) requires RPM6. Installed `drm-rpm` 6.1.1-1 requires both `drm-popt` and `pkgconfig(popt)`. The new runtime preserves the former capability; the devel RPM supplies pkg-config. No separate direct Popt base requirement is necessary. |
-| Host/Base System and Skeleton | Not directly required | Neither declares Popt directly. The runtime package itself requires `daruma-skeleton`. |
-| Package-specific build of Popt | Native GCC >=16.2.0, SDK, GNU iconv/gettext devel and gettext, pkgconf, patch, make, gzip, tar | The [SPEC](popt.spec) declares these BuildRequires and the Daruma host/RPM configuration. Ordinary shared and static library build with NLS enabled. |
-| Test phase | Original upstream shell test and native consumers | Original `testit.sh` passed (1/1); ordinary dynamic/static Popt consumers, DE/JA/C diagnostics and 36 gettext catalogs verified. No additional external test-only provider RPM needed on Sallah. |
-| End-user / application runtime | Install only if used by native applications | Versioned shared library links native libintl and libiconv and the Apple system frameworks/libraries. Optional docs and localized messages are separate. |
-| Development | `popt-devel`; optional `popt-static-devel` | Header, linker symlink, pkg-config and man page; static archive additionally requires the existing iconv/gettext development providers. Popt static linking works with dynamic intl/iconv; a fully static closure is not promised. |
-| Diagnostics | Optional matching `popt-debug`, `popt-debugsrc` | Native dSYM and its exact mapped source, not direct Virgin/runtime prerequisites. |
+## Base System
 
-No independent tools package is necessary: Popt is a library, not a CLI tool. Doc and lang are optional subpackages. The source RPM is distinct from debug source. The build-base dependency evidence describes provisional Virgin and current native RPM metadata, not clean-VM acceptance. The candidate must still be signed, installed and verified under the appropriate approval, then rebuilt and accepted in the planned clean guest. See [release history](releases.md), [known errors](knownerrors-1.19-5.md) and [package database Epic #401](https://github.com/Nijida-Studio/Daruma-Project/issues/401).
+**Not declared directly.** The working base system needs Popt only if an included application requires the library. Neither the currently tracked macOS host-capability SPEC `daruma-base-system` nor `daruma-skeleton` declares Popt directly. If RPM is part of the working base, its runtime dependency closure supplies Popt; the final working-base manifest determines inclusion.
+
+## Build Base System
+
+**Required transitively: `popt`, currently also `popt-devel`.** The provisional build-base manifest `daruma-build-environment-base-system` ([#179](https://github.com/Nijida-Studio/Daruma-Project/issues/179)) requires RPM 6. Installed `drm-rpm` 6.1.1-1 currently requires both `drm-popt` and `pkgconfig(popt)`. The new runtime preserves the former capability; devel supplies pkg-config. No direct Popt base requirement is necessary. The current devel requirement is dependency evidence, not an instruction to include unrelated development subpackages in the minimal build base. Do not include static-devel, debug, debugsrc, doc or lang by default.
+
+## Other
+
+- **Optional development:** `popt-devel` supplies the header, linker symlink, pkg-config metadata and man page. `popt-static-devel` additionally supplies the Popt archive and requires iconv/gettext devel providers. Static Popt linking works with dynamic iconv/intl; a completely static dependency closure is not available.
+- **Optional debugging:** `popt-debug`, `popt-debugsrc` provide the matching native dSYM and mapped source.
+- **Optional documentation and translation:** `popt-doc`, `popt-lang` provide upstream README, credits, PDF and 36 gettext catalogs.
+- **Package-specific build requirements:** native GCC >=16.2.0, SDK, GNU iconv/gettext devel and gettext, pkgconf, patch, make, gzip, tar and the Daruma host/RPM configuration; see the [SPEC](popt.spec). The native shared and static library build enables NLS.
+- **Package-specific test requirements:** original `testit.sh` (1/1 passed); ordinary dynamic/static Popt consumers, DE/JA/C diagnostics and 36 gettext catalogs verified. No additional external test-only provider RPM needed on Sallah.
+- **Packaging:** the runtime requires `daruma-skeleton` and links native libintl/iconv and Apple system facilities. No independent tools subpackage: Popt is a library, not a CLI tool. The source RPM is distinct from debug source.
+
+The current candidate is built, tested, and not yet signed or installed. Clean-guest migration and rebuild remain pending. The manifest's current SPEC name is recorded as implementation evidence, not a renaming of the base packages.

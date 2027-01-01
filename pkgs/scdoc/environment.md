@@ -2,14 +2,19 @@
 
 [Work task #405](https://github.com/Nijida-Studio/Daruma-Project/issues/405)
 
-| Environment / phase | Role | Reason and evidence |
-| --- | --- | --- |
-| Virgin Daruma common build base | Included; installed `scdoc` provides compatibility name `drm-scdoc` | The provisional `daruma-build-environment-base-system` SPEC ([#179](https://github.com/Nijida-Studio/Daruma-Project/issues/179)) explicitly requires `drm-scdoc`; RPM 6 (`drm-rpm`) declares it as a **BuildRequires** because it generates its man pages. Installed `scdoc` provides the old capability while preserving the upstream name. |
-| Package-specific build of scdoc | C99 compiler, make, tar; Daruma host capability and build configuration | SPEC declares `daruma-base-system`, `daruma-rpm-config`, `drm-gcc >= 16.2.0`, `%{__make}`, `%{__tar}`. Ordinary native shell, core utilities, GNU grep/sed and Apple SDK/debug tools are used by the build and packaging recipe. The common base already provides the native compiler and make/archive tools. |
-| Test phase | Original shell-script/CLI checks | Nine executable upstream scripts with 56 checks; use the built `scdoc`, POSIX shell and common utility commands. No separate framework or additional test-only RPM was needed on Sallah. Clean-guest dependency closure remains to be verified. |
-| End-user environment | Optional | Users need `scdoc` only to generate man pages from scdoc markup. It is not a mandatory application/user runtime merely because it is in Virgin. Runtime declares `daruma-skeleton`; its pkg-config metadata creates the ordinary `/usr/local/bin/pkg-config` dependency. Native executable links Apple libSystem only. |
-| Developer/debugging | Optional `scdoc-debug`, `scdoc-debugsrc` | Both require exact matching `scdoc = 1.11.5-2`; symbols and source are separate and do not belong in the common build or end-user base. The debugger itself is supplied by the appropriate Apple developer environment. |
+## Base System
 
-No additional devel, static-devel, tools, doc or lang RPM is emitted for this pilot. The command-line tool is the package itself, there is no public linkable library, the two manuals and short upstream README are integral documentation, and no separate translation catalogs were present. The source RPM is distinct from optional debug source files.
+**Not required directly.** The working base system does not need a manual-page generator for ordinary use. Users who generate manual pages can install `scdoc` separately. The currently tracked `daruma-base-system` SPEC describes macOS host capabilities and does not declare scdoc.
 
-This describes the provisional Virgin manifest and actual SPEC/dependency metadata, not proof that the planned clean VM already exists. The signed local package rename and upgrade passed RPM transaction, integrity and native CLI checks. A clean-guest migration and rebuild remain pending.
+## Build Base System
+
+**Required: `scdoc` (main package).** The provisional build-base manifest `daruma-build-environment-base-system` ([#179](https://github.com/Nijida-Studio/Daruma-Project/issues/179)) explicitly requires `drm-scdoc`. RPM 6 declares it as a BuildRequires for generating its manual pages. Installed `scdoc` provides the old capability while preserving the upstream name. No additional scdoc debugging or source RPM is necessary for the minimal build base.
+
+## Other
+
+- **Optional debugging:** `scdoc-debug` and `scdoc-debugsrc` provide matching symbols and sources. Both require the matching release `scdoc = 1.11.5-2` and are not part of either minimal base.
+- **Package-specific build requirements:** the SPEC declares `daruma-base-system`, `daruma-rpm-config`, `drm-gcc >= 16.2.0`, make and tar. Ordinary native shell, core utilities, GNU grep/sed and Apple SDK/debug tools are used by the build and packaging recipe.
+- **Package-specific test requirements:** nine original shell scripts with 56 checks use the built scdoc, POSIX shell and common utility commands. No separate framework or additional test-only RPM was needed on Sallah.
+- **Packaging:** the executable links Apple libSystem only. Runtime requires `daruma-skeleton`; its pkg-config metadata creates the ordinary pkg-config dependency. No additional devel, static-devel, tools, doc or lang RPM is emitted; the command, two manuals and short upstream README are integral. The source RPM is distinct from optional debug source.
+
+The signed local package rename and upgrade passed RPM transaction, integrity and native CLI checks. Clean-guest migration and rebuild remain pending. The manifest's current SPEC name is recorded as implementation evidence, not a renaming of the base packages.
