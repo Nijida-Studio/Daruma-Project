@@ -9,6 +9,7 @@
 | Upstream version | Daruma release | Status | Work |
 | --- | --- | --- | --- |
 | 1.10.0 | 1 | Locally signed, installed and verified | [#500](https://github.com/Nijida-Studio/Daruma-Project/issues/500) |
+| 1.13.1 | 1 | Native verified candidate; unsigned, installation pending | [#513](https://github.com/Nijida-Studio/Daruma-Project/issues/513) |
 
 ## Source provenance
 
@@ -55,3 +56,33 @@ SHA-256: `4f64ceb1d29168eb93970425c7d7be329682907164d581a62f294eaf39da2f30`
 **ruby-erubi-doc-1.10.0-1.noarch.rpm (signed)**
 
 SHA-256: `316a32c0f1ad2b69f06ec4899ae1bf9291acb2f00732eaab9e156c1cf9fb487f`
+
+### 1.13.1-1
+
+**2027-01-01 — Maintained provider update ([#513](https://github.com/Nijida-Studio/Daruma-Project/issues/513)).** Official [annotated tag 1.13.1](https://github.com/jeremyevans/erubi/tree/1.13.1) `9b7551df9630d4b0fdb1e52f6f9a6ec916bc531a`, commit `f1a0fb5bfb2a2604c0cf850d3c960bfc458421b6`, unsigned. All seven files in the [published gem](https://rubygems.org/gems/erubi/versions/1.13.1) match the pinned tag byte-for-byte. The upstream Rake fix is included; historical R1.10.0 patch is no longer applied. Original CI Rake task and staged/extracted RPM checks all passed separately on Minitest 5.26.2 and 6.1.0: 100 runs, 173 assertions per execution; zero failures, errors or skips. One additional library file, capture_block.rb, is explicitly owned. Main and doc have nine and three paths respectively, no overlaps, shared Ruby directory ownership or cache archives. All five digests on each candidate verified; no signatures yet. The installed 1.10.0-1 remains unchanged.
+
+**erubi-1.13.1.tar.gz**
+
+SHA-256: `451541e944eba5c25d02cca9fff2fdc5ee66bbacfb8c8c20e6384bf860579569`
+
+**erubi-1.13.1.gem**
+
+SHA-256: `a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9`
+
+**SPEC**
+
+SHA-256: `5984cf48a835cc3a6a74f43ea9b6462a8f7561e8c96c57276b9f318f9bf9b34f`
+
+#### Artifact checksums (unsigned)
+
+- **ruby-erubi-1.13.1-1.noarch.rpm**
+
+  SHA-256: `435fba7d210469aa7f545c301446093cc5482f682ea622413211193d9554a65a`
+
+- **ruby-erubi-doc-1.13.1-1.noarch.rpm**
+
+  SHA-256: `5ff520ab94c94763966cc07de748cf9368f7c1cf9439479e55a90a8f32dca6c0`
+
+- **ruby-erubi-1.13.1-1.src.rpm**
+
+  SHA-256: `96209c5a5f0e9914cca5b138579033a75a86166dcf99925a124fdb2bb4ff3196`

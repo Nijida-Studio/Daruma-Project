@@ -24,6 +24,10 @@
 
 SHA-256: `45dbd0b875c9ce670f9777a1f706170570306ba6529155fd68a2a1ff3aa0e62e`
 
+### 1.13.1 — upstream fix included
+
+The historical Patch0 is retained for 1.10.0 only. The official 1.13.1 source uses .ci.gemfile and already contains the conditional Rake constraint, so no active source patch is needed. The unchanged original tests passed on both native Minitest versions with 100 runs and 173 assertions each.
+
 ## Daruma packaging and test harness
 
 RDoc is explicitly declared in a private test Gemfile because the unchanged upstream Rakefile loads `rdoc/task`, formerly implicitly available but no longer a default gem in Ruby 4.0+. Test profiles select installed Minitest 5.26.2 and 6.1.0 and native Rake 13.4.2, RDoc 8.2.0 and Minitest global expectations 1.0.2. The source suite, staged and independently extracted gem passed unchanged. The real published metadata and library files are preserved. No cache archives, hidden/transient files or shared directory ownership; original Rakefile is kept in source RPM only, not runtime. Documentation and license paths are explicit. Additional warning/coverage targets are not part of the original CI default; their providers are not installed.
