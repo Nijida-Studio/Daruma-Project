@@ -8,7 +8,8 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 2.0.26 | 1 | Unpublished; source-only preparation, binary acceptance pending | [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397), [#430](https://github.com/Nijida-Studio/Daruma-Project/issues/430) |
+| 2.0.26 | 1 | Unpublished; source-only preparation, superseded by release 2 | [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397), [#430](https://github.com/Nijida-Studio/Daruma-Project/issues/430) |
+| 2.0.26 | 2 | Unpublished; language partition verified in staging, full build blocked | [#434](https://github.com/Nijida-Studio/Daruma-Project/issues/434), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 
 ## Source provenance
 
@@ -45,3 +46,19 @@ SHA-256 (revised SPEC): `7da832c0c3984b580ec02eb50766212574e34f2cce7d943a3dcd56a
   SHA-256: `dc7ea5581e3d351a1ff24239d4ae5dcc05e85cfe9d2e17aff952929147defe67`
 
 Five RPM6 digest checks passed; no OpenPGP signature is present. The SRPM includes both original upstream source files, the revised SPEC and staging helper. Use the revised preparation for the future acceptance build rather than the earlier same-NEVRA SRPM. No binary artifact, signing, installation, clean-guest acceptance, or public release confirmed.
+
+### 2.0.26-2
+
+**2027-01-01 — Default-language and optional-language package split ([#434](https://github.com/Nijida-Studio/Daruma-Project/issues/434)).** The main manifest explicitly owns 68 files and 17 private directories. It retains the upstream generic selector `attributes.adoc` and EN/DE/JA attributes, and English/German/Japanese READMEs (upstream names the Japanese file `README-jp.adoc`). `asciidoctor-lang` owns 34 files: 32 additional locale attribute files and the French and Simplified Chinese READMEs. It requires the exact matching main package. Shared Ruby directories are not claimed. Source gem and staging helper unchanged; the unused upstream YARD generator configuration `.yardopts` is omitted from the staged binary payload only. No cached `.gem` is included in that payload.
+
+The expanded SPEC's install and supplemental check sections succeeded in private staging. Native Ruby gem activation, manual rendering, and 38 locale-label assertions passed (three default-only, then all 35 with optional resources restored). An independent reconstruction from the actual explicit manifests passed English built-in fallback, default EN/DE/JA selection and optional French selection; all 102 staged files accounted for with no overlap. The original `rake test:all` target and dependencies remain unchanged. The ordinary `rpmbuild -ba` rejected unresolved BuildRequires (14 test gem providers) before build or test assertions; no binary artifact, signing, installation or clean-guest acceptance claimed. Exact SPEC [commit f86f66a](https://github.com/Nijida-Studio/Daruma-Project/commit/f86f66a13c3107f5fb1de0fad93b1cce58d5e038).
+
+SHA-256 (SPEC): `f97d8515b187da24222b3821ec5731bfa3b2e7991bbc8058345ff4f72bc01a24`
+
+#### Artifact checksums (unsigned source-only preparation)
+
+- **`asciidoctor-2.0.26-2.src.rpm`**
+
+  SHA-256: `2faee1cca7ab7925adf0533b3df3fb9e98481f28c442b73b8920e5f0b8502897`
+
+RPM6 verified all five header and payload digests; source RPM unsigned. Contains both pinned original source files, exact SPEC and cache-free staging helper. Use release 2 for future acceptance, which remains tracked in #397.
