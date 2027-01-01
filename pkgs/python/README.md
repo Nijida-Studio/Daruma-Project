@@ -53,12 +53,12 @@ Python（CPython）は、豊富な標準ライブラリ、仮想環境、同梱�
 
 ## Package status
 
-**English:** The installed bootstrap is 3.15.3-1 (`drm-python`, development and debug RPMs only). Daruma release 2 adopts the upstream package name and splits real optional payload; its corrected local build and all applicable original tests and extracted package audits passed. It has not been signed, installed or publicly released. The existing `../drm-python/drm-python.spec` preserves the predecessor until migration acceptance. Both describe one package identity.
+**English:** Daruma release 3.15.3-2 replaces bootstrap release 1, adopts the upstream package name and splits real optional payload. Its corrected local build, original tests and extracted package audits passed. Six non-GUI RPMs were locally signed, installed and verified on 2027-01-01. Tkinter and IDLE were not installed; public release and clean-guest acceptance remain pending. The existing `../drm-python/drm-python.spec` preserves the predecessor until migration acceptance. Both describe one package identity.
 
-**Deutsch:** Installiert ist der Bootstrap-Release 3.15.3-1 (`drm-python`, nur Haupt-, Entwicklungs- und Debug-Paket). Daruma-Release 2 übernimmt den Upstream-Paketnamen und trennt optionale Inhalte; sein korrigierter lokaler Bau, alle anwendbaren Originaltests und die Prüfung der extrahierten Pakete waren erfolgreich. Er wurde noch nicht signiert, installiert oder öffentlich veröffentlicht. `../drm-python/drm-python.spec` erhält den Vorgänger bis zur Abnahme der Migration. Beide gehören zur selben Paketidentität.
+**Deutsch:** Daruma-Release 3.15.3-2 ersetzt Bootstrap-Release 1, übernimmt den Upstream-Paketnamen und trennt optionale Inhalte. Korrigierter lokaler Bau, Originaltests und Prüfung der extrahierten Pakete waren erfolgreich. Sechs RPMs ohne GUI wurden am 2027-01-01 lokal signiert, installiert und geprüft. Tkinter und IDLE wurden nicht installiert; öffentliche Veröffentlichung und Abnahme in einer sauberen VM stehen noch aus. `../drm-python/drm-python.spec` erhält den Vorgänger bis zur Abnahme der Migration. Beide gehören zur selben Paketidentität.
 
-**日本語:** 現在インストールされているのはブートストラップ・リリース 3.15.3-1（`drm-python` のメイン、開発用、デバッグ用 RPM のみ）です。Daruma リリース 2 は上流のパッケージ名を採用し、任意のコンポーネントを分離します。修正後のローカルビルド、適用可能な上流のテスト、展開した RPM の検証はすべて成功しました。署名、インストール、一般公開はまだ行っていません。`../drm-python/drm-python.spec` は移行が確認されるまで従来の SPEC として残します。どちらも同じパッケージです。
+**日本語:** Daruma リリース 3.15.3-2 はブートストラップ・リリース 1 を置き換え、上流のパッケージ名を採用し、任意のコンポーネントを分離します。修正後のローカルビルド、上流のテスト、展開した RPM の検証はすべて成功しました。2027-01-01 に GUI を除く 6 個の RPM をローカルで署名、インストール、検証しました。Tkinter と IDLE はインストールしていません。一般公開とクリーンなゲスト環境での受け入れ試験は未完了です。`../drm-python/drm-python.spec` は移行が確認されるまで従来の SPEC として残します。どちらも同じパッケージです。
 
 ## Known errors
 
-- **2027-01-01 · [3.15.3-2](knownerrors-3.15.3-2.md)** — Historical Darwin test-environment adaptations retained; native JIT and optional GUI components have distinct acceptance scopes. Corrected pip staging and local package verification passed; clean-guest migration pending.
+- **2027-01-01 · [3.15.3-2](knownerrors-3.15.3-2.md)** — Historical Darwin test-environment adaptations retained; native JIT and optional GUI components have distinct acceptance scopes. Corrected pip staging and signed local upgrade verified; clean-guest migration pending.

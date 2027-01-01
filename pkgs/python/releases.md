@@ -9,7 +9,7 @@
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
 | 3.15.3 | 1 | Bootstrap built and installed 2026-12-29 (main, development, debug only); historical, not public. | [#171](https://github.com/Nijida-Studio/Daruma-Project/issues/171) |
-| 3.15.3 | 2 | Corrected native normal-update candidate built and verified 2027-01-01, unsigned/uninstalled, not public. | [#417](https://github.com/Nijida-Studio/Daruma-Project/issues/417) · [#418](https://github.com/Nijida-Studio/Daruma-Project/issues/418) · [#421](https://github.com/Nijida-Studio/Daruma-Project/issues/421) |
+| 3.15.3 | 2 | Corrected build and original tests passed; six non-GUI RPMs locally signed and installed 2027-01-01, not public. | [#417](https://github.com/Nijida-Studio/Daruma-Project/issues/417) · [#418](https://github.com/Nijida-Studio/Daruma-Project/issues/418) · [#421](https://github.com/Nijida-Studio/Daruma-Project/issues/421) |
 
 ## Source provenance
 
@@ -156,3 +156,33 @@ Complete manifest review: main 9,795 entries (6,180 legitimate bytecode/cache pa
 - **`python-3.15.3-2.src.rpm`**
 
   SHA-256: `82ef42398e6c0d91dac622ae11515ddd2971da9e678c950daf51ab33d0cccce8`
+
+#### Local installation (2027-01-01)
+
+The six corrected non-GUI binary RPMs were signed with the existing local Daruma build key, verified against the trusted RPM keyring, and installed after a successful ordinary upgrade transaction test. The inventory diff contains only three obsolete bootstrap `drm-python` packages removed and the six new RPMs added. All `rpm -V` and RPM database checks passed; `drm-python`, `drm-python-devel`, `drm-python-debug` and `python3` compatibility capabilities resolve to the new packages. Tkinter and IDLE remain unsigned/uninstalled optional candidates. The existing independent prefix and Python 3.15.3 JIT are preserved. Actual installed pip 26.3, both pip launchers and module ownership, core imports and SQLite check passed. Native C extension, dynamic and archive-by-path static embedding consumers passed. Installed dylib/dSYM UUID `BB83E55B-BB16-3BAA-8006-C52377FC4A6A` matched; LLDB listed the installed `Python/pylifecycle.c` source at `Py_Initialize`, without source mapping or process launch. No public release or clean-guest acceptance.
+
+#### Artifact checksums (locally signed binary RPMs)
+
+- **`python-3.15.3-2.aarch64.rpm`**
+
+  SHA-256: `6a1c1d96538f4b0c43d7b24b1692986b200f323c3792acb1c5634128e35279e2`
+
+- **`python-debug-3.15.3-2.aarch64.rpm`**
+
+  SHA-256: `7b9939cddbebc95659562024d3fe3c88f1191328b38b55603cba179adc47c7e1`
+
+- **`python-debugsrc-3.15.3-2.aarch64.rpm`**
+
+  SHA-256: `6fa48c0e45c7b067d0bb508c025ae19ebf0aef5136db7a4e1be0c732136c7a8d`
+
+- **`python-devel-3.15.3-2.aarch64.rpm`**
+
+  SHA-256: `22dface8ebeac9b16e38656ec0b1f9418f157751ee1915d54d10c0623989f344`
+
+- **`python-doc-3.15.3-2.aarch64.rpm`**
+
+  SHA-256: `7dd8e3bf88d8907c6c7baeac69ed20ffa1c648225a67f33679d0fb58a2db4a4a`
+
+- **`python-static-devel-3.15.3-2.aarch64.rpm`**
+
+  SHA-256: `595cc56a905e65e0b400232e1ca3e5dc9bd785c3e383f12fe69c8d6316bf0b24`
