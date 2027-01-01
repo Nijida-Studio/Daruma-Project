@@ -56,12 +56,12 @@ gem list
 
 ## Package status
 
-**English:** The corrected 4.1.0-2 normal native build and extracted RPM verification passed. Six binary RPMs and an SRPM were built, not yet signed or installed. Historical 4.1.0-1 remains installed; clean-guest acceptance and publication are pending.
+**English:** The corrected 4.1.0-2 normal native build and extracted RPM verification passed. Six binary RPMs were locally signed, installed and verified on 2027-01-01, replacing historical 4.1.0-1. Clean-guest acceptance and publication are pending.
 
-**Deutsch:** Der korrigierte native Normalbau 4.1.0-2 und die Prüfung der extrahierten RPMs waren erfolgreich. Sechs Binär-RPMs plus SRPM wurden gebaut, noch nicht signiert oder installiert. Das historische 4.1.0-1 bleibt installiert; VM-Abnahme und Veröffentlichung sind offen.
+**Deutsch:** Der korrigierte native Normalbau 4.1.0-2 und die Prüfung der extrahierten RPMs waren erfolgreich. Sechs Binär-RPMs wurden am 2027-01-01 lokal signiert, installiert und geprüft; sie ersetzen den historischen Release 4.1.0-1. VM-Abnahme und Veröffentlichung sind offen.
 
-**日本語:** 修正済み 4.1.0-2 の通常ネイティブビルドと抽出 RPM の検証は成功しました。6 個のバイナリ RPM と SRPM を作成しましたが、署名・インストールは未実施です。従来の 4.1.0-1 はインストール済みで、クリーン VM の受入れと公開は未確認です。
+**日本語:** 修正済み 4.1.0-2 の通常ネイティブビルドと抽出 RPM の検証は成功しました。2027-01-01 に 6 個のバイナリ RPM をローカルで署名、インストール、検証し、従来の 4.1.0-1 を置き換えました。クリーン VM の受入れと公開は未確認です。
 
 ## Known errors
 
-- **2027-01-01 · [4.1.0-2](knownerrors-4.1.0-2.md)** — Initial candidate rejected for inherited embedding metadata defect; corrected build and private audit passed.
+- **2027-01-01 · [4.1.0-2](knownerrors-4.1.0-2.md)** — Initial candidate rejected for inherited embedding metadata defect; corrected build, private audit and signed local upgrade passed.

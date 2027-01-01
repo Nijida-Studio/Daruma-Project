@@ -9,7 +9,7 @@
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
 | 4.1.0 | 1 | Historical bootstrap, locally installed | [#158](https://github.com/Nijida-Studio/Daruma-Project/issues/158) |
-| 4.1.0 | 2 | Initial rejected; corrected native build/audit passed, unsigned | [#440](https://github.com/Nijida-Studio/Daruma-Project/issues/440) |
+| 4.1.0 | 2 | Initial rejected; corrected native build/audit passed, locally signed and installed 2027-01-01, unpublished | [#440](https://github.com/Nijida-Studio/Daruma-Project/issues/440) |
 
 ## Source provenance
 
@@ -116,3 +116,33 @@ Payload manifest entries: ruby 3625, ruby-debug 932, ruby-debugsrc 1932, ruby-de
 - **`ruby-4.1.0-2.src.rpm`**
 
   SHA-256: `14c4073b3ac3f049fdfb4d1bd72f9b4ef799b2f8ef0cd6dc68c11029d08cb21f`
+
+#### Local installation (2027-01-01)
+
+All six exact corrected binary RPMs were signed with the existing local Daruma build key, verified against the trusted RPM keyring and installed after a successful ordinary upgrade transaction test. Only three predecessor `drm-ruby` RPMs were replaced by six new packages. All package verification and RPM database integrity checks passed; old main/devel/debug capabilities resolve to the new packages. Actual installed Ruby 4.1.0, RubyGems/Bundler 4.1.4, JSON/logger/BigDecimal/OpenSSL/Psych and both JITs passed native smoke checks. There are 82 gemspecs; Ruby owns common RubyGems cache/gems/specifications directories and no cached `.gem` files are installed. Raw installed `ruby-4.1` and `ruby-static-4.1` pkgconf flags compiled and ran native C consumers; static consumer has no libruby dylib linkage. Installed dylib/dSYM UUID `2C1EBF9C-4D46-3E2B-9CC1-8B0B261EEA41` matches; LLDB listed the installed `eval.c` at `ruby_init` without source mapping or process launch. Clean-guest acceptance and public release remain pending.
+
+#### Artifact checksums (locally signed binary RPMs)
+
+- **`ruby-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `aeba75d24627eb72c52fe3bee9123ae99767fcddcd2fac5b653edc51d806317c`
+
+- **`ruby-debug-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `d07ea81a90fa96db0c631b2cdbdf970e6c18a17109b77c3f31d846c9fddebd3e`
+
+- **`ruby-debugsrc-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `c0a88a86a1e3b2d1e6fa922488a713eef0c1596e7e918c2173a1bdc554714f84`
+
+- **`ruby-devel-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `de1d83ad3f5f73104a91fa2eb655f8869aa20a315d98a7b19b0d8fcae5f57e86`
+
+- **`ruby-doc-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `9a135f62f22b673d0dc7447bddb725613852f6c77518b32bb0e98db9d45b9b5c`
+
+- **`ruby-static-devel-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `f448251171667262a8a9fa384e237b1874fbcad4c2400b23aea845024f778e3f`

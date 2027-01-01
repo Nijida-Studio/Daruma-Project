@@ -24,7 +24,7 @@ Historical harness accommodations for Directory Services HOME and UTF-8 filesyst
 
 ### Local migration
 
-Corrected six binary RPMs and SRPM passed digest and private extraction verification. Historical 4.1.0-1 remains installed; no signing or package transaction performed by this work.
+Corrected six binary RPMs and SRPM passed digest and private extraction verification. The six matching binary RPMs were subsequently signed and installed after normal transaction test. Only the three predecessor RPMs were removed. All package and database checks, actual Ruby/RubyGems/Bundler, both JITs, cache directory ownership and native consumers using raw shared and static pkgconf flags passed.
 
 ### Clean-guest acceptance
 
@@ -32,4 +32,4 @@ Pending; independent VM acceptance and complete self-hosted rebuild are separate
 
 ### Other limitations
 
-Package-only LLDB core and native bundled BigDecimal source listing worked for corrected candidate using explicit source-map. Ruby JIT DWARF compilation units map to the packaged Ruby source hierarchy; Rust toolchain standard-library and its cargo dependency source locations are external-provider responsibilities. Full clean-guest installed-path debugging is not yet demonstrated.
+Package-only LLDB core and native bundled BigDecimal source listing worked for corrected candidate using explicit source-map. Ruby JIT DWARF compilation units map to the packaged Ruby source hierarchy; Rust toolchain standard-library and its cargo dependency source locations are external-provider responsibilities. Installed-path core debugging passed locally without a source map: the dylib and dSYM UUID match and LLDB listed the installed eval.c at ruby_init without process launch. Clean-guest installed-path debugging is not yet demonstrated.
