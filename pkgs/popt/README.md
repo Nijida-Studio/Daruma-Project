@@ -1,8 +1,8 @@
 # Popt · コマンドラインオプション解析ライブラリ
 
-[English](#english) · [Deutsch](#deutsch) · [日本語](#日本語)
+[English](#english) · [Deutsch](#deutsch) · [日本語](#日本語) · [Package status / Paketstatus / パッケージの状態](#package-status) · [Catalog records / Katalogeinträge / カタログ情報](#catalog-records)
 
-Package identity: `popt` · [Epic #401](https://github.com/Nijida-Studio/Daruma-Project/issues/401) · Stage 6 [Item #402](https://github.com/Nijida-Studio/Daruma-Project/issues/402) · [Task #403](https://github.com/Nijida-Studio/Daruma-Project/issues/403)
+[Work task #409](https://github.com/Nijida-Studio/Daruma-Project/issues/409)
 
 ## English
 
@@ -22,7 +22,7 @@ Popt is an MIT-licensed C library for command-line option parsing. It is not a s
 
 **Migration:** candidate runtime provides `drm-popt = 1.19-5` and obsoletes `drm-popt < 1.19-5`; `pkgconfig(popt)` belongs to `popt-devel`. When moving from installed 1.19-4, include runtime+devel and optionally new documentation/localization/debug/static packages. The old monolithic RPM's installed paths must not be co-owned by two packages. Candidate file lists and capability closure are checked; a real signed isolated upgrade and clean guest rebuild remain pending. Do not install the candidate on the live bootstrap or publish without maintainer approval.
 
-See [releases](releases.md), [patches](patches.md), and [known limitations for 1.19-5](knownerrors-1.19-5.md). Historical bootstrap work: #98, #104, #15. Source release and version metadata stay together in this package directory.
+See [releases](releases.md), [patches](patches.md), and [known limitations for 1.19-5](knownerrors-1.19-5.md). Historical bootstrap work: [#98](https://github.com/Nijida-Studio/Daruma-Project/issues/98), [#104](https://github.com/Nijida-Studio/Daruma-Project/issues/104), [#15](https://github.com/Nijida-Studio/Daruma-Project/issues/15). Source release and version metadata stay together in this package directory.
 
 ## Deutsch
 
@@ -42,7 +42,7 @@ Popt ist eine C-Bibliothek unter der MIT-Lizenz zur Verarbeitung von Kommandozei
 
 **Migration:** der Kandidat bietet `drm-popt = 1.19-5` und ersetzt über `Obsoletes` ältere `drm-popt`-Pakete; `pkgconfig(popt)` liegt in `popt-devel`. Bei der Umstellung von 1.19-4 Laufzeit und Devel gemeinsam vorsehen, weitere Teilpakete optional. Keine doppelte Eigentümerschaft an alten monolithischen Dateien. Metadaten und Dateilisten sind geprüft; echte signierte Transaktion und Neubau im sauberen Gast stehen noch aus. Ohne Freigabe weder auf dem laufenden Bootstrap installieren noch veröffentlichen.
 
-Siehe [Release-Historie](releases.md), [Patches](patches.md) und [bekannte Einschränkungen 1.19-5](knownerrors-1.19-5.md). Frühere Bootstrap-Aufgaben: #98, #104, #15. Die Upstream-Versionen und Releases gehören dauerhaft zu dieser Paketidentität.
+Siehe [Release-Historie](releases.md), [Patches](patches.md) und [bekannte Einschränkungen 1.19-5](knownerrors-1.19-5.md). Frühere Bootstrap-Aufgaben: [#98](https://github.com/Nijida-Studio/Daruma-Project/issues/98), [#104](https://github.com/Nijida-Studio/Daruma-Project/issues/104), [#15](https://github.com/Nijida-Studio/Daruma-Project/issues/15). Die Upstream-Versionen und Releases gehören dauerhaft zu dieser Paketidentität.
 
 ## 日本語
 
@@ -62,4 +62,28 @@ Popt はコマンドラインオプションを解析する MIT ライセンス�
 
 **移行：** 候補版の実行時パッケージは `drm-popt = 1.19-5` を提供し、`Obsoletes` で古い `drm-popt` を置き換えます。`pkgconfig(popt)` は `popt-devel` に含まれます。1.19-4 からの移行時は両方を導入対象とし、その他は任意です。ファイルの二重所有を防止します。メタデータとファイル一覧は検証済みですが、署名済み RPM によるクリーンなゲストでの実際の更新と再ビルドは未実施です。管理者の承認なしにインストールや公開を行いません。
 
-[リリース履歴](releases.md)、[パッチ](patches.md)、[1.19-5 の既知の制限事項](knownerrors-1.19-5.md)。従来のブートストラップ作業：#98、#104、#15。
+[リリース履歴](releases.md)、[パッチ](patches.md)、[1.19-5 の既知の制限事項](knownerrors-1.19-5.md)。従来のブートストラップ作業：[#98](https://github.com/Nijida-Studio/Daruma-Project/issues/98)、[#104](https://github.com/Nijida-Studio/Daruma-Project/issues/104)、[#15](https://github.com/Nijida-Studio/Daruma-Project/issues/15)。
+
+## Package status
+
+| Field | Value |
+| --- | --- |
+| Upstream version / Daruma release | 1.19 / 5 |
+| Local candidate | Built and tested; seven unsigned RPMs, one SRPM; not installed |
+| Installed bootstrap | `drm-popt` 1.19-4 |
+| Public release | Not published; clean-guest upgrade and rebuild pending |
+| Parallel versions | Ordinary package updates; no separate multiversion layout |
+| Source patches | Two Daruma-maintained upstream-bug candidates; see [patches.md](patches.md) |
+
+## Catalog records
+
+| Record | Work |
+| --- | --- |
+| Package Epic | [#401](https://github.com/Nijida-Studio/Daruma-Project/issues/401) |
+| Stage 6 Documentation Item | [#402](https://github.com/Nijida-Studio/Daruma-Project/issues/402) |
+| [SPEC](popt.spec), patch inputs and debug helper | [#403](https://github.com/Nijida-Studio/Daruma-Project/issues/403) |
+| [Package description](README.md) | [#409](https://github.com/Nijida-Studio/Daruma-Project/issues/409) |
+| [Environment roles](environment.md) | [#410](https://github.com/Nijida-Studio/Daruma-Project/issues/410) |
+| [Release history](releases.md) | [#411](https://github.com/Nijida-Studio/Daruma-Project/issues/411) |
+| [Patch descriptions](patches.md) | [#412](https://github.com/Nijida-Studio/Daruma-Project/issues/412) |
+| [Known errors / acceptance limits](knownerrors-1.19-5.md) | [#413](https://github.com/Nijida-Studio/Daruma-Project/issues/413) |

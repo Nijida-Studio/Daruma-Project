@@ -1,5 +1,7 @@
 # Popt 1.19-5 candidate — known errors and acceptance limits
 
+[Work task #413](https://github.com/Nijida-Studio/Daruma-Project/issues/413)
+
 2027-01-01. No unexpected original test failures: unchanged `make -j1 check` ran testit.sh, **1 PASS, 0 SKIP, 0 FAIL, 0 XFAIL/XPASS/ERROR** in ordinary DBS. The exact native pkg-config shared and static-archive consumers passed. Supplemental extracted native `poptStrerror(POPT_ERROR_BADOPT)` returned `Unbekannte Option` (de_DE UTF-8), `不明なオプション` (ja_JP UTF-8) and `unknown option` (C). All 36 installed-candidate gettext catalogs readable. No test waiver. Patched former metadata defects are recorded in [patches.md](patches.md).
 
 | Category/status | Technical limit / next verification |

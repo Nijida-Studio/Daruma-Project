@@ -1,8 +1,12 @@
 # Daruma — a Nijida Studio project
 # Copyright (c) 2027 Nijida Studio
 # SPDX-License-Identifier: Apache-2.0
-# ODTS #401 package collection / #402 Stage 6 / #403 pilot
-# Previous bootstrap tasks: #98, #104, #15. Preserve drm-popt 1.19-4 history.
+# Package Epic: https://github.com/Nijida-Studio/Daruma-Project/issues/401
+# Stage 6 catalog Item: https://github.com/Nijida-Studio/Daruma-Project/issues/402
+# SPEC and build Work task: https://github.com/Nijida-Studio/Daruma-Project/issues/403
+# Patch documentation: https://github.com/Nijida-Studio/Daruma-Project/issues/412
+# Previous bootstrap: https://github.com/Nijida-Studio/Daruma-Project/issues/98 https://github.com/Nijida-Studio/Daruma-Project/issues/104 https://github.com/Nijida-Studio/Daruma-Project/issues/15
+# Preserve drm-popt 1.19-4 history.
 Name:           popt
 Version:        1.19
 Release:        5
