@@ -16,4 +16,8 @@ Daruma's standard languages are English, German and Japanese. Include the availa
 
 Partition generated language manifests into exact disjoint file lists, check that they cover the intended upstream language resources and retain shared-directory ownership with the appropriate provider. Verify default-language use with only the default package installed and optional languages with `-lang`. Apply this policy progressively when migrating packages or rebuilding an existing catalogued SPEC, not to an active build.
 
+## Ruby gem naming
+
+Use `ruby-<gem-name>` for source RPMs that package an upstream Ruby gem, consistent with Daruma's `python-<module-name>` convention. Preserve the upstream gem name, command names and `rubygem(<gem-name>)` capability. A command-line gem may additionally provide its conventional unprefixed program capability for dependencies and migration. Language and other meaningful RPM subpackages inherit the canonical Ruby package name. Keep one package Epic and catalog history when migrating a former name; do not create a duplicate independent package identity.
+
 See the [package documentation standard](package-documentation.md) for catalog conventions.
