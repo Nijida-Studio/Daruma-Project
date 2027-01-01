@@ -29,7 +29,7 @@ Popt is a small C library for processing command-line options. It supports short
 pkg-config --cflags --libs popt
 ```
 
-The runtime RPM includes the shared library and license. Optional `popt-devel`, `popt-static-devel`, `popt-debug`, `popt-debugsrc`, `popt-doc` and `popt-lang` packages provide development files, the static Popt archive, matching Mach-O symbols and source, documentation and 36 translation catalogs. The static Popt archive can be linked with the existing dynamic iconv/intl providers; a wholly static dependency closure is not available. Release 5 adopts the upstream package name, splits the payload and corrects pkg-config metadata.
+The runtime RPM includes the shared library, license and default Daruma languages: English (upstream source-language fallback), German and Japanese. Optional `popt-devel`, `popt-static-devel`, `popt-debug`, `popt-debugsrc`, `popt-doc` and `popt-lang` packages provide development files, the static Popt archive, matching Mach-O symbols and source, documentation and 34 additional translation catalogs. The static Popt archive can be linked with the existing dynamic iconv/intl providers; a wholly static dependency closure is not available. Release 5 adopts the upstream package name, splits the payload and corrects pkg-config metadata.
 
 ## Deutsch
 
@@ -39,7 +39,7 @@ Popt ist eine kleine C-Bibliothek zur Verarbeitung von Kommandozeilenoptionen. S
 pkg-config --cflags --libs popt
 ```
 
-Das Hauptpaket enthält die dynamische Bibliothek samt Lizenz. Die optionalen Pakete `popt-devel`, `popt-static-devel`, `popt-debug`, `popt-debugsrc`, `popt-doc` und `popt-lang` enthalten Entwicklungsdateien, das statische Popt-Archiv, passende Mach-O-Debugsymbole und Quellen, Dokumentation und 36 Sprachkataloge. Das statische Popt-Archiv lässt sich mit den vorhandenen dynamischen iconv-/intl-Bibliotheken linken; eine vollständig statische Abhängigkeitskette ist nicht verfügbar. Release 5 übernimmt den Upstream-Paketnamen, trennt die Teilpakete und korrigiert die pkg-config-Metadaten.
+Das Hauptpaket enthält die dynamische Bibliothek, Lizenz und die Daruma-Standardsprachen: Englisch (Upstream-Quelltexte als Rückfall), Deutsch und Japanisch. Die optionalen Pakete `popt-devel`, `popt-static-devel`, `popt-debug`, `popt-debugsrc`, `popt-doc` und `popt-lang` enthalten Entwicklungsdateien, das statische Popt-Archiv, passende Mach-O-Debugsymbole und Quellen, Dokumentation und 34 weitere Sprachkataloge. Das statische Popt-Archiv lässt sich mit den vorhandenen dynamischen iconv-/intl-Bibliotheken linken; eine vollständig statische Abhängigkeitskette ist nicht verfügbar. Release 5 übernimmt den Upstream-Paketnamen, trennt die Teilpakete und korrigiert die pkg-config-Metadaten.
 
 ## 日本語
 
@@ -49,16 +49,17 @@ Popt はコマンドラインオプションを解析する小さな C ライブ
 pkg-config --cflags --libs popt
 ```
 
-メインパッケージには共有ライブラリとライセンスが含まれます。任意の `popt-devel`、`popt-static-devel`、`popt-debug`、`popt-debugsrc`、`popt-doc`、`popt-lang` には開発用ファイル、Popt の静的アーカイブ、対応する Mach-O デバッグシンボルとソース、ドキュメント、36 個の翻訳カタログが含まれます。Popt の静的アーカイブは既存の動的 iconv/intl ライブラリとリンクできますが、依存関係を含む完全な静的リンクには対応していません。Daruma リリース 5 では上流のパッケージ名を採用し、サブパッケージの分割と pkg-config のメタデータの修正を行いました。
+メインパッケージには共有ライブラリ、ライセンス、Daruma の標準言語（英語は upstream の原文によるフォールバック、ドイツ語、日本語）が含まれます。任意の `popt-devel`、`popt-static-devel`、`popt-debug`、`popt-debugsrc`、`popt-doc`、`popt-lang` には開発用ファイル、Popt の静的アーカイブ、対応する Mach-O デバッグシンボルとソース、ドキュメント、その他の 34 個の翻訳カタログが含まれます。Popt の静的アーカイブは既存の動的 iconv/intl ライブラリとリンクできますが、依存関係を含む完全な静的リンクには対応していません。Daruma リリース 5 では上流のパッケージ名を採用し、サブパッケージの分割と pkg-config のメタデータの修正を行いました。
 
 ## Package status
 
-**English:** Version 1.19, Daruma release 5, was built, tested, signed with the local build key and installed successfully as seven RPMs. It has not been publicly released. The existing `../drm-popt/drm-popt.spec` is the historical bootstrap release 4, superseded locally and retained until clean-guest migration is accepted. Both refer to one package identity.
+**English:** Version 1.19, Daruma release 5, was built, tested, signed with the local build key and installed successfully as seven RPMs. It has not been publicly released. The existing `../drm-popt/drm-popt.spec` is the historical bootstrap release 4, superseded locally and retained until clean-guest migration is accepted. Both refer to one package identity. Release 6 was rebuilt and verified locally with German and Japanese in its main RPM; signing, installation and clean-guest acceptance remain pending.
 
-**Deutsch:** Version 1.19, Daruma-Release 5, wurde gebaut, getestet, mit dem lokalen Build-Schlüssel signiert und erfolgreich als sieben RPMs installiert. Eine öffentliche Veröffentlichung ist noch nicht erfolgt. Der bisherige SPEC `../drm-popt/drm-popt.spec` beschreibt den lokal abgelösten Bootstrap-Release 4 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität.
+**Deutsch:** Version 1.19, Daruma-Release 5, wurde gebaut, getestet, mit dem lokalen Build-Schlüssel signiert und erfolgreich als sieben RPMs installiert. Eine öffentliche Veröffentlichung ist noch nicht erfolgt. Der bisherige SPEC `../drm-popt/drm-popt.spec` beschreibt den lokal abgelösten Bootstrap-Release 4 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität. Release 6 wurde mit Deutsch und Japanisch im Hauptpaket lokal gebaut und geprüft; Signatur, Installation und Abnahme in einer sauberen VM stehen noch aus.
 
-**日本語:** バージョン 1.19、Daruma リリース 5 はビルド、テスト、ローカルビルド鍵による署名、7 個の RPM のインストールが完了しています。一般公開はまだ行っていません。`../drm-popt/drm-popt.spec` はローカルで置き換えられたブートストラップ・リリース 4 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。
+**日本語:** バージョン 1.19、Daruma リリース 5 はビルド、テスト、ローカルビルド鍵による署名、7 個の RPM のインストールが完了しています。一般公開はまだ行っていません。`../drm-popt/drm-popt.spec` はローカルで置き換えられたブートストラップ・リリース 4 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。リリース 6 はメイン RPM にドイツ語と日本語を収録してローカルでビルド・検証済みです。署名、インストール、クリーンなゲスト環境での受け入れ試験は未完了です。
 
 ## Known errors
 
 - **2027-01-01 · [1.19-5](knownerrors-1.19-5.md)** — Two corrected pkg-config metadata defects; no unresolved runtime bug established. Local migration verified; clean-guest acceptance pending.
+- **2027-01-01 · [1.19-6](knownerrors-1.19-6.md)** — Default-language partition verified; local upgrade and clean-guest acceptance pending.

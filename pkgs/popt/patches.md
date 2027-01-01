@@ -47,3 +47,7 @@ The Darwin debug split helper `daruma-popt-debug.sh` is Daruma-owned packaging i
 SHA-256: `d1c367fe2ac378e8c516628078e9c6336d8cd4b9c59bd8df26e76124cbebee28`
 
 The two patches are integrated in the [SPEC](popt.spec) under [#403](https://github.com/Nijida-Studio/Daruma-Project/issues/403). Re-evaluate applicability against later upstream versions and retain the history when a patch is superseded.
+
+### Default-language packaging (release 6)
+
+The [SPEC](popt.spec) partitions the upstream `%find_lang` output by locale path while preserving language annotations. The first recipe attempt exposed a Darwin awk syntax incompatibility, corrected by splitting path components rather than matching escaped slashes in a regular-expression character class. The exact manifest equality, count, duplicate-path and DE/JA checks remain strict. No upstream source patch or catalog change; all 36 message files are byte-identical to release 5. English uses the upstream source-string fallback. The build, original tests and extracted main-only DE/JA/C/en_US diagnostic consumers pass. See [release 6](releases.md#119-6) and [#432](https://github.com/Nijida-Studio/Daruma-Project/issues/432).

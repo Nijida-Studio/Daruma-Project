@@ -13,6 +13,7 @@
 | 1.19 | 3 | Bootstrap history | Historical bootstrap work (see below) |
 | 1.19 | 4 | Built, tested and installed locally | Historical bootstrap work (see below) |
 | 1.19 | 5 | Built, tested, locally signed and installed 2027-01-01; unpublished | [#403](https://github.com/Nijida-Studio/Daruma-Project/issues/403) |
+| 1.19 | 6 | Built and tested locally; signing/installation pending; unpublished | [#432](https://github.com/Nijida-Studio/Daruma-Project/issues/432) |
 
 ## Source provenance
 
@@ -169,3 +170,48 @@ After the Node RPM build exited, all seven matching rebuilt binary RPMs were sig
 - **`popt-static-devel-1.19-5.aarch64.rpm`**
 
   SHA-256: `a24b55b16ca7ecff8d3648532fd0d6e3d2336eecde6332e745dbe44e9cb75bea`
+
+
+### 1.19-6
+
+**2027-01-01 — Default Daruma languages** ([Item #431](https://github.com/Nijida-Studio/Daruma-Project/issues/431), [Work #432](https://github.com/Nijida-Studio/Daruma-Project/issues/432)). Keep English (source-language fallback), German and Japanese in the main RPM; upstream Popt 1.19 has no separate English catalog. Partition the original `%find_lang` manifest into exactly two default and 34 optional catalogs, retaining the original locale metadata and without owning shared locale directories. All 36 installed release-5 catalog paths are represented and byte-identical to the rebuilt payload. The initial local packaging attempt exposed a Darwin awk regular-expression syntax error; the corrected recipe uses slash-separated path components and the same exact membership checks. Upstream source, both patches, debug helper, original `testit.sh`, and native consumers remain unchanged.
+
+Final exact canonical recipe [commit 3c779ce](https://github.com/Nijida-Studio/Daruma-Project/commit/3c779ceab5e75c23938c0dbb13f97b95bf8f3f26).
+
+SHA-256 (SPEC): `c7509251809a69c52fa4320520a429674b8aa2202972446b9f9fc1cd34793f37`
+
+Ordinary single-job DBS build exit 0. Original tests: 1 PASS, 0 SKIP/FAIL/XFAIL/XPASS/ERROR. Main-only extracted payload supplied DE and JA and native Popt diagnostic fallback in C and en_US; all 36 catalogs decoded successfully. Shared and actual archive-by-path static consumers passed with raw pkg-config private dependency flags. Seven nonempty binary RPMs and SRPM passed five digest checks each. Native ARM64 shared-library/dSYM UUID `16AF56FC-903F-3513-96D6-2D0D7984DA40` matched; LLDB listed exact extracted debugsrc file and line using a staging source map. Release 5 remains installed at build/audit time; release 6 is unsigned/uninstalled, clean-guest acceptance and public release pending.
+
+#### Artifact checksums (unsigned canonical build)
+
+- **`popt-1.19-6.aarch64.rpm`**
+
+  SHA-256: `6bd1b2ccf9d9234f2aa407c5ea602a927469b04430201bb892eb7c413a3d538a`
+
+- **`popt-debug-1.19-6.aarch64.rpm`**
+
+  SHA-256: `74ad98fafa27a6956c3dd4fca5698871f30af0644f546a1b11f58b7db9e5d9fd`
+
+- **`popt-debugsrc-1.19-6.aarch64.rpm`**
+
+  SHA-256: `21e7bfad83371e1b10862b1cf059aa6e47d51ca2cabaf69f1c8751fba350b61a`
+
+- **`popt-devel-1.19-6.aarch64.rpm`**
+
+  SHA-256: `fae873a7346467a867d4fc8afbe4c55e4e9693df77a9325fb2b1d31256813c1a`
+
+- **`popt-doc-1.19-6.aarch64.rpm`**
+
+  SHA-256: `6ca1ff37f32c583be27abd9bffeefdbc16280de0f44af02a699a55d1d01bed6e`
+
+- **`popt-lang-1.19-6.aarch64.rpm`**
+
+  SHA-256: `5a9644d4404c4be4d0aaf8eb8a74607f3a024c5cae7a7cbe35f73f7b4a62d4ad`
+
+- **`popt-static-devel-1.19-6.aarch64.rpm`**
+
+  SHA-256: `537853e51d597a6be3c0e95718f88e5b4b5d70bbe7d5709f0c43cd8697ba310e`
+
+- **`popt-1.19-6.src.rpm`**
+
+  SHA-256: `945a75ba858e0e75384544e18d1cacc15124a2a33364f096476a50d71779fe78`
