@@ -81,6 +81,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 - [ruby-builder](ruby-builder/README.md) — Ruby XML markup and event builder library. · Libraries
 - [ruby-erubi](ruby-erubi/README.md) — ERB-compatible Ruby template engine. · Libraries
 - [ruby-hoe](ruby-hoe/README.md) — Ruby project build, test and packaging helper. · Development
+- [ruby-memoist3](ruby-memoist3/README.md) — Ruby method memoization library. · Libraries
 - [ruby-mini_mime](ruby-mini_mime/README.md) — Minimal MIME type lookup library. · Libraries
 - [ruby-minitest](ruby-minitest/README.md) — Ruby testing framework and Minitest 5 compatibility. · Development
 - [ruby-minitest-global_expectations](ruby-minitest-global_expectations/README.md) — Global expectation methods for Minitest. · Development
