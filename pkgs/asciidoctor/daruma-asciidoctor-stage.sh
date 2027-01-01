@@ -22,7 +22,12 @@ install -d "$root$gemdir" "$root$bindir" "$root$mandir/man1" "$root$licensedir/a
 GEM_HOME="$root$gemdir" GEM_PATH="$root$gemdir" "$ruby" "$gem" install --local --no-document --no-user-install --install-dir "$root$gemdir" --bindir "$root$bindir" "$gemfile"
 gemroot="$root$gemdir/gems/asciidoctor-$version"
 test -f "$root$gemdir/specifications/asciidoctor-$version.gemspec"
-test -f "$root$gemdir/cache/asciidoctor-$version.gem"
+# The authenticated original gem remains Source1 in the SRPM.
+# Remove only this redundant cached installer from the staged binary payload.
+cache="$root$gemdir/cache/asciidoctor-$version.gem"
+test -f "$cache"
+/bin/rm -- "$cache"
+test ! -e "$cache"
 test -x "$root$bindir/asciidoctor"
 install -m 0644 "$gemroot/LICENSE" "$root$licensedir/asciidoctor/LICENSE"
 install -m 0644 "$gemroot/man/asciidoctor.1" "$root$mandir/man1/asciidoctor.1"

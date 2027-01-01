@@ -1,7 +1,20 @@
+# SPEC file for asciidoctor
 # Daruma — a Nijida Studio project
 # Copyright (c) 2027 Nijida Studio
 # SPDX-License-Identifier: Apache-2.0
-# ODTS Task #397: https://github.com/Nijida-Studio/Daruma-Project/issues/397
+# Website: https://daruma.nijida.de/
+# Contact: projects@nijida.de
+#
+# -----------------------------------------------------------------------------
+# ODTS Project Information:
+# ODTS Package Epic: #424
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/424
+# ODTS Item: #425
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/425
+# ODTS Task: #430
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/430
+# ODTS Native build/test acceptance: #397
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/397
 %global ruby /opt/daruma.opt/ruby/bin/ruby
 %global ruby_gem /opt/daruma.opt/ruby/bin/gem
 %global gemdir /opt/daruma.opt/ruby/lib/ruby/gems/4.1.0
@@ -123,6 +136,5 @@ export BUNDLE_GEMFILE="$PWD/Gemfile.daruma-tests" BUNDLE_WITHOUT=coverage:docs S
 %{_bindir}/asciidoctor
 %{gemdir}/gems/asciidoctor-%{version}/
 %{gemdir}/specifications/asciidoctor-%{version}.gemspec
-%{gemdir}/cache/asciidoctor-%{version}.gem
 %{_mandir}/man1/asciidoctor.1*
 %license %{_defaultlicensedir}/asciidoctor/LICENSE
