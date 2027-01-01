@@ -81,7 +81,7 @@ Use this exact section order and common navigation markup. Substitute real value
 **日本語:** <Equivalent status.>
 ```
 
-All languages convey the same facts. Provide a short practical example where helpful. Do not invent a CLI for a library. Put detailed history, provenance, known issues and patch rationale in the linked records, not three times in the README. No repeated menu at the bottom. The stable section anchors and stacked multilingual link labels are deliberate.
+The README is the durable, version-independent package description. Update it only as necessary to reflect real changes in purpose, features, package identity or verified current status; prefer concise additions over rewriting stable content. Keep detailed release-by-release changes in releases.md. All languages convey the same facts. Provide a short practical example where helpful. Do not invent a CLI for a library. Put detailed history, provenance, known issues and patch rationale in the linked records, not three times in the README. No repeated menu at the bottom. The stable section anchors and stacked multilingual link labels are deliberate.
 
 All three linked Markdown document types begin with the same right-aligned return link to the package README, followed by their standard title and Work Task link.
 
@@ -197,7 +197,7 @@ Use the following order:
 <Only applicable platform, packaging, diagnostics and provider limits.>
 ```
 
-Use stable defect IDs and links. If no defects are established, say so explicitly under Known errors; link corrected source defects in patches instead of inventing new defects. Outstanding acceptance is not a runtime bug. Keep the distinction between actual failure, platform limitation, and unperformed verification.
+Use stable defect IDs and links. If no defects are established, say so explicitly under Known errors; link corrected source defects in patches instead of inventing new defects. Outstanding acceptance is not a runtime bug. Keep the distinction between actual failure, platform limitation, and unperformed verification. On the future generated package web page, render the version-specific known-error records as one chronological, release-labelled log list at the very bottom, beneath the primary package overview and other information. Preserve historical entries and stable error IDs; make the log directly reachable from the page navigation.
 
 ## SPEC consistency
 
