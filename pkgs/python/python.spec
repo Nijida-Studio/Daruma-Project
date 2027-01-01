@@ -167,7 +167,29 @@ export PATH="%{llvm}/bin:%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" LC_ALL=C
 export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export HOME="$PWD/daruma-test-home" TMPDIR="$PWD/daruma-test-tmp"
 cd final-build
-%{__make} install DESTDIR="%{buildroot}"
+# The installed predecessor can satisfy pip's normal requirement probe even
+# when DESTDIR lacks pip. Use the same upstream ensurepip bundled-wheel flow
+# with explicit ignore-installed staging; never uninstall or reuse host pip.
+%{__make} install DESTDIR="%{buildroot}" ENSUREPIP=no
+DYLD_LIBRARY_PATH="$PWD" ./python.exe -I -B - "%{buildroot}" <<'PY'
+import ensurepip, pathlib, sys
+root = pathlib.Path(sys.argv[1]).resolve()
+assert root.is_dir() and root.name == "BUILDROOT"
+app = root / "%{app}".lstrip("/")
+# There must be a staged interpreter, but not an external pip installation.
+assert (app / "bin/python%{pyver}").is_file()
+assert not (app / "lib/python%{pyver}/site-packages/pip").exists()
+original = ensurepip._run_pip
+
+def stage_only(args, additional_paths=None):
+    assert args[0] == "install" and "--no-index" in args and "--root" in args
+    assert pathlib.Path(args[args.index("--root") + 1]).resolve() == root
+    assert "--upgrade" not in args and "--force-reinstall" not in args
+    return original([*args, "--ignore-installed"], additional_paths)
+
+ensurepip._run_pip = stage_only
+ensurepip.bootstrap(root=str(root))
+PY
 cd ..
 /usr/bin/install -d "%{buildroot}%{_defaultlicensedir}/%{name}"
 /usr/bin/install -m 0644 LICENSE "%{buildroot}%{_defaultlicensedir}/%{name}/LICENSE"
@@ -188,6 +210,13 @@ export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
 export HOME="$PWD/daruma-test-home" TMPDIR="$PWD/daruma-test-tmp"
 export TCL_LIBRARY="%{tcl}/lib/tcl8.6" TK_LIBRARY="%{tk}/lib/tk8.6"
 root="%{buildroot}%{app}"
+# Assert the private RPM root owns the bundled pip, not the live predecessor.
+for launcher in "$root/bin/pip3" "$root/bin/pip%{pyver}"; do
+  test -x "$launcher"
+  test "$(/usr/bin/head -1 "$launcher")" = '#!%{app}/bin/python%{pyver}'
+done
+test -f "$root/lib/python%{pyver}/site-packages/pip/__init__.py"
+DYLD_LIBRARY_PATH="$root/lib" "$root/bin/python%{pyver}" -I -B -m pip --version | grep -F "$root/lib/python%{pyver}/site-packages/pip"
 for f in "$root/bin/python%{pyver}" "$root/lib/libpython%{pyver}.dylib" "$root/lib/python%{pyver}/lib-dynload/"*.so; do
   test "$(/usr/bin/lipo -archs "$f")" = arm64
   if /usr/bin/otool -L "$f" | grep -E '^[[:space:]]+/opt/homebrew/|^[[:space:]]+/Library/Frameworks/Python.framework/|^[[:space:]]+/opt/daruma.org/rpm/build/'; then exit 1; fi
