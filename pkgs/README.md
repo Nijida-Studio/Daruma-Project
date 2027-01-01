@@ -6,41 +6,57 @@ A catalog of Daruma source packages (one entry per SPEC identity). Each entry li
 
 ## Index
 
-Select a linked digit or letter to jump to the corresponding group. Plain digits and letters have no catalogued packages yet.
+Select a linked digit or letter to jump to the corresponding group in the single alphabetical list below. Category rows indicate available initials; all entries are listed only once. Plain digits and letters have no catalogued packages yet.
 
 **[All](#all)**
 
 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O [P](#all-p) Q R [S](#all-s) T U V W X Y Z
 
-**[Libraries](#libraries)**
+<a name="libraries"></a>
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O [P](#libraries-p) Q R S T U V W X Y Z
+**Libraries**
 
-**[Text](#text)**
+0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O [P](#all-p) Q R S T U V W X Y Z
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R [S](#text-s) T U V W X Y Z
+<a name="text"></a>
 
-**[Development](#development)**
+**Text**
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R [S](#all-s) T U V W X Y Z
 
-**[System](#system)**
+<a name="development"></a>
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
-
-**[Networking](#networking)**
+**Development**
 
 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 
-**[Graphics and Multimedia](#graphics-and-multimedia)**
+<a name="system"></a>
+
+**System**
 
 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 
-**[Games](#games)**
+<a name="networking"></a>
+
+**Networking**
 
 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 
-**[Other](#other)**
+<a name="graphics-and-multimedia"></a>
+
+**Graphics and Multimedia**
+
+0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+
+<a name="games"></a>
+
+**Games**
+
+0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+
+<a name="other"></a>
+
+**Other**
 
 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 
@@ -50,56 +66,12 @@ Select a linked digit or letter to jump to the corresponding group. Plain digits
 
 ### P
 
-- [popt](popt/README.md) — Command-line option parsing library.
+- [popt](popt/README.md) — Command-line option parsing library. · Libraries
 
 <a name="all-s"></a>
 
 ### S
 
-- [scdoc](scdoc/README.md) — Manual-page generator.
+- [scdoc](scdoc/README.md) — Manual-page generator. · Text
 
 [Back to index](#index)
-
-## Libraries
-
-<a name="libraries-p"></a>
-
-### P
-
-- [popt](popt/README.md) — Command-line option parsing library.
-
-[Back to index](#index)
-
-## Text
-
-<a name="text-s"></a>
-
-### S
-
-- [scdoc](scdoc/README.md) — Manual-page generator.
-
-[Back to index](#index)
-
-## Development
-
-No catalogued packages yet.
-
-## System
-
-No catalogued packages yet.
-
-## Networking
-
-No catalogued packages yet.
-
-## Graphics and Multimedia
-
-No catalogued packages yet.
-
-## Games
-
-No catalogued packages yet.
-
-## Other
-
-No catalogued packages yet.
