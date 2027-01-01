@@ -1,4 +1,4 @@
-# Popt · コマンドラインオプション解析ライブラリ
+# Popt
 
 [English](#english) · [Deutsch](#deutsch) · [日本語](#日本語) · [Package status / Paketstatus / パッケージの状態](#package-status) · [Catalog records / Katalogeinträge / カタログ情報](#catalog-records)
 
