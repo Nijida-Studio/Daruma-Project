@@ -91,6 +91,11 @@ mkdir -p "$HOME" "$CARGO_HOME"
 
 %install
 export PATH="/opt/daruma.opt/python/bin:/opt/daruma.opt/llvm21/bin:%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" LC_ALL=C
+# GNU make may build generated targets in this phase; use the same toolchain as %build.
+export CC=/opt/daruma.opt/llvm21/bin/clang CXX=/opt/daruma.opt/llvm21/bin/clang++
+export SDKROOT="$(/usr/bin/xcrun --sdk macosx --show-sdk-path)"
+export PKG_CONFIG=%{_bindir}/pkgconf PKG_CONFIG_PATH=%{_libdir}/pkgconfig
+export CPPFLAGS='-I/usr/local/include' CFLAGS='-gline-tables-only' CXXFLAGS='-gline-tables-only' LDFLAGS='-L/usr/local/lib'
 export HOME="$PWD/.daruma-build-home" CARGO_HOME="$PWD/.daruma-build-home/cargo" CARGO_NET_OFFLINE=true
 %{_bindir}/make install DESTDIR="%{buildroot}"
 /usr/bin/install -d "%{buildroot}%{_bindir}" "%{buildroot}%{_defaultlicensedir}/%{name}" "%{buildroot}%{debug_path}"
@@ -103,6 +108,11 @@ done
 
 %check
 export PATH="/opt/daruma.opt/python/bin:/opt/daruma.opt/llvm21/bin:%{_bindir}:/usr/bin:/bin:/usr/sbin:/sbin" LC_ALL=C
+# GNU make may build generated targets in this phase; use the same toolchain as %build.
+export CC=/opt/daruma.opt/llvm21/bin/clang CXX=/opt/daruma.opt/llvm21/bin/clang++
+export SDKROOT="$(/usr/bin/xcrun --sdk macosx --show-sdk-path)"
+export PKG_CONFIG=%{_bindir}/pkgconf PKG_CONFIG_PATH=%{_libdir}/pkgconfig
+export CPPFLAGS='-I/usr/local/include' CFLAGS='-gline-tables-only' CXXFLAGS='-gline-tables-only' LDFLAGS='-L/usr/local/lib'
 export HOME="$PWD/.daruma-test-home" CARGO_HOME="$PWD/.daruma-build-home/cargo" CARGO_NET_OFFLINE=true
 mkdir -p "$HOME"
 # Original upstream default test suite, including native-addon and C++ cases.
