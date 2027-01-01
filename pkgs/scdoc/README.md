@@ -1,8 +1,8 @@
 # scdoc
 
-**Package identity:** `scdoc` · [upstream](https://git.sr.ht/~sircmpwn/scdoc) · MIT · Apple Silicon macOS (Darwin arm64). [Package Epic #398](https://github.com/Nijida-Studio/Daruma-Project/issues/398).
+**Package identity:** `scdoc` · [upstream](https://git.sr.ht/~sircmpwn/scdoc) · MIT. [Package Epic #398](https://github.com/Nijida-Studio/Daruma-Project/issues/398).
 
-**Candidate only:** version 1.11.5, Daruma release 2; built and tested locally, not signed, installed or published. The existing `../drm-scdoc/drm-scdoc.spec` describes the installed bootstrap release 1, retained temporarily until the clean-guest migration is accepted. These are one package identity, not two catalog entries.
+[English](#english) · [Deutsch](#deutsch) · [日本語](#日本語) · [Package status / Paketstatus / パッケージの状態](#package-status) · [Catalog records / Katalogeinträge / カタログ情報](#catalog-records)
 
 ## English
 
@@ -36,6 +36,14 @@ man ./example.1
 ```
 
 メインパッケージには実行ファイル、マニュアルページ、pkg-config のメタデータが含まれます。任意の `scdoc-debug` と `scdoc-debugsrc` には、それぞれ対応する Mach-O デバッグシンボルと C のソースコード・ヘッダーが含まれます。Daruma リリース 2 はパッケージ構成の変更で、上流のソースコードは変更していません。クリーンな VM でのアップグレード確認および公開はまだ行っていません。
+
+## Package status
+
+**English:** Version 1.11.5, Daruma release 2, is a built and tested candidate. It has not yet been signed, installed or published. The existing `../drm-scdoc/drm-scdoc.spec` describes the installed bootstrap release 1, retained temporarily until clean-guest migration is accepted. Both refer to one package identity.
+
+**Deutsch:** Version 1.11.5, Daruma-Release 2, ist gebaut und getestet, aber noch nicht signiert, installiert oder veröffentlicht. Der bisherige SPEC `../drm-scdoc/drm-scdoc.spec` beschreibt Bootstrap-Release 1 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität.
+
+**日本語:** バージョン 1.11.5、Daruma リリース 2 はビルドおよびテスト済みの候補版です。まだ署名、インストール、公開は行っていません。`../drm-scdoc/drm-scdoc.spec` は現在インストールされているブートストラップ・リリース 1 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。
 
 ## Catalog records
 
