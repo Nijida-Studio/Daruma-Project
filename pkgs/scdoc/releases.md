@@ -22,23 +22,41 @@ Bootstrap provided the manual-page generator needed by RPM 6. The regular build 
 
 Adopts upstream package name, increments Daruma release, separates the optional dSYM and source payload, and preserves earlier bootstrap capability names through bounded Provides/Obsoletes. Same upstream source, no patches. Native RPM 6 DBS build passed 56/56 original tests; no additional SRPM rebuild. Private extraction verified native binary, source bytes, matching symbols and original staged manual generation. Initial candidate artifact hashes (unsigned, historical build evidence, not publication references):
 
-| Artifact | SHA-256 |
-| --- | --- |
-| `scdoc-1.11.5-2.aarch64.rpm` | `03361d08fbd8afb577adedc35b686d3ed41e11d7115f143511e1c0fd5afb5816` |
-| `scdoc-debug-1.11.5-2.aarch64.rpm` | `8fe683433744e928ca029c99cdd25b7f74fae446684a08b3674e7ed0fc1f262b` |
-| `scdoc-debugsrc-1.11.5-2.aarch64.rpm` | `cc78a9ba1de9e667ccdac7260a27b59bef4771104a1e7270ee7ac26807877c58` |
-| `scdoc-1.11.5-2.src.rpm` | `b8fea06734afe3ff639a39ea9944a1b9eec66f74d8c598ebcb15d78709f5f075` |
+- **`scdoc-1.11.5-2.aarch64.rpm`**
+
+  SHA-256: `03361d08fbd8afb577adedc35b686d3ed41e11d7115f143511e1c0fd5afb5816`
+
+- **`scdoc-debug-1.11.5-2.aarch64.rpm`**
+
+  SHA-256: `8fe683433744e928ca029c99cdd25b7f74fae446684a08b3674e7ed0fc1f262b`
+
+- **`scdoc-debugsrc-1.11.5-2.aarch64.rpm`**
+
+  SHA-256: `cc78a9ba1de9e667ccdac7260a27b59bef4771104a1e7270ee7ac26807877c58`
+
+- **`scdoc-1.11.5-2.src.rpm`**
+
+  SHA-256: `b8fea06734afe3ff639a39ea9944a1b9eec66f74d8c598ebcb15d78709f5f075`
 
 ### Verified rebuild on the committed SPEC (2027-01-01)
 
 Rebuilt with current commit `a74ddc651561032dcb65bd4957526e6d07bb804f` after documentation-only issue-link changes. Same Daruma release 2; no prior public release and no functional change. Normal native DBS/RPM6 build exited successfully, 9 original scripts / 56 PASS, no failures or skips. Audit repeated for native ARM64 runtime, original source bytes, matching dSYM UUID `91AE443D-D125-3BE7-8C33-D3A32EB8C25C`, and package-only LLDB source listing using the extracted source tree. At this build step, signing and installation had not yet been performed. Use the rebuilt artifact set together; do not mix the debug packages between builds. All stored RPM digests verified; the original rebuilt artifacts were unsigned before local signing.
 
-| Artifact | SHA-256 (rebuilt) |
-| --- | --- |
-| `scdoc-1.11.5-2.aarch64.rpm` | `22aee9a141b18838250e4e00916858dc5d38214ff2e4108d35c01d0334bc538d` |
-| `scdoc-debug-1.11.5-2.aarch64.rpm` | `5252b0dac6a7f2343c99418deec7dee4317f2036d3861b9183413c61b7b57f1e` |
-| `scdoc-debugsrc-1.11.5-2.aarch64.rpm` | `ced058d5fe4b9fbac7d2095b1ca89ce3ef3823cc6a93fa98c1ce091a896270a1` |
-| `scdoc-1.11.5-2.src.rpm` | `bc702c913b87c823706975f24651c2cb1d2e1d7157bb92f0760e9289801a829d` |
+- **`scdoc-1.11.5-2.aarch64.rpm`**
+
+  SHA-256: `22aee9a141b18838250e4e00916858dc5d38214ff2e4108d35c01d0334bc538d`
+
+- **`scdoc-debug-1.11.5-2.aarch64.rpm`**
+
+  SHA-256: `5252b0dac6a7f2343c99418deec7dee4317f2036d3861b9183413c61b7b57f1e`
+
+- **`scdoc-debugsrc-1.11.5-2.aarch64.rpm`**
+
+  SHA-256: `ced058d5fe4b9fbac7d2095b1ca89ce3ef3823cc6a93fa98c1ce091a896270a1`
+
+- **`scdoc-1.11.5-2.src.rpm`**
+
+  SHA-256: `bc702c913b87c823706975f24651c2cb1d2e1d7157bb92f0760e9289801a829d`
 
 ### Local installation (2027-01-01)
 
