@@ -35,12 +35,12 @@ Erubi は Erubis を基にした Ruby 用の小型 ERB 互換テンプレート�
 
 ## Package status
 
-**English:** 1.10.0-1 completed the regular native DBS build. The unchanged original suite and exact staged and extracted RPM payload passed on both Minitest 5.26.2 and 6.1.0, with 33 runs and 71 assertions each, no failures, errors or skips. Local signing, installation and clean-guest acceptance remain pending.
+**English:** 1.10.0-1 completed the regular native DBS build. The unchanged original suite and exact staged and extracted RPM payload passed on both Minitest 5.26.2 and 6.1.0, with 33 runs and 71 assertions each, no failures, errors or skips. Both binary RPMs are locally signed, installed and verified; the unchanged suite also passed against the installed gem in both profiles. Clean-guest acceptance remains pending.
 
-**Deutsch:** 1.10.0-1 wurde regulär mit dem nativen DBS gebaut. Die unveränderten Originaltests sowie das vorbereitete und separat entpackte RPM bestanden unter Minitest 5.26.2 und 6.1.0 jeweils 33 Tests und 71 Assertions ohne Fehler oder ausgelassene Tests. Lokale Signatur, Installation und VM-Abnahme stehen aus.
+**Deutsch:** 1.10.0-1 wurde regulär mit dem nativen DBS gebaut. Die unveränderten Originaltests sowie das vorbereitete und separat entpackte RPM bestanden unter Minitest 5.26.2 und 6.1.0 jeweils 33 Tests und 71 Assertions ohne Fehler oder ausgelassene Tests. Beide Binär-RPMs sind lokal signiert, installiert und verifiziert; die unveränderten Tests mit dem installierten Gem bestanden unter beiden Minitest-Versionen. VM-Abnahme steht aus.
 
-**日本語:** 1.10.0-1 はネイティブ DBS による通常のビルドを完了しました。元のテストとステージング済み・展開済み RPM は Minitest 5.26.2 と 6.1.0 の両方でそれぞれ 33 件、71 アサーションに成功し、失敗・エラー・スキップはありません。ローカル署名、インストール、クリーンなゲストでの受け入れ試験は未完了です。
+**日本語:** 1.10.0-1 はネイティブ DBS による通常のビルドを完了しました。元のテストとステージング済み・展開済み RPM は Minitest 5.26.2 と 6.1.0 の両方でそれぞれ 33 件、71 アサーションに成功し、失敗・エラー・スキップはありません。2 個のバイナリ RPM はローカルで署名・インストール・検証済みです。インストール済み gem でも両方の Minitest バージョンで元のテストに成功しました。クリーンなゲストでの受け入れ試験は未完了です。
 
 ## Known errors
 
-- **2027-01-01 · [1.10.0-1](knownerrors-1.10.0-1.md)** — Original functional tests and staged/extracted consumers green; local signing, installation and clean-guest acceptance pending.
+- **2027-01-01 · [1.10.0-1](knownerrors-1.10.0-1.md)** — Original functional tests and staged/extracted consumers green; local signed installation verified; clean-guest acceptance pending.
