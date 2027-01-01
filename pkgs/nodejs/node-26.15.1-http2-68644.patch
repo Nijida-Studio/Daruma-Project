@@ -1,0 +1,115 @@
+From 614184a53d226b0eed38394b73927a0658d1f135 Mon Sep 17 00:00:00 2001
+From: Yuya Inoue <65857152+inoway46@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 21:19:39 +0900
+Subject: [PATCH] http2: avoid destroying sessions on stream-level protocol
+ errors
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+nghttp2 can report NGHTTP2_ERR_PROTO for stream-level errors, for
+example when a response body exceeds its declared Content-Length.
+Treating these as connection errors unnecessarily destroys the session.
+
+Rely on the existing internal session termination checks for
+connection errors. Verify that a subsequent request succeeds on
+the same session after the affected stream is reset.
+
+Refs: https://github.com/nodejs/node/pull/68626
+Refs: https://github.com/nghttp2/nghttp2/issues/3060
+Signed-off-by: inoway46 <inoueyuya416@gmail.com>
+PR-URL: https://github.com/nodejs/node/pull/68644
+Reviewed-By: Gürgün Dayıoğlu <hey@gurgun.day>
+Reviewed-By: James M Snell <jasnell@gmail.com>
+---
+ src/node_http2.cc                             | 16 ++-----
+ .../test-http2-content-length-stream-error.js | 44 +++++++++++++++++++
+ 2 files changed, 48 insertions(+), 12 deletions(-)
+ create mode 100644 test/parallel/test-http2-content-length-stream-error.js
+
+diff --git a/src/node_http2.cc b/src/node_http2.cc
+index b36539841022..9482269e6111 100644
+--- a/src/node_http2.cc
++++ b/src/node_http2.cc
+@@ -1261,27 +1261,19 @@ int Http2Session::OnInvalidFrame(nghttp2_session* handle,
+     return 1;
+   }
+ 
+-  // If the error is fatal or if error code is one of the following
+-  // we emit and error:
++  // Do not treat NGHTTP2_ERR_PROTO as a session error here. It can
++  // also indicate a stream error. Connection errors are handled by
++  // OnFrameSent() and SendPendingData() when nghttp2 sends a GOAWAY.
+   //
+   // ERR_STREAM_CLOSED: An invalid frame has been received in a closed stream.
+   //
+-  // ERR_PROTO: The RFC 7540 specifies:
+-  // "An endpoint that encounters a connection error SHOULD first send a GOAWAY
+-  // frame (Section 6.8) with the stream identifier of the last stream that it
+-  // successfully received from its peer.
+-  // The GOAWAY frame includes an error code that indicates the type of error"
+-  // The GOAWAY frame is already sent by nghttp2. We emit the error
+-  // to liberate the Http2Session to destroy.
+-  //
+   // ERR_FLOW_CONTROL: A WINDOW_UPDATE on stream 0 pushed the connection-level
+   // flow control window past 2^31-1. nghttp2 sends GOAWAY internally but
+   // without propagating this error the Http2Session would never be destroyed,
+   // causing a memory leak.
+   if (nghttp2_is_fatal(lib_error_code) ||
+       lib_error_code == NGHTTP2_ERR_STREAM_CLOSED ||
+-      lib_error_code == NGHTTP2_ERR_FLOW_CONTROL ||
+-      lib_error_code == NGHTTP2_ERR_PROTO) {
++      lib_error_code == NGHTTP2_ERR_FLOW_CONTROL) {
+     Environment* env = session->env();
+     Isolate* isolate = env->isolate();
+     HandleScope scope(isolate);
+diff --git a/test/parallel/test-http2-content-length-stream-error.js b/test/parallel/test-http2-content-length-stream-error.js
+new file mode 100644
+index 000000000000..c21d45017edd
+--- /dev/null
++++ b/test/parallel/test-http2-content-length-stream-error.js
+@@ -0,0 +1,44 @@
++'use strict';
++const common = require('../common');
++if (!common.hasCrypto)
++  common.skip('missing crypto');
++
++const assert = require('assert');
++const http2 = require('http2');
++
++// A response body exceeding Content-Length is a stream error. The client
++// must still be able to use the session after resetting that stream.
++const server = http2.createServer();
++server.on('session', common.mustCall());
++server.on('stream', common.mustCall((stream, headers) => {
++  if (headers[':path'] === '/bad') {
++    stream.on('error', common.expectsError({ code: 'ERR_HTTP2_STREAM_ERROR' }));
++    stream.respond({ 'content-length': 1 });
++    // Keep the stream open until the client resets it.
++    stream.write('ab');
++    return;
++  }
++  stream.end('ok');
++}, 2));
++
++server.listen(0, common.mustCall(() => {
++  const client = http2.connect(`http://localhost:${server.address().port}`);
++  const req = client.request({ ':path': '/bad' });
++  req.on('error', common.expectsError({ code: 'ERR_HTTP2_STREAM_ERROR' }));
++  req.on('close', common.mustCall(() => {
++    assert.strictEqual(req.rstCode, http2.constants.NGHTTP2_PROTOCOL_ERROR);
++    const next = client.request();
++    next.on('response', common.mustCall((headers) => {
++      assert.strictEqual(headers[':status'], 200);
++    }));
++    let body = '';
++    next.setEncoding('utf8');
++    next.on('data', (chunk) => { body += chunk; });
++    next.on('end', common.mustCall(() => {
++      assert.strictEqual(body, 'ok');
++      client.close();
++      server.close();
++    }));
++  }));
++  req.resume();
++}));

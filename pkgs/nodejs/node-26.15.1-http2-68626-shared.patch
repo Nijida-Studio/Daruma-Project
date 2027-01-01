@@ -1,0 +1,48 @@
+Based on https://github.com/nodejs/node/commit/9539c3e8fcae9436fae1ff6c65e014b5c71cf96b (nodejs/node#68626)
+Daruma #261: use shared nghttp2, retain exact error message and reset code per version.
+
+diff --git a/test/parallel/test-http2-session-settings.js b/test/parallel/test-http2-session-settings.js
+index f9511c4bde96..c90623e80f20 100644
+--- a/test/parallel/test-http2-session-settings.js
++++ b/test/parallel/test-http2-session-settings.js
+@@ -126,7 +126,7 @@ server.listen(
+ 
+     // State will only be valid after connect event is emitted
+     req.on('ready', common.mustCall(() => {
+-      client.settings({ maxHeaderListSize: 1 }, common.mustCall());
++      client.settings({ maxHeaderListSize: 1024 }, common.mustCall());
+ 
+       // Verify valid error ranges
+       [
+--- a/test/parallel/test-http2-too-large-headers.js
++++ b/test/parallel/test-http2-too-large-headers.js
+@@ -6,8 +6,15 @@
+ const http2 = require('http2');
+ const assert = require('assert');
+ const {
+-  NGHTTP2_ENHANCE_YOUR_CALM
++  NGHTTP2_ENHANCE_YOUR_CALM,
++  NGHTTP2_PROTOCOL_ERROR,
+ } = http2.constants;
++
++// Keep a single exact expectation for each shared nghttp2 version.
++const [major, minor] = process.versions.nghttp2.split('.').map(Number);
++const useProtocolError = major > 1 || (major === 1 && minor >= 72);
++const expectedCode = useProtocolError ? NGHTTP2_PROTOCOL_ERROR : NGHTTP2_ENHANCE_YOUR_CALM;
++const expectedName = useProtocolError ? 'NGHTTP2_PROTOCOL_ERROR' : 'NGHTTP2_ENHANCE_YOUR_CALM';
+ 
+ for (const prototype of ['maxHeaderListSize', 'maxHeaderSize']) {
+   const server = http2.createServer({ settings: { [prototype]: 100 } });
+@@ -21,10 +28,10 @@
+       req.on('error', common.expectsError({
+         code: 'ERR_HTTP2_STREAM_ERROR',
+         name: 'Error',
+-        message: 'Stream closed with error code NGHTTP2_ENHANCE_YOUR_CALM'
++        message: `Stream closed with error code ${expectedName}`
+       }));
+       req.on('close', common.mustCall(() => {
+-        assert.strictEqual(req.rstCode, NGHTTP2_ENHANCE_YOUR_CALM);
++        assert.strictEqual(req.rstCode, expectedCode);
+         server.close();
+         client.close();
+       }));

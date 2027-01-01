@@ -1,0 +1,47 @@
+Based on https://github.com/nodejs/node/commit/0f90fad89a80d116b55441798f6356ade94c8c8f (Renegade334, #66992)
+Daruma #261: retain exact month/year equality and exercise both Dublin seasons.
+
+--- a/test/parallel/test-datetime-change-notify.js
++++ b/test/parallel/test-datetime-change-notify.js
+@@ -25,13 +25,25 @@
+     expected: /Pacific (?:Standard|Daylight) Time/,
+   },
+   {
++    timeZone: 'Europe/Amsterdam',
++    expected: /Central European (?:Standard|Summer) Time/,
++  },
++  // Exercise both Dublin names independently of the date of the build.
++  {
+     timeZone: 'Europe/Dublin',
+-    expected: /Irish Standard Time|Greenwich Mean Time/,
++    instant: Date.UTC(2026, 6, 1),
++    expected: /Irish Standard Time$/,
++  },
++  {
++    timeZone: 'Europe/Dublin',
++    instant: Date.UTC(2026, 0, 1),
++    expected: Number.parseInt(process.versions.cldr, 10) >= 49 ?
++      /GMT\+00:00$/ : /Greenwich Mean Time$/,
+   },
+ ];
+ 
+-for (const { timeZone, expected } of cases) {
++for (const { timeZone, expected, instant = Date.now() } of cases) {
+   process.env.TZ = timeZone;
+-  const date = new Date().toLocaleString('en-US', { timeZoneName: 'long' });
++  const date = new Date(instant).toLocaleString('en-US', { timeZoneName: 'long' });
+   assert.match(date, expected);
+ }
+--- a/test/parallel/test-intl.js
++++ b/test/parallel/test-intl.js
+@@ -89,7 +89,9 @@
+   // Check with toLocaleString
+   {
+     const localeString = dtf.format(date0);
+-    assert.strictEqual(localeString, 'Jan 70');
++    // CLDR 49 prepends a U+2019 RIGHT SINGLE QUOTATION MARK to `yy` formats for English locales
++    const expected = Number.parseInt(process.versions.cldr, 10) >= 49 ? 'Jan \u201970' : 'Jan 70';
++    assert.strictEqual(localeString, expected);
+   }
+   // Options to request GMT
+   const optsGMT = { timeZone: GMT };

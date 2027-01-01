@@ -1,0 +1,1038 @@
+Daruma #261: confirm macOS watch readiness and batch test runner VM probes. Replace v2 on pristine Node 26.15.1.
+Local test patch. Background: nodejs/node#52601 and libuv/libuv#4503.
+
+--- /dev/null
++++ b/test/common/watch-barrier.js
+@@ -0,0 +1,60 @@
++'use strict';
++
++const { mkdtempDisposableSync, watch, writeFileSync } = require('node:fs');
++const { join } = require('node:path');
++const tmpdir = require('./tmpdir');
++const { platformTimeout } = require('./index');
++
++// On macOS, directory watchers on one libuv loop share an FSEvents stream.
++// Probe a sibling, never the directory under test. Keep the probe open:
++// closing it would reconfigure the stream before the test's write.
++// A marker is evidence of delivery, not a guarantee of ordering across
++// processes. Never discard or retry events from the watcher under test.
++let probe;
++let serial = 0;
++const pending = new Map();
++
++async function waitForWatchEvent({ newStream = false } = {}) {
++  // A marker on an existing path may still be delivered by the stream
++  // preceding a new fs.watch(). A fresh sibling requires a new path set.
++  if (!probe || newStream) {
++    const current = mkdtempDisposableSync(tmpdir.path + '-events-');
++    probe = current;
++    const watcher = watch(current.path, { persistent: false }, (_, name) => {
++      pending.get(name)?.();
++    });
++    process.once('exit', () => {
++      watcher.close();
++      current.remove();
++    });
++  }
++
++  const name = String(++serial);
++  const marker = join(probe.path, name);
++  const { promise, resolve, reject } = Promise.withResolvers();
++  pending.set(name, resolve);
++  function signal() {
++    try {
++      writeFileSync(marker, 'ready');
++    } catch (err) {
++      reject(err);
++    }
++  }
++
++  // The initial write may precede registration. Only a matching event
++  // releases the barrier. A missing event must fail the test.
++  const retry = setInterval(signal, platformTimeout(100));
++  const deadline = setTimeout(() => {
++    reject(new Error('Timed out waiting for an FSEvents marker'));
++  }, platformTimeout(60_000));
++  try {
++    signal();
++    await promise;
++  } finally {
++    clearInterval(retry);
++    clearTimeout(deadline);
++    pending.delete(name);
++  }
++}
++
++module.exports = { waitForWatchEvent };
+--- a/test/parallel/test-fs-watch-recursive-symlink.js
++++ b/test/parallel/test-fs-watch-recursive-symlink.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+ const common = require('../common');
++const { waitForWatchEvent } = require('../common/watch-barrier');
+ const { setTimeout } = require('timers/promises');
+ 
+ if (common.isIBMi)
+@@ -21,6 +22,11 @@
+ const testDir = tmpdir.path;
+ tmpdir.refresh();
+ 
++// Both recursive handles share a macOS FSEvents stream. Closing a handle
++// reconfigures that stream. Do not write during the transition.
++const secondStarted = Promise.withResolvers();
++const firstClosed = Promise.withResolvers();
++
+ (async () => {
+   // Add a recursive symlink to the parent folder
+ 
+@@ -36,12 +42,11 @@
+   fs.symlinkSync(rootDirectory, symlinkFolder);
+ 
+   if (common.isMacOS) {
+-    // On macOS delay watcher start to avoid leaking previous events.
+-    // Refs: https://github.com/libuv/libuv/pull/4503
+-    await setTimeout(common.platformTimeout(100));
++    await waitForWatchEvent();
+   }
+ 
+   const watcher = fs.watch(rootDirectory, { recursive: true });
++  if (common.isMacOS) watcher.once('close', firstClosed.resolve);
+   let watcherClosed = false;
+   watcher.on('change', common.mustCallAtLeast((event, filename) => {
+     assert.ok(event === 'rename', `Received ${event}`);
+@@ -53,7 +58,12 @@
+     }
+   }));
+ 
+-  await setTimeout(common.platformTimeout(100));
++  if (common.isMacOS) {
++    await secondStarted.promise;
++    await waitForWatchEvent();
++  } else {
++    await setTimeout(common.platformTimeout(100));
++  }
+   fs.writeFileSync(filePath, 'world');
+ 
+   process.once('exit', function() {
+@@ -80,12 +90,11 @@
+   const acceptableFile = path.join(trackingSubDirectory, 'acceptable.txt');
+ 
+   if (common.isMacOS) {
+-    // On macOS delay watcher start to avoid leaking previous events.
+-    // Refs: https://github.com/libuv/libuv/pull/4503
+-    await setTimeout(common.platformTimeout(100));
++    await waitForWatchEvent();
+   }
+ 
+   const watcher = fs.watch(trackingSubDirectory, { recursive: true });
++  if (common.isMacOS) secondStarted.resolve();
+   let watcherClosed = false;
+   watcher.on('change', common.mustCallAtLeast((event, filename) => {
+     // macOS will only change the following events:
+@@ -100,9 +109,18 @@
+     }
+   }));
+ 
+-  await setTimeout(common.platformTimeout(100));
++  if (common.isMacOS) {
++    await waitForWatchEvent();
++  } else {
++    await setTimeout(common.platformTimeout(100));
++  }
+   fs.writeFileSync(forbiddenFile, 'world');
+-  await setTimeout(common.platformTimeout(100));
++  if (common.isMacOS) {
++    await firstClosed.promise;
++    await waitForWatchEvent();
++  } else {
++    await setTimeout(common.platformTimeout(100));
++  }
+   fs.writeFileSync(acceptableFile, 'acceptable');
+ 
+   process.once('exit', function() {
+--- a/test/parallel/test-fs-watch-recursive-sync-write.js
++++ b/test/parallel/test-fs-watch-recursive-sync-write.js
+@@ -1,7 +1,8 @@
+ 'use strict';
+ 
+ const common = require('../common');
+-const { watch, writeFileSync } = require('node:fs');
++const { waitForWatchEvent } = require('../common/watch-barrier');
++const { mkdtempSync, watch, writeFileSync } = require('node:fs');
+ const { join } = require('node:path');
+ const tmpdir = require('../common/tmpdir.js');
+ const assert = require('assert');
+@@ -18,7 +19,8 @@
+ 
+ tmpdir.refresh();
+ 
+-const tmpDir = tmpdir.path;
++// Do not reuse a path with outstanding events from a previous run.
++const tmpDir = common.isMacOS ? mkdtempSync(tmpdir.resolve('sync-write-')) : tmpdir.path;
+ const filename = join(tmpDir, 'test.file');
+ 
+ const keepalive = setTimeout(() => {
+@@ -33,6 +35,12 @@
+     assert.strictEqual(join(tmpDir, _filename), filename);
+   }));
+ 
++  if (common.isMacOS) {
++    // Only a stream configured after the target watcher can see this probe.
++    waitForWatchEvent({ newStream: true }).then(() => writeFileSync(filename, 'foobar2'));
++    return;
++  }
++
+   // Do the write with a delay to ensure that the OS is ready to notify us.
+   setTimeout(() => {
+     writeFileSync(filename, 'foobar2');
+@@ -40,9 +48,7 @@
+ }
+ 
+ if (common.isMacOS) {
+-  // On macOS delay watcher start to avoid leaking previous events.
+-  // Refs: https://github.com/libuv/libuv/pull/4503
+-  setTimeout(doWatch, common.platformTimeout(100));
++  waitForWatchEvent().then(doWatch);
+ } else {
+   doWatch();
+ }
+--- a/test/sequential/test-fs-watch.js
++++ b/test/sequential/test-fs-watch.js
+@@ -21,6 +21,7 @@
+ 
+ 'use strict';
+ const common = require('../common');
++const { waitForWatchEvent } = require('../common/watch-barrier');
+ if (common.isIBMi)
+   common.skip('IBMi does not support fs.watch()');
+ 
+@@ -119,9 +120,7 @@
+   }
+ 
+   if (common.isMacOS) {
+-    // On macOS delay watcher start to avoid leaking previous events.
+-    // Refs: https://github.com/libuv/libuv/pull/4503
+-    setTimeout(doWatch, common.platformTimeout(100));
++    waitForWatchEvent().then(doWatch);
+   } else {
+     doWatch();
+   }
+--- a/test/parallel/test-fs-watchfile.js
++++ b/test/parallel/test-fs-watchfile.js
+@@ -1,5 +1,6 @@
+ 'use strict';
+ const common = require('../common');
++const { waitForWatchEvent } = require('../common/watch-barrier');
+ 
+ const assert = require('assert');
+ const fs = require('fs');
+@@ -104,9 +105,7 @@
+ 
+   fs.mkdir(dir, common.mustSucceed(() => {
+     if (common.isMacOS) {
+-      // On macOS delay watcher start to avoid leaking previous events.
+-      // Refs: https://github.com/libuv/libuv/pull/4503
+-      setTimeout(doWatch, common.platformTimeout(100));
++      waitForWatchEvent().then(doWatch);
+     } else {
+       doWatch();
+     }
+--- a/test/parallel/test-runner-watch-mode-complex.mjs
++++ b/test/parallel/test-runner-watch-mode-complex.mjs
+@@ -2,6 +2,8 @@
+ import { describe, it } from 'node:test';
+ import assert from 'node:assert';
+ import { spawn } from 'node:child_process';
++import { existsSync, watch } from 'node:fs';
++import { waitForWatchEvent } from '../common/watch-barrier.js';
+ import { writeFile, unlink } from 'node:fs/promises';
+ import { setTimeout } from 'node:timers/promises';
+ import tmpdir from '../common/tmpdir.js';
+@@ -51,6 +53,7 @@
+ }
+ 
+ await setupFixtures();
++if (common.isMacOS) await waitForWatchEvent();
+ 
+ describe('test runner watch mode with more complex setup', () => {
+   it('should run tests when a dependency changed after a watched test file being deleted', async () => {
+@@ -79,7 +82,32 @@
+     runs.push(currentRun);
+     currentRun = '';
+     const fileToDeletePathLocal = tmpdir.resolve('test-to-delete.mjs');
+-    await unlink(fileToDeletePathLocal);
++    if (common.isMacOS) {
++      // Observe deletion before starting the runner's debounce interval.
++      const deleted = Promise.withResolvers();
++      const observer = watch(tmpdir.path, (event, name) => {
++        if (event === 'rename' && name === 'test-to-delete.mjs' && !existsSync(fileToDeletePathLocal)) {
++          deleted.resolve();
++        }
++      });
++      let deadline;
++      try {
++        await waitForWatchEvent();
++        await unlink(fileToDeletePathLocal);
++        deadline = globalThis.setTimeout(() => {
++          deleted.reject(new Error('Timed out waiting for the deletion event'));
++        }, common.platformTimeout(60_000));
++        await deleted.promise;
++      } catch (err) {
++        child.kill();
++        throw err;
++      } finally {
++        clearTimeout(deadline);
++        observer.close();
++      }
++    } else {
++      await unlink(fileToDeletePathLocal);
++    }
+     await setTimeout(common.platformTimeout(1000));
+ 
+     const content = fixtureContent['dependency.mjs'];
+--- a/test/parallel/test-fs-promises-watch-ignore-function.mjs
++++ b/test/parallel/test-fs-promises-watch-ignore-function.mjs
+@@ -6,7 +6,7 @@
+ const assert = await import('node:assert');
+ const path = await import('node:path');
+ const tmpdir = await import('../common/tmpdir.js');
+-const { setTimeout } = await import('node:timers/promises');
++const { waitForWatchEvent } = await import('../common/watch-barrier.js');
+ const { watch } = await import('node:fs/promises');
+ const { writeFileSync } = await import('node:fs');
+ 
+@@ -34,9 +34,7 @@
+ 
+ async function writeFiles() {
+   if (common.isMacOS) {
+-    // Do the write with a delay to ensure that the OS is ready to notify us.
+-    // See https://github.com/nodejs/node/issues/52601.
+-    await setTimeout(common.platformTimeout(100));
++    await waitForWatchEvent();
+   }
+ 
+   writeFileSync(ignoreFilePath, 'ignored');
+--- a/test/parallel/test-fs-promises-watch-ignore-glob.mjs
++++ b/test/parallel/test-fs-promises-watch-ignore-glob.mjs
+@@ -6,7 +6,7 @@
+ const assert = await import('node:assert');
+ const path = await import('node:path');
+ const tmpdir = await import('../common/tmpdir.js');
+-const { setTimeout } = await import('node:timers/promises');
++const { waitForWatchEvent } = await import('../common/watch-barrier.js');
+ const { watch } = await import('node:fs/promises');
+ const { writeFileSync } = await import('node:fs');
+ 
+@@ -32,9 +32,7 @@
+ 
+ async function writeFiles() {
+   if (common.isMacOS) {
+-    // Do the write with a delay to ensure that the OS is ready to notify us.
+-    // See https://github.com/nodejs/node/issues/52601.
+-    await setTimeout(common.platformTimeout(100));
++    await waitForWatchEvent();
+   }
+ 
+   writeFileSync(ignoreFilePath, 'ignored');
+--- a/test/parallel/test-fs-promises-watch-ignore-mixed.mjs
++++ b/test/parallel/test-fs-promises-watch-ignore-mixed.mjs
+@@ -6,7 +6,7 @@
+ const assert = await import('node:assert');
+ const path = await import('node:path');
+ const tmpdir = await import('../common/tmpdir.js');
+-const { setTimeout } = await import('node:timers/promises');
++const { waitForWatchEvent } = await import('../common/watch-barrier.js');
+ const { watch } = await import('node:fs/promises');
+ const { writeFileSync } = await import('node:fs');
+ 
+@@ -40,9 +40,7 @@
+ 
+ async function writeFiles() {
+   if (common.isMacOS) {
+-    // Do the write with a delay to ensure that the OS is ready to notify us.
+-    // See https://github.com/nodejs/node/issues/52601.
+-    await setTimeout(common.platformTimeout(100));
++    await waitForWatchEvent();
+   }
+ 
+   writeFileSync(ignoreLogPath, 'ignored');
+--- a/test/parallel/test-fs-promises-watch-ignore-regexp.mjs
++++ b/test/parallel/test-fs-promises-watch-ignore-regexp.mjs
+@@ -6,7 +6,7 @@
+ const assert = await import('node:assert');
+ const path = await import('node:path');
+ const tmpdir = await import('../common/tmpdir.js');
+-const { setTimeout } = await import('node:timers/promises');
++const { waitForWatchEvent } = await import('../common/watch-barrier.js');
+ const { watch } = await import('node:fs/promises');
+ const { writeFileSync } = await import('node:fs');
+ 
+@@ -32,9 +32,7 @@
+ 
+ async function writeFiles() {
+   if (common.isMacOS) {
+-    // Do the write with a delay to ensure that the OS is ready to notify us.
+-    // See https://github.com/nodejs/node/issues/52601.
+-    await setTimeout(common.platformTimeout(100));
++    await waitForWatchEvent();
+   }
+ 
+   writeFileSync(ignoreFilePath, 'ignored');
+--- a/test/parallel/test-fs-promises-watch-iterator.js
++++ b/test/parallel/test-fs-promises-watch-iterator.js
+@@ -4,6 +4,7 @@
+ // control returns back to fs.watch() can be queued up and show up
+ // in the next iteration.
+ const common = require('../common');
++const { waitForWatchEvent } = require('../common/watch-barrier');
+ const { watch, writeFile } = require('fs/promises');
+ const fs = require('fs');
+ const assert = require('assert');
+@@ -39,9 +40,7 @@
+   }
+   async writeFiles() {
+     if (common.isMacOS) {
+-      // Do the write with a delay to ensure that the OS is ready to notify us.
+-      // See https://github.com/nodejs/node/issues/52601.
+-      await setTimeout(common.platformTimeout(100));
++      await waitForWatchEvent();
+     }
+ 
+     for (const fileName of [...this.files]) {
+--- a/test/parallel/test-fs-watch-ignore-function.js
++++ b/test/parallel/test-fs-watch-ignore-function.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+ const common = require('../common');
++const { waitForWatchEvent } = require('../common/watch-barrier');
+ const { skipIfNoWatch } = require('../common/watch.js');
+ 
+ skipIfNoWatch();
+@@ -36,9 +37,7 @@
+ }
+ 
+ if (common.isMacOS) {
+-  // Do the write with a delay to ensure that the OS is ready to notify us. See
+-  // https://github.com/nodejs/node/issues/52601.
+-  setTimeout(writeFiles, common.platformTimeout(100));
++  waitForWatchEvent().then(writeFiles);
+ } else {
+   writeFiles();
+ }
+--- a/test/parallel/test-fs-watch-ignore-glob.js
++++ b/test/parallel/test-fs-watch-ignore-glob.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+ const common = require('../common');
++const { waitForWatchEvent } = require('../common/watch-barrier');
+ const { skipIfNoWatch } = require('../common/watch.js');
+ 
+ skipIfNoWatch();
+@@ -36,9 +37,7 @@
+ }
+ 
+ if (common.isMacOS) {
+-  // Do the write with a delay to ensure that the OS is ready to notify us. See
+-  // https://github.com/nodejs/node/issues/52601.
+-  setTimeout(writeFiles, common.platformTimeout(100));
++  waitForWatchEvent().then(writeFiles);
+ } else {
+   writeFiles();
+ }
+--- a/test/parallel/test-fs-watch-ignore-mixed.js
++++ b/test/parallel/test-fs-watch-ignore-mixed.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+ const common = require('../common');
++const { waitForWatchEvent } = require('../common/watch-barrier');
+ const { skipIfNoWatch } = require('../common/watch.js');
+ 
+ skipIfNoWatch();
+@@ -48,9 +49,7 @@
+ }
+ 
+ if (common.isMacOS) {
+-  // Do the write with a delay to ensure that the OS is ready to notify us. See
+-  // https://github.com/nodejs/node/issues/52601.
+-  setTimeout(writeFiles, common.platformTimeout(100));
++  waitForWatchEvent().then(writeFiles);
+ } else {
+   writeFiles();
+ }
+--- a/test/parallel/test-fs-watch-ignore-recursive-glob.js
++++ b/test/parallel/test-fs-watch-ignore-recursive-glob.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+ const common = require('../common');
++const { waitForWatchEvent } = require('../common/watch-barrier');
+ const { skipIfNoWatch } = require('../common/watch.js');
+ 
+ skipIfNoWatch();
+@@ -43,9 +44,7 @@
+ }
+ 
+ if (common.isMacOS) {
+-  // Do the write with a delay to ensure that the OS is ready to notify us. See
+-  // https://github.com/nodejs/node/issues/52601.
+-  setTimeout(writeFiles, common.platformTimeout(100));
++  waitForWatchEvent().then(writeFiles);
+ } else {
+   writeFiles();
+ }
+--- a/test/parallel/test-fs-watch-ignore-recursive-glob-subdirectories.js
++++ b/test/parallel/test-fs-watch-ignore-recursive-glob-subdirectories.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+ const common = require('../common');
++const { waitForWatchEvent } = require('../common/watch-barrier');
+ const { skipIfNoWatch } = require('../common/watch.js');
+ 
+ skipIfNoWatch();
+@@ -48,9 +49,7 @@
+ }
+ 
+ if (common.isMacOS) {
+-  // Do the write with a delay to ensure that the OS is ready to notify us. See
+-  // https://github.com/nodejs/node/issues/52601.
+-  setTimeout(writeFiles, common.platformTimeout(100));
++  waitForWatchEvent().then(writeFiles);
+ } else {
+   writeFiles();
+ }
+--- a/test/parallel/test-runner-complex-dependencies.mjs
++++ b/test/parallel/test-runner-complex-dependencies.mjs
+@@ -1,8 +1,9 @@
+ // Flags: --expose-internals
+ import * as common from '../common/index.mjs';
++import { waitForWatchEvent } from '../common/watch-barrier.js';
+ import { describe, it } from 'node:test';
+ import assert from 'node:assert';
+-import { spawn } from 'node:child_process';
++import { spawnWatchRunner, confirmWatchRunner } from '../common/watch.js';
+ import { writeFileSync } from 'node:fs';
+ import tmpdir from '../common/tmpdir.js';
+ 
+@@ -36,7 +37,8 @@
+ describe('test runner watch mode with more complex setup', () => {
+   it('should re-run appropriate tests when dependencies change', async () => {
+     // Start the test runner in watch mode
+-    const child = spawn(process.execPath,
++    if (common.isMacOS) await waitForWatchEvent();
++    const child = spawnWatchRunner(
+                         ['--watch', '--test'],
+                         { encoding: 'utf8', stdio: 'pipe', cwd: tmpdir.path });
+ 
+@@ -75,6 +77,10 @@
+ 
+     // Wait for the initial test run to complete
+     await firstRunCompleted.promise;
++    if (common.isMacOS) await confirmWatchRunner(child).catch((err) => {
++      child.kill();
++      throw err;
++    });
+ 
+     // Modify 'dependency.js' to trigger re-run of both tests
+     writeFileSync(fixturePaths['dependency.js'], 'module.exports = { modified: true };');
+--- a/test/parallel/test-runner-global-setup-watch-mode.mjs
++++ b/test/parallel/test-runner-global-setup-watch-mode.mjs
+@@ -1,8 +1,9 @@
+ import * as common from '../common/index.mjs';
++import { waitForWatchEvent } from '../common/watch-barrier.js';
+ import { beforeEach, describe, it } from 'node:test';
+ import { once } from 'node:events';
+ import assert from 'node:assert';
+-import { spawn } from 'node:child_process';
++import { spawnWatchRunner, confirmWatchRunner } from '../common/watch.js';
+ import { writeFileSync } from 'node:fs';
+ import tmpdir from '../common/tmpdir.js';
+ 
+@@ -63,7 +64,8 @@
+            const ran1 = Promise.withResolvers();
+            const ran2 = Promise.withResolvers();
+ 
+-           const child = spawn(process.execPath,
++           if (common.isMacOS) await waitForWatchEvent();
++           const child = spawnWatchRunner(
+                                [
+                                  '--watch',
+                                  '--test',
+@@ -91,6 +93,10 @@
+            });
+ 
+            await ran1.promise;
++           if (common.isMacOS) await confirmWatchRunner(child).catch((err) => {
++             child.kill();
++             throw err;
++           });
+            runs.push(currentRun);
+            currentRun = '';
+ 
+--- a/test/common/watch.js
++++ b/test/common/watch.js
+@@ -1,5 +1,6 @@
+ 'use strict';
+ const common = require('./index.js');
++const { waitForWatchEvent } = require('./watch-barrier.js');
+ const tmpdir = require('./tmpdir.js');
+ const fixtures = require('./fixtures.js');
+ const { writeFileSync, readdirSync, readFileSync, renameSync, unlinkSync } = require('node:fs');
+@@ -73,6 +74,80 @@
+     todo: 0,
+     ...expectations,
+   }).map((t) => `. ${t.join(' ')}`).join('\n')}\n`));
++}
++
++function spawnWatchRunner(args, options, confirmInChild = true) {
++  const withIPC = Array.isArray(options.stdio) && options.stdio.includes('ipc');
++  if (common.isMacOS && confirmInChild) {
++    const { mkdtempDisposableSync } = require('node:fs');
++    const probe = mkdtempDisposableSync(tmpdir.path + '-child-');
++    process.once('exit', () => probe.remove());
++    const helper = require.resolve('./watch-child-ready.js');
++    if (args.includes('--test-isolation=none')) {
++      // Here --require runs in the test subprocess. The reporter lives in
++      // the watching process and exports Node's original spec reporter.
++      args[args.indexOf('--test-reporter=spec')] = '--test-reporter=' + helper;
++    } else {
++      args.unshift('--require', helper);
++    }
++    options.env = { ...process.env, NODE_TEST_WATCH_PROBE: probe.path };
++    options.stdio = ['pipe', 'pipe', 'pipe', 'pipe'];
++    if (withIPC) options.stdio.push('ipc');
++  }
++  return spawn(process.execPath, args, options);
++}
++
++async function confirmWatchRunner(child) {
++  const channel = child.stdio[3];
++  const signal = AbortSignal.timeout(common.platformTimeout(60_000));
++  const response = once(channel, 'data', { signal });
++  channel.write('?');
++  const [data] = await response;
++  if (data.toString() !== 'R') throw new Error('Invalid watcher acknowledgement');
++}
++
++// Plain --watch disables preloads in the supervisor. Ask the original
++// script to acknowledge a round trip through its IPC relay after the
++// supervisor has forwarded the entry module and the script is ready.
++function signalFixture(contents) {
++  if (!common.isMacOS) return contents;
++  // The probe belongs to the parent so even a terminated script cannot
++  // leave files in the tree being watched. No signal handlers are changed.
++  const { mkdtempDisposableSync } = require('node:fs');
++  const probe = mkdtempDisposableSync(tmpdir.path + '-signal-');
++  process.once('exit', () => probe.remove());
++  return contents + `
++process.once('message', (msg) => {
++  if (msg.confirmWatch !== process.pid) return;
++  const { watch, writeFileSync } = require('node:fs');
++  const dir = ${JSON.stringify(probe.path)};
++  const marker = require('node:path').join(dir, 'marker');
++  const observer = watch(dir, { persistent: false }, (_, name) => {
++    if (name !== 'marker') return;
++    clearInterval(retry);
++    observer.close();
++    process.send({ watchReady: process.pid, supervisor: process.ppid });
++  });
++  const signal = () => writeFileSync(marker, 'ready');
++  const retry = setInterval(signal, 100);
++  signal();
++});
++`;
++}
++
++async function confirmSignalWatcher(child, pid, entryReported) {
++  if (!entryReported) throw new Error('Missing watch entry report');
++  const signal = AbortSignal.timeout(common.platformTimeout(60_000));
++  const messages = require('node:events').on(child, 'message', { signal });
++  try {
++    child.send({ confirmWatch: Number(pid) });
++    for await (const [msg] of messages) {
++      if (msg.watchReady === Number(pid) && msg.supervisor === child.pid) return;
++    }
++  } finally {
++    await messages.return();
++  }
++  throw new Error('Missing script acknowledgement');
+ }
+ 
+ async function testRunnerWatch({
+@@ -103,8 +178,12 @@
+             file ? fixturePaths[file] : undefined].filter(Boolean);
+   }
+ 
+-  const child = spawn(process.execPath, args,
+-                      { encoding: 'utf8', stdio: 'pipe', cwd });
++  if (common.isMacOS) await waitForWatchEvent();
++  const options = { encoding: 'utf8', stdio: 'pipe', cwd };
++  // A rename must not precede the watcher's first confirmed delivery.
++  const confirmInChild = common.isMacOS &&
++    (action === 'create' || action === 'rename' || action === 'rename2' || isolation === 'none');
++  const child = spawnWatchRunner(args, options, confirmInChild);
+   let stdout = '';
+   let currentRun = '';
+   const runs = [];
+@@ -117,8 +196,26 @@
+     if (testRuns?.length >= 2) ran2.resolve();
+   });
+ 
++  // A completed first run does not imply that macOS has delivered
++  // the file events from creating the test fixtures.
++  async function waitForFirstRun() {
++    await ran1.promise;
++    if (common.isMacOS) {
++      try {
++        if (confirmInChild) {
++          await confirmWatchRunner(child);
++        } else {
++          await waitForWatchEvent();
++        }
++      } catch (err) {
++        child.kill();
++        throw err;
++      }
++    }
++  }
++
+   const testUpdate = async () => {
+-    await ran1.promise;
++    await waitForFirstRun();
+     runs.push(currentRun);
+     currentRun = '';
+     const content = fixtureContent[fileToUpdate];
+@@ -142,7 +239,7 @@
+   };
+ 
+   const testRename = async () => {
+-    await ran1.promise;
++    await waitForFirstRun();
+     runs.push(currentRun);
+     currentRun = '';
+     const fileToRenamePath = tmpdir.resolve(fileToUpdate);
+@@ -172,7 +269,7 @@
+   };
+ 
+   const testDelete = async () => {
+-    await ran1.promise;
++    await waitForFirstRun();
+     runs.push(currentRun);
+     currentRun = '';
+     const fileToDeletePath = tmpdir.resolve(fileToUpdate);
+@@ -206,7 +303,7 @@
+   };
+ 
+   const testCreate = async () => {
+-    await ran1.promise;
++    await waitForFirstRun();
+     runs.push(currentRun);
+     currentRun = '';
+     const newFilePath = tmpdir.resolve(fileToCreate);
+@@ -239,6 +336,10 @@
+ 
+ 
+ module.exports = {
++  spawnWatchRunner,
++  confirmWatchRunner,
++  signalFixture,
++  confirmSignalWatcher,
+   skipIfNoWatch,
+   skipIfNoWatchModeSignals,
+   testRunnerWatch,
+--- a/test/parallel/test-watch-mode-kill-signal-default.mjs
++++ b/test/parallel/test-watch-mode-kill-signal-default.mjs
+@@ -1,20 +1,23 @@
+ // Test that the kill signal sent by --watch defaults to SIGTERM.
+ 
+-import '../common/index.mjs';
++import { isMacOS } from '../common/index.mjs';
++import { waitForWatchEvent } from '../common/watch-barrier.js';
+ import assert from 'node:assert';
+ import { writeFileSync } from 'node:fs';
+ import { spawn } from 'node:child_process';
+ import { once } from 'node:events';
+ import tmpdir from '../common/tmpdir.js';
+ import fixtures from '../common/fixtures.js';
+-import { skipIfNoWatchModeSignals } from '../common/watch.js';
++import { confirmSignalWatcher, signalFixture, skipIfNoWatchModeSignals } from '../common/watch.js';
+ 
+ skipIfNoWatchModeSignals();
+ 
+ tmpdir.refresh();
+ const indexPath = tmpdir.resolve('kill-signal-for-watch.js');
+-const indexContents = fixtures.readSync('kill-signal-for-watch.js', 'utf8');
++const indexContents = signalFixture(fixtures.readSync('kill-signal-for-watch.js', 'utf8'));
+ writeFileSync(indexPath, indexContents);
++
++if (isMacOS) await waitForWatchEvent();
+ 
+ const child = spawn(
+   process.execPath,
+@@ -27,6 +30,7 @@
+ 
+ let stdout = '';
+ let firstGrandchildPid;
++let entryReported = false;
+ child.stdout.on('data', (data) => {
+   const dataStr = data.toString();
+   console.log(`[STDOUT] ${dataStr}`);
+@@ -45,12 +49,24 @@
+ // end up in an infinite loop and never receive the stdout of the grandchildren in time.
+ // Only write once to verify the first grandchild process receives the expected signal.
+ // We don't care about the subsequent grandchild processes.
+-child.on('message', (msg) => {
++child.on('message', async (msg) => {
+   console.log(`[MESSAGE]`, msg);
++  if (isMacOS && msg?.['watch:require']?.includes(indexPath)) entryReported = true;
+   if (!firstGrandchildPid && typeof msg === 'string') {
+     const match = msg.match(/script ready (\d+)/);
+     if (match) {
+       firstGrandchildPid = match[1];  // This is the first grandchild
++      if (isMacOS) {
++        try {
++          await confirmSignalWatcher(child, firstGrandchildPid, entryReported);
++          await waitForWatchEvent();
++          writeFileSync(indexPath, indexContents);
++        } catch (err) {
++          child.kill();
++          throw err;
++        }
++        return;
++      }
+       const writeDelay = 1000;  // Delay to reduce the chance of fs events coalescing
+       console.log(`[PARENT] writing to restart ${firstGrandchildPid} after ${writeDelay}ms`);
+       setTimeout(() => {
+--- a/test/parallel/test-watch-mode-kill-signal-override.mjs
++++ b/test/parallel/test-watch-mode-kill-signal-override.mjs
+@@ -1,21 +1,24 @@
+ // Test that the kill signal sent by --watch can be overridden to SIGINT
+ // by using --watch-kill-signal.
+ 
+-import '../common/index.mjs';
++import { isMacOS } from '../common/index.mjs';
++import { waitForWatchEvent } from '../common/watch-barrier.js';
+ import assert from 'node:assert';
+ import { writeFileSync } from 'node:fs';
+ import { spawn } from 'node:child_process';
+ import { once } from 'node:events';
+ import tmpdir from '../common/tmpdir.js';
+ import fixtures from '../common/fixtures.js';
+-import { skipIfNoWatchModeSignals } from '../common/watch.js';
++import { confirmSignalWatcher, signalFixture, skipIfNoWatchModeSignals } from '../common/watch.js';
+ 
+ skipIfNoWatchModeSignals();
+ 
+ tmpdir.refresh();
+ const indexPath = tmpdir.resolve('kill-signal-for-watch.js');
+-const indexContents = fixtures.readSync('kill-signal-for-watch.js', 'utf8');
++const indexContents = signalFixture(fixtures.readSync('kill-signal-for-watch.js', 'utf8'));
+ writeFileSync(indexPath, indexContents);
++
++if (isMacOS) await waitForWatchEvent();
+ 
+ const child = spawn(
+   process.execPath,
+@@ -28,6 +31,7 @@
+ 
+ let stdout = '';
+ let firstGrandchildPid;
++let entryReported = false;
+ child.stdout.on('data', (data) => {
+   const dataStr = data.toString();
+   console.log(`[STDOUT] ${dataStr}`);
+@@ -46,12 +50,24 @@
+ // end up in an infinite loop and never receive the stdout of the grandchildren in time.
+ // Only write once to verify the first grandchild process receives the expected signal.
+ // We don't care about the subsequent grandchild processes.
+-child.on('message', (msg) => {
++child.on('message', async (msg) => {
+   console.log(`[MESSAGE]`, msg);
++  if (isMacOS && msg?.['watch:require']?.includes(indexPath)) entryReported = true;
+   if (!firstGrandchildPid && typeof msg === 'string') {
+     const match = msg.match(/script ready (\d+)/);
+     if (match) {
+       firstGrandchildPid = match[1];  // This is the first grandchild
++      if (isMacOS) {
++        try {
++          await confirmSignalWatcher(child, firstGrandchildPid, entryReported);
++          await waitForWatchEvent();
++          writeFileSync(indexPath, indexContents);
++        } catch (err) {
++          child.kill();
++          throw err;
++        }
++        return;
++      }
+       const writeDelay = 1000;  // Delay to reduce the chance of fs events coalescing
+       console.log(`[PARENT] writing to restart ${firstGrandchildPid} after ${writeDelay}ms`);
+       setTimeout(() => {
+--- /dev/null
++++ b/test/common/watch-child-ready.js
+@@ -0,0 +1,34 @@
++'use strict';
++
++// The test runner may pass --require to the test processes it starts.
++// Only its own event loop should acknowledge the parent's request.
++const dir = process.env.NODE_TEST_WATCH_PROBE;
++if (dir) {
++  delete process.env.NODE_TEST_WATCH_PROBE;
++  const { watch, writeFileSync } = require('node:fs');
++  const { join } = require('node:path');
++  const { Socket } = require('node:net');
++  const channel = new Socket({ fd: 3, readable: true, writable: true });
++  channel.once('data', () => {
++    // Check before installing our probe so it cannot satisfy this condition.
++    if (!process.getActiveResourcesInfo().includes('FSEventWrap')) {
++      throw new Error('No active filesystem watcher after the first run');
++    }
++    // Keep this handle open until process exit to avoid reconfiguring
++    // the shared FSEvents stream between the acknowledgement and creation.
++    const probe = watch(dir, { persistent: false });
++    function signal() {
++      writeFileSync(join(dir, 'marker'), 'ready');
++    }
++    const retry = setInterval(signal, 100);
++    probe.on('change', function observed(event, name) {
++      if (name !== 'marker') return;
++      probe.off('change', observed);
++      clearInterval(retry);
++      channel.end('R');
++    });
++    signal();
++  });
++}
++
++module.exports = require('node:test/reporters').spec;
+--- a/test/sequential/test-watch-mode.mjs
++++ b/test/sequential/test-watch-mode.mjs
+@@ -1,4 +1,5 @@
+ import * as common from '../common/index.mjs';
++import { waitForWatchEvent } from '../common/watch-barrier.js';
+ import tmpdir from '../common/tmpdir.js';
+ import assert from 'node:assert';
+ import path from 'node:path';
+@@ -899,6 +900,8 @@
+     const file = createTmpFile();
+     const watchedFile = createTmpFile('', '.js', dir);
+     const configFile = createTmpFile(JSON.stringify({ watch: { 'watch-path': [dir] } }), '.json', dir);
++    // Let fixture creation settle before starting --watch-path.
++    if (common.isMacOS) await waitForWatchEvent();
+ 
+     const args = [`--config-file=${configFile}`, file];
+     const { stderr, stdout } = await runWriteSucceed({ file, watchedFile, args });
+--- a/tools/test.py
++++ b/tools/test.py
+@@ -31,6 +31,7 @@
+ from __future__ import print_function
+ from typing import Dict
+ import logging
++import json
+ import argparse
+ import os
+ import re
+@@ -1631,25 +1632,19 @@
+   return paths
+ 
+ 
+-def get_env_type(vm, options_type, context):
+-  if options_type is not None:
+-    env_type = options_type
+-  else:
+-    # 'simple' is the default value for 'env_type'.
+-    env_type = 'simple'
+-    ssl_ver = Execute([vm, '-p', 'process.versions.openssl'], context).stdout
+-    if 'fips' in ssl_ver:
+-      env_type = 'fips'
+-  return env_type
+-
+-
+-def get_asan_state(vm, context):
+-  asan = Execute([vm, '-p', 'process.config.variables.asan'], context).stdout.strip()
+-  return "on" if asan == "1" else "off"
+-
+-def get_pointer_compression_state(vm, context):
+-  pointer_compression = Execute([vm, '-p', 'process.config.variables.v8_enable_pointer_compression'], context).stdout.strip()
+-  return "on" if pointer_compression == "1" else "off"
++def probe_vm(vm, context):
++  # Each distinct runner must inspect its own binary. Collect the same
++  # scalar values together before starting the filesystem tests.
++  script = """JSON.stringify([
++    process.arch, process.versions.openssl, process.config.variables.asan,
++    process.config.variables.v8_enable_pointer_compression,
++    process.features.inspector, process.config.variables.node_use_ffi
++  ].map(String))"""
++  output = Execute([vm, '-p', script], context)
++  if output.exit_code != 0:
++    raise RuntimeError("Cannot inspect %s: %s" % (vm, output.stderr.rstrip()))
++  return json.loads(output.stdout)
++
+ 
+ def Main():
+   parser = BuildOptions()
+@@ -1734,25 +1729,25 @@
+   unclassified_tests = [ ]
+   globally_unused_rules = None
+ 
++  inspector = ssl = ffi = None
+   for arch in options.arch:
+     for mode in options.mode:
+       vm = context.GetVm(arch, mode)
+       if not exists(vm):
+         print("Can't find shell executable: '%s'" % vm)
+         continue
+-      archEngineContext = Execute([vm, "-p", "process.arch"], context)
+-      vmArch = archEngineContext.stdout.rstrip()
+-      if archEngineContext.exit_code != 0 or vmArch == "undefined":
+-        print("Can't determine the arch of: '%s'" % vm)
+-        print(archEngineContext.stderr.rstrip())
+-        continue
++      vmArch, ssl, asan, compression, inspector, ffi = probe_vm(vm, context)
++      if vmArch == 'undefined':
++        raise RuntimeError("Cannot determine architecture of %s" % vm)
++      env_type = options.type if options.type is not None else (
++          'fips' if 'fips' in ssl else 'simple')
+       env = {
+         'mode': mode,
+         'system': utils.GuessOS(),
+         'arch': vmArch,
+-        'type': get_env_type(vm, options.type, context),
+-        'asan': get_asan_state(vm, context),
+-        'pointer_compression': get_pointer_compression_state(vm, context),
++        'type': env_type,
++        'asan': 'on' if asan == '1' else 'off',
++        'pointer_compression': 'on' if compression == '1' else 'off',
+       }
+       for path in paths:
+         test_list = root.ListTests([], path, context, arch, mode)
+@@ -1766,20 +1761,15 @@
+         all_cases += cases
+         all_unused.append(unused_rules)
+ 
++  if inspector is None:
++    raise RuntimeError("No Node binary found for test discovery")
++
+   # We want to skip the inspector tests if node was built without the inspector.
+-  has_inspector = Execute([vm,
+-      '-p', 'process.features.inspector'], context)
+-  if has_inspector.stdout.rstrip() == 'false':
++  if inspector == 'false':
+     context.v8_enable_inspector = False
+-
+-  has_crypto = Execute([vm,
+-      '-p', 'process.versions.openssl'], context)
+-  if has_crypto.stdout.rstrip() == 'undefined':
++  if ssl == 'undefined':
+     context.node_has_crypto = False
+-
+-  has_ffi = Execute([vm,
+-      '-p', 'process.config.variables.node_use_ffi'], context)
+-  if has_ffi.stdout.rstrip() != 'true':
++  if ffi != 'true':
+     context.node_has_ffi = False
+ 
+   if options.cat:
