@@ -17,6 +17,17 @@ SHA-256 (official upstream patch): `00fd8e3b123dd4962de9f659029caee0a6446eb6bf4b
 
 SHA-256 (release-context backport): `95d84f5633bbac2b301fdbe15d3df118f06b251f375610e87696fe77ac573979`
 
+### Native Rake 13 compatibility (release 5)
+
+[Work task #482](https://github.com/Nijida-Studio/Daruma-Project/issues/482). Upstream [77ecfcd](https://github.com/asciidoctor/asciidoctor/commit/77ecfcd25ef4e462d60358f7071763fb46d7bdba) switches development-only Rake from `~>12.3.0` to `~>13.3.0`; that range excludes Ruby 4.1.0's bundled 13.4.2. The [Daruma backport](asciidoctor-2.0.26-rake-13-backport.patch) adapts the exact context and explicitly extends the range to `>=13.3.0,<14`. This is a Daruma test-harness adjustment, not an upstream runtime bug. No other dependency, test assertion or target changes.
+
+- **Verification:** all 61 published Rake gem files correspond to the installed native Ruby provider and its original suite passed 602 tests. The Asciidoctor patches apply exactly; source-tree comparison against the original release shows only the Minitest and Rake development lines. Offline isolated Bundler activation pins and checks native 13.4.2. Full Asciidoctor regression acceptance remains pending due to unresolved providers.
+- **Retest/removal condition:** replace the backport when a released upstream development range covers the matching native Rake, update the exact local Bundler pin on Ruby upgrades and require the complete unchanged suite.
+
+SHA-256 (official upstream patch): `928e5dc968d64d9c4b342529aa29e1f44def7449c1a8f036efe494ffbfe8c853`
+
+SHA-256 (Daruma patch): `0fad821ecf8784f9805da01dc5edc24f7cbf02b1870e0c16040e7ebec1a46065`
+
 ## Daruma packaging and test harness
 
 ### Native Ruby staging helper and redundant cache removal

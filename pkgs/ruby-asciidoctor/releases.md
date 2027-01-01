@@ -11,7 +11,8 @@
 | 2.0.26 | 1 | Unpublished; source-only preparation, superseded by release 2 | [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397), [#430](https://github.com/Nijida-Studio/Daruma-Project/issues/430) |
 | 2.0.26 | 2 | Unpublished; language partition verified in staging, superseded by release 3 | [#434](https://github.com/Nijida-Studio/Daruma-Project/issues/434), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 | 2.0.26 | 3 | Unpublished; canonical Ruby gem name, stage verified, superseded by release 4 | [#443](https://github.com/Nijida-Studio/Daruma-Project/issues/443), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
-| 2.0.26 | 4 | Unpublished; upstream Minitest 5.26 backport, full build blocked | [#446](https://github.com/Nijida-Studio/Daruma-Project/issues/446), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
+| 2.0.26 | 4 | Unpublished; upstream Minitest 5.26 backport, superseded by release 5 | [#446](https://github.com/Nijida-Studio/Daruma-Project/issues/446), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
+| 2.0.26 | 5 | Unpublished; native Rake 13 test harness migration, full build blocked | [#482](https://github.com/Nijida-Studio/Daruma-Project/issues/482), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 
 ## Source provenance
 
@@ -99,3 +100,21 @@ SHA-256 (release-context backport): `95d84f5633bbac2b301fdbe15d3df118f06b251f375
   SHA-256: `6c72e76a848177848dfc68617142bb979b08f504bee31e0326127d04c0704443`
 
 RPM6 verified all five header and payload digests; source RPM unsigned. Contains both pinned original source files, exact SPEC, unchanged staging helper and the backported patch. Use release 4 for future acceptance, which remains tracked in #397.
+
+### 2.0.26-5
+
+**2027-01-01 — Native Rake 13 regression harness migration ([#482](https://github.com/Nijida-Studio/Daruma-Project/issues/482)).** Adapt the Rake-only change from [upstream commit 77ecfcd](https://github.com/asciidoctor/asciidoctor/commit/77ecfcd25ef4e462d60358f7071763fb46d7bdba) to the R4 gemspec, extending the upstream `~>13.3.0` range to `>=13.3.0,<14` for Daruma's bundled 13.4.2. BuildRequires use the actual owning Ruby package (`ruby >=4.1.0-2,<4.2`), not nonexistent standalone Rake RPM capabilities. The local offline Bundler profile pins 13.4.2 and checks the loaded gem version and path. No regression assertions, target, runtime payload, original source, or other test requirements changed. Complete original-source comparison found exactly the two development dependency lines from R4 and R5. Source preparation and unsigned source RPM succeeded; all five digests verified. Isolated offline Bundler activation of bundled Rake 13.4.2 succeeded. Ordinary `rpmbuild -ba` rejected 11 unresolved test-provider names (exit 11) before original tests; no binary RPM or acceptance claim. Retains #397/#444 gates.
+
+SHA-256 (SPEC): `c9dfc7309b3dd82e7a70f1b0ed523b63442bd0324537d21abf0b0e2c83725bdf`
+
+SHA-256 (official upstream Rake patch): `928e5dc968d64d9c4b342529aa29e1f44def7449c1a8f036efe494ffbfe8c853`
+
+SHA-256 (Daruma Rake 13 backport): `0fad821ecf8784f9805da01dc5edc24f7cbf02b1870e0c16040e7ebec1a46065`
+
+#### Artifact checksums (unsigned source-only preparation)
+
+- **`ruby-asciidoctor-2.0.26-5.src.rpm`**
+
+  SHA-256: `c7c835fce3f4d3d9280a3a7f30746e0690f5faaf5f9b4d3de3ec26fb1687a29b`
+
+Source RPM includes both unchanged original source files, exact SPEC, staging helper and both test-only patches. Use release 5 for future acceptance.

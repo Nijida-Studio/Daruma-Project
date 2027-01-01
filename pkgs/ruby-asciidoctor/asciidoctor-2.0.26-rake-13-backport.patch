@@ -1,0 +1,18 @@
+From: Daruma Project
+Subject: [PATCH] Use Rake 13 for development tests
+
+Adapt upstream 77ecfcd25ef4e462d60358f7071763fb46d7bdba to the pinned
+release and extend its ~> 13.3.0 test-only range to include native Rake
+13.4.2 bundled with Daruma Ruby 4.1. No runtime or test code changes.
+
+--- a/asciidoctor.gemspec
++++ b/asciidoctor.gemspec
+@@ -42,7 +42,7 @@ Gem::Specification.new do |s|
+   s.add_development_dependency 'haml', '~> 6.3.0'
+   s.add_development_dependency 'minitest', '~> 5.26.0'
+   s.add_development_dependency 'nokogiri', '~> 1.13.0'
+-  s.add_development_dependency 'rake', '~> 12.3.0'
++  s.add_development_dependency 'rake', '>= 13.3.0', '< 14'
+   s.add_development_dependency 'slim', '~> 4.1.0'
+   s.add_development_dependency 'tilt', '~> 2.0.0'
+ end

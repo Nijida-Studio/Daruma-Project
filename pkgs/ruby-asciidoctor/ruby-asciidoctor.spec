@@ -21,6 +21,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/443
 # ODTS Upstream Minitest compatibility backport: #446
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/446
+# ODTS Native Rake 13 compatibility: #482
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/482
 # ODTS Native build/test acceptance: #397
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/397
 %global ruby /opt/daruma.opt/ruby/bin/ruby
@@ -28,7 +30,7 @@
 %global gemdir /opt/daruma.opt/ruby/lib/ruby/gems/4.1.0
 Name:           ruby-asciidoctor
 Version:        2.0.26
-Release:        4
+Release:        5
 %global gemroot %{gemdir}/gems/asciidoctor-%{version}
 Summary:        Ruby-based AsciiDoc processor and publishing toolchain
 License:        MIT
@@ -42,11 +44,15 @@ Source2:        daruma-asciidoctor-stage.sh
 # Upstream a66e9a4e22113cd28da492b4a00701be3c80778f; context adapted to the pinned release.
 Patch0:         asciidoctor-2.0.26-minitest-5.26-backport.patch
 # Patch0 SHA256: 95d84f5633bbac2b301fdbe15d3df118f06b251f375610e87696fe77ac573979
+# Upstream 77ecfcd25ef4e462d60358f7071763fb46d7bdba adapted; Daruma extension to 13.4.2.
+Patch1:         asciidoctor-2.0.26-rake-13-backport.patch
+# Patch1 SHA256: 0fad821ecf8784f9805da01dc5edc24f7cbf02b1870e0c16040e7ebec1a46065
 BuildArch:      noarch
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
-BuildRequires:  drm-ruby >= 4.1.0
-BuildRequires:  drm-ruby < 4.2
+BuildRequires:  ruby >= 4.1.0-2
+BuildRequires:  ruby < 4.2
+# Native Ruby owns the bundled Rake; exact gem activation is checked below.
 BuildRequires:  %{__tar}
 BuildRequires:  %{__gzip}
 # Test-only providers from upstream release Gemfile/gemspec. These are not runtime or Virgin dependencies.
@@ -62,8 +68,6 @@ BuildRequires:  rubygem(minitest) >= 5.26.0
 BuildRequires:  rubygem(minitest) < 5.27
 BuildRequires:  rubygem(nokogiri) >= 1.13.0
 BuildRequires:  rubygem(nokogiri) < 1.14
-BuildRequires:  rubygem(rake) >= 12.3.0
-BuildRequires:  rubygem(rake) < 12.4
 BuildRequires:  rubygem(slim) >= 4.1.0
 BuildRequires:  rubygem(slim) < 4.2
 BuildRequires:  rubygem(tilt) >= 2.0.0
@@ -110,6 +114,8 @@ printf '%%s  %%s\n' 16e3accf1fc206bbd6335848649d7fd65f31d2daa60d85af13d47a8ee4b0
 %setup -q -n asciidoctor-%{version}
 printf '%%s  %%s\n' 95d84f5633bbac2b301fdbe15d3df118f06b251f375610e87696fe77ac573979 '%{PATCH0}' | /usr/bin/shasum -a 256 -c -
 /usr/bin/patch -p1 -F 0 < '%{PATCH0}'
+printf '%%s  %%s\n' 0fad821ecf8784f9805da01dc5edc24f7cbf02b1870e0c16040e7ebec1a46065 '%{PATCH1}' | /usr/bin/shasum -a 256 -c -
+/usr/bin/patch -p1 -F 0 < '%{PATCH1}'
 
 %build
 # Pure Ruby; the official versioned gem is byte-for-byte corroborated by the source release.
@@ -200,7 +206,11 @@ ADOC
 # The upstream Gemfile and test files remain unchanged.
 %{ruby} -e 'src=File.read("Gemfile"); src=src.sub(/^group :docs do\n.*?^end\n/m, ""); src=src.sub(/^group :coverage do\n.*?^end unless .*\n/m, ""); abort if src.include?("group :docs") || src.include?("group :coverage"); File.write("Gemfile.daruma-tests",src)'
 export BUNDLE_GEMFILE="$PWD/Gemfile.daruma-tests" BUNDLE_WITHOUT=coverage:docs SOURCE_DATE_EPOCH=1521504000
+# Pin the proven bundled Rake for this local regression profile, within Patch1 range.
+printf '\ngem "rake", "= 13.4.2"\n' >> Gemfile.daruma-tests
+%{ruby} -rrubygems -e 's=Gem::Specification.find_by_name("rake","= 13.4.2"); abort unless s.full_gem_path=="%{gemdir}/gems/rake-13.4.2"'
 /opt/daruma.opt/ruby/bin/bundle lock --local
+/opt/daruma.opt/ruby/bin/bundle exec %{ruby} -rrake -e 's=Gem.loaded_specs.fetch("rake"); abort unless Rake::VERSION=="13.4.2" && s.full_gem_path=="%{gemdir}/gems/rake-13.4.2"; puts "Native Rake #{Rake::VERSION}: #{s.full_gem_path}"'
 /opt/daruma.opt/ruby/bin/bundle exec %{ruby} -w /opt/daruma.opt/ruby/bin/rake test:all
 
 %files
