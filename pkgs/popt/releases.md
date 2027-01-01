@@ -12,7 +12,7 @@
 | 1.19 | 2 | Bootstrap history | Historical bootstrap work (see below) |
 | 1.19 | 3 | Bootstrap history | Historical bootstrap work (see below) |
 | 1.19 | 4 | Built, tested and installed locally | Historical bootstrap work (see below) |
-| 1.19 | 5 | Built and tested; unpublished candidate | [#403](https://github.com/Nijida-Studio/Daruma-Project/issues/403) |
+| 1.19 | 5 | Built, tested, locally signed and installed 2027-01-01; unpublished | [#403](https://github.com/Nijida-Studio/Daruma-Project/issues/403) |
 
 ## Source provenance
 
@@ -93,3 +93,79 @@ The original functional SPEC is recorded in [commit cd5bf5b](https://github.com/
   SHA-256: `99dbd6a1798978079c3e520b563b1123e70bfa30456c1a3af465c366c5026790`
 
 All eight RPMs passed the five RPM6 header/payload digest checks. The matching dSYM UUID is `563E5725-300C-31BC-A59C-82C898B896EC`; do not mix debug payloads with another build.
+
+#### Verified canonical rebuild on committed SPEC (2027-01-01)
+
+Rebuilt from the exact canonical SPEC in [commit a5960d3](https://github.com/Nijida-Studio/Daruma-Project/commit/a5960d327b71ff846e472c721803808188676432), with comment-only changes since the initial candidate. Upstream archive, two patches, debug helper and original assertions unchanged.
+
+SHA-256 (SPEC): `23fdda7c8c68e913dc2bd9d3c7a32b46bbe438a6e16dc81b0224f23512886498`
+
+Normal native DBS/RPM6 build exited 0; original testit.sh 1/1 PASS, no skip/fail/error. Shared and actual static-archive consumers passed; all 36 gettext catalogs decoded; DE/JA/C diagnostics verified. Seven nonempty binary RPMs and SRPM, no overlapping paths, all five RPM digest checks valid. Matching native ARM64 dylib/dSYM UUID `1E26BAE4-D889-3798-B25D-4B83FD1820FE`; LLDB source listing passed using extracted debugsrc after the original BUILD directory was removed. Use this exact build's packages together, not the initial candidates.
+
+#### Artifact checksums (canonical rebuild, unsigned)
+
+- **`popt-1.19-5.aarch64.rpm`**
+
+  SHA-256: `9b3bb44c76d9bf7b8c7faaad0138d5cd50ed0619baa552d703c43ae30d1cd296`
+
+- **`popt-debug-1.19-5.aarch64.rpm`**
+
+  SHA-256: `08afe261a3363d5066c821d68cfb48c2e1bff2a8ffa61b4d2d5b3e80c4c7e46d`
+
+- **`popt-debugsrc-1.19-5.aarch64.rpm`**
+
+  SHA-256: `834eac62e8b1ec4ff598e3b69a94cd3cc1ddb39ddbdfd8112803785dcf93edb7`
+
+- **`popt-devel-1.19-5.aarch64.rpm`**
+
+  SHA-256: `92e9925a7f8235be54ec1231c36e219ca07168177777457cea32868146e3c9c2`
+
+- **`popt-doc-1.19-5.aarch64.rpm`**
+
+  SHA-256: `33dd40a3110936bbc1b6bc3817ad74be8e23ce4555d17830824697e54f799870`
+
+- **`popt-lang-1.19-5.aarch64.rpm`**
+
+  SHA-256: `90f7a93b7c354b335a5f47e57f7ee0548a7cc6e29e2dee2a47fed2525c15ecb9`
+
+- **`popt-static-devel-1.19-5.aarch64.rpm`**
+
+  SHA-256: `23d59a45a44dfad9e6222fd5628e88ccd7699ba7a27050dca2b23a354c6681be`
+
+- **`popt-1.19-5.src.rpm`**
+
+  SHA-256: `228ebb8d239d365c79036bfb2ac03770f07b7cdb780a2f9090d7b21860d324dc`
+
+#### Local installation (2027-01-01)
+
+After the Node RPM build exited, all seven matching rebuilt binary RPMs were signed with the existing local Daruma build key, checked against the trusted RPM keyring, and installed after a successful ordinary transaction test. All package verification and RPM database integrity checks succeeded. Inventory diff: old `drm-popt-1.19-4` removed; the seven new popt RPMs added; no other package changed. Installed RPM 6.1.1 and both compatibility capabilities verified. Installed shared and archive-by-path static consumers passed, with DE/JA/C locale output verified. Installed dylib/dSYM UUID matched; LLDB listed `popt.c:156` from the installed debugsrc without source-map and without launching a live process. No public release; clean-guest integration remains pending.
+
+#### Artifact checksums (locally signed binary RPMs)
+
+- **`popt-1.19-5.aarch64.rpm`**
+
+  SHA-256: `5783eef2e9fc203004168a1501477b869ae8ae4d3b3ad7d2b7b12c956d664c0e`
+
+- **`popt-debug-1.19-5.aarch64.rpm`**
+
+  SHA-256: `1fd887cfe558113504483115707f014b8ddc4eb144c1e880c76ab198f3480c2d`
+
+- **`popt-debugsrc-1.19-5.aarch64.rpm`**
+
+  SHA-256: `82c5c5f100ad75b70309da67d289fb15cb20c391776c9f1160392ab496e6dfd7`
+
+- **`popt-devel-1.19-5.aarch64.rpm`**
+
+  SHA-256: `7fefcde181b11e61ae5cd297738da1d036aa427fc8564e534478c1766274987c`
+
+- **`popt-doc-1.19-5.aarch64.rpm`**
+
+  SHA-256: `b8f586dbd50a4b6ef4a8eee080566cc11989e545de1146380e3881ea33b4ad7c`
+
+- **`popt-lang-1.19-5.aarch64.rpm`**
+
+  SHA-256: `26cb83547ac94b41e63a2a668a4365a20ad845611ef4292c667f7ffdaf3acb50`
+
+- **`popt-static-devel-1.19-5.aarch64.rpm`**
+
+  SHA-256: `a24b55b16ca7ecff8d3648532fd0d6e3d2336eecde6332e745dbe44e9cb75bea`

@@ -53,12 +53,12 @@ pkg-config --cflags --libs popt
 
 ## Package status
 
-**English:** Version 1.19, Daruma release 5, was built and tested successfully. Seven unsigned binary RPMs and one SRPM exist as unpublished candidates; signing, local installation and clean-guest acceptance remain pending. The existing `../drm-popt/drm-popt.spec` describes the still-installed bootstrap release 4 and is retained until clean-guest migration is accepted. Both refer to one package identity.
+**English:** Version 1.19, Daruma release 5, was built, tested, signed with the local build key and installed successfully as seven RPMs. It has not been publicly released. The existing `../drm-popt/drm-popt.spec` is the historical bootstrap release 4, superseded locally and retained until clean-guest migration is accepted. Both refer to one package identity.
 
-**Deutsch:** Version 1.19, Daruma-Release 5, wurde erfolgreich gebaut und getestet. Sieben unsignierte Binär-RPMs und ein SRPM liegen als unveröffentlichte Kandidaten vor; Signierung, lokale Installation und Abnahme in einer sauberen VM stehen noch aus. Der bisherige SPEC `../drm-popt/drm-popt.spec` beschreibt den weiterhin installierten Bootstrap-Release 4 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität.
+**Deutsch:** Version 1.19, Daruma-Release 5, wurde gebaut, getestet, mit dem lokalen Build-Schlüssel signiert und erfolgreich als sieben RPMs installiert. Eine öffentliche Veröffentlichung ist noch nicht erfolgt. Der bisherige SPEC `../drm-popt/drm-popt.spec` beschreibt den lokal abgelösten Bootstrap-Release 4 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität.
 
-**日本語:** バージョン 1.19、Daruma リリース 5 はビルドとテストが完了しています。署名されていないバイナリ RPM 7 個とソース RPM 1 個が未公開の候補版として用意されています。署名、ローカルへのインストール、クリーンな VM での受け入れ確認は未実施です。`../drm-popt/drm-popt.spec` は現在もインストールされているブートストラップ・リリース 4 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。
+**日本語:** バージョン 1.19、Daruma リリース 5 はビルド、テスト、ローカルビルド鍵による署名、7 個の RPM のインストールが完了しています。一般公開はまだ行っていません。`../drm-popt/drm-popt.spec` はローカルで置き換えられたブートストラップ・リリース 4 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。
 
 ## Known errors
 
-- **2027-01-01 · [1.19-5](knownerrors-1.19-5.md)** — Two corrected pkg-config metadata defects; no unresolved runtime bug established. Local migration and clean-guest acceptance pending.
+- **2027-01-01 · [1.19-5](knownerrors-1.19-5.md)** — Two corrected pkg-config metadata defects; no unresolved runtime bug established. Local migration verified; clean-guest acceptance pending.
