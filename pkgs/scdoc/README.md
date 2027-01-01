@@ -1,0 +1,45 @@
+# scdoc
+
+**Package identity:** `scdoc` · [upstream](https://git.sr.ht/~sircmpwn/scdoc) · MIT · Apple Silicon macOS (Darwin arm64). [Package Epic #398](https://github.com/Nijida-Studio/Daruma-Project/issues/398).
+
+**Candidate only:** version 1.11.5, Daruma release 2; built and tested locally, not signed, installed or published. The existing `../drm-scdoc/drm-scdoc.spec` describes the installed bootstrap release 1, retained temporarily until the clean-guest migration is accepted. These are one package identity, not two catalog entries.
+
+## English
+
+scdoc is a small C99 command-line generator that turns plain, readable scdoc markup into roff manual pages. It reads standard input, writes standard output, supports the standard `SOURCE_DATE_EPOCH` reproducible-build date and requires no large documentation runtime. Daruma uses it to generate RPM 6's manual pages at build time.
+
+```sh
+scdoc < example.1.scd > example.1
+man ./example.1
+```
+
+The runtime RPM includes the executable, manual pages and pkg-config metadata. Separate `scdoc-debug` and `scdoc-debugsrc` RPMs provide matching Mach-O symbols and C source/header files for optional debugging; they are not necessary for normal use. Release 2 is a packaging migration, not an upstream source change.
+
+## Deutsch
+
+scdoc ist ein kleines, in C99 geschriebenes Kommandozeilenprogramm, das leicht lesbare scdoc-Auszeichnung in roff-Manpages umwandelt. Es liest von der Standardeingabe, schreibt auf die Standardausgabe und unterstützt das reproduzierbare Datum über `SOURCE_DATE_EPOCH`. Daruma benötigt es zum Erzeugen der Handbuchseiten von RPM 6 beim Bau.
+
+```sh
+scdoc < beispiel.1.scd > beispiel.1
+man ./beispiel.1
+```
+
+Das Hauptpaket enthält Programm, Handbuchseiten und pkg-config-Metadaten. Die optionalen Pakete `scdoc-debug` und `scdoc-debugsrc` enthalten passende Mach-O-Debugsymbole bzw. C-Quellen und Header. Release 2 ist eine Umstellung der Paketierung; der Upstream-Quellcode wurde nicht geändert. Die Veröffentlichung und die Prüfung des Upgrades in einer sauberen VM stehen noch aus.
+
+## 日本語
+
+scdoc は、読みやすい scdoc マークアップを roff 形式のマニュアルページに変換する、C99 製の小さなコマンドラインツールです。標準入力から読み込み、標準出力に書き出します。再現可能なビルドの日付指定に使う `SOURCE_DATE_EPOCH` にも対応しています。Daruma では RPM 6 のビルド時にマニュアルページを生成するために使います。
+
+```sh
+scdoc < example.1.scd > example.1
+man ./example.1
+```
+
+メインパッケージには実行ファイル、マニュアルページ、pkg-config のメタデータが含まれます。任意の `scdoc-debug` と `scdoc-debugsrc` には、それぞれ対応する Mach-O デバッグシンボルと C のソースコード・ヘッダーが含まれます。Daruma リリース 2 はパッケージ構成の変更で、上流のソースコードは変更していません。クリーンな VM でのアップグレード確認および公開はまだ行っていません。
+
+## Catalog records
+
+- [Release history](releases.md)
+- [Environment roles and dependencies](environment.md)
+- [Patch and packaging notes](patches.md)
+- [Known errors and acceptance limits: 1.11.5-2](knownerrors-1.11.5-2.md)

@@ -1,0 +1,9 @@
+--- a/popt.pc.in
++++ b/popt.pc.in
+@@ -7,5 +7,5 @@
+ Version: @VERSION@
+ Description: popt library.
+ Libs: -L${libdir} -lpopt
+-Libs.private: @LIBICONV@
++Libs.private: @LIBINTL@ @LIBICONV@
+ Cflags: -I${includedir}

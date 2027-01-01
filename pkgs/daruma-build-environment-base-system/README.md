@@ -1,0 +1,9 @@
+# Virgin Daruma · Build environment base system
+
+`daruma-build-environment-base-system` is the provisional metadata-only RPM for the common native DBS build base (#179). It is neither the end-user base nor a replacement for `daruma-base-system` (macOS host capability declarations) or `daruma-build-system` (DBS helper and workspace infrastructure).
+
+The initial common set is explicitly listed in the SPEC. RPM6 with its native OpenPGP backend is the target, not the current unsigned bootstrap RPM4. The RPM runtime dependencies are declared by RPM and its providers. Apple Silicon macOS, the native SDK and Apple system facilities remain host prerequisites. The VM's dependency resolver and repository configuration are provisioned by the VM/bootstrap orchestration, not by this metadata RPM; the Zypper integration is still being developed.
+
+Only ordinary common build tools and the toolchain for rebuilding this base itself are required. The initial SPEC deliberately does not require Java, Erlang, Ruby, Node, Yarn, browsers, Emacs, D, Doxygen, D-Bus, the optional GUI stack, pytest providers, lit, test frameworks, debug packages or general development headers. A package that needs any of these for its actual build or applicable tests declares them separately; the build guest obtains them before the relevant phase. Library runtime dependencies follow from their owning RPMs. This is not a waiver of package acceptance checks. No production signing key belongs in Virgin or a build guest.
+
+A clean macOS guest will be used to verify the complete dependency closure, the self-build of Virgin, one package with additional build dependencies, and the original applicable tests with separate test prerequisites. Record the package inventory and refine this SPEC as necessary. The first SPEC/RPM construction is a separate deliverable from guest and publication acceptance.
