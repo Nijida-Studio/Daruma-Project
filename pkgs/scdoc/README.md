@@ -2,7 +2,12 @@
 
 **Package identity:** `scdoc` · [upstream](https://git.sr.ht/~sircmpwn/scdoc) · MIT · **Environment:** Build Base System. [Package Epic #398](https://github.com/Nijida-Studio/Daruma-Project/issues/398) · [Work task #404](https://github.com/Nijida-Studio/Daruma-Project/issues/404).
 
-[English](#english) · [Deutsch](#deutsch) · [日本語](#日本語) · [Package status / Paketstatus / パッケージの状態](#package-status) · [Catalog records / Katalogeinträge / カタログ情報](#catalog-records)
+| Package database | Package files | Contents |
+| --- | --- | --- |
+| [Package database](../README.md) | [SPEC](scdoc.spec) | [English](#english) |
+| [All packages](../README.md#all) | [Release history](releases.md) | [Deutsch](#deutsch) |
+| [Text](../README.md#text) | [Patches](patches.md) | [日本語](#日本語) |
+| | [Known errors and acceptance limits](knownerrors-1.11.5-2.md) | [Package status / Paketstatus / パッケージの状態](#package-status) |
 
 ## English
 
@@ -44,9 +49,3 @@ man ./example.1
 **Deutsch:** Version 1.11.5, Daruma-Release 2, wurde gebaut, getestet, mit dem lokalen Build-Schlüssel signiert und erfolgreich installiert. Eine öffentliche Veröffentlichung ist noch nicht erfolgt. Der bisherige SPEC `../drm-scdoc/drm-scdoc.spec` beschreibt den lokal abgelösten Bootstrap-Release 1 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität.
 
 **日本語:** バージョン 1.11.5、Daruma リリース 2 はビルド、テスト、ローカルビルド鍵による署名、インストールが完了しています。一般公開はまだ行っていません。`../drm-scdoc/drm-scdoc.spec` はローカルで置き換えられたブートストラップ・リリース 1 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。
-
-## Catalog records
-
-- [Release history](releases.md)
-- [Patch and packaging notes](patches.md)
-- [Known errors and acceptance limits: 1.11.5-2](knownerrors-1.11.5-2.md)

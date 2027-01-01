@@ -2,7 +2,12 @@
 
 **Package identity:** `popt` · [upstream](https://github.com/rpm-software-management/popt) · MIT · **Environment:** Build Base System. [Package Epic #401](https://github.com/Nijida-Studio/Daruma-Project/issues/401) · [Work task #409](https://github.com/Nijida-Studio/Daruma-Project/issues/409).
 
-[English](#english) · [Deutsch](#deutsch) · [日本語](#日本語) · [Package status / Paketstatus / パッケージの状態](#package-status) · [Catalog records / Katalogeinträge / カタログ情報](#catalog-records)
+| Package database | Package files | Contents |
+| --- | --- | --- |
+| [Package database](../README.md) | [SPEC](popt.spec) | [English](#english) |
+| [All packages](../README.md#all) | [Release history](releases.md) | [Deutsch](#deutsch) |
+| [Libraries](../README.md#libraries) | [Patches](patches.md) | [日本語](#日本語) |
+| | [Known errors and acceptance limits](knownerrors-1.19-5.md) | [Package status / Paketstatus / パッケージの状態](#package-status) |
 
 ## English
 
@@ -41,9 +46,3 @@ pkg-config --cflags --libs popt
 **Deutsch:** Version 1.19, Daruma-Release 5, wurde erfolgreich gebaut und getestet. Sieben unsignierte Binär-RPMs und ein SRPM liegen als unveröffentlichte Kandidaten vor; Signierung, lokale Installation und Abnahme in einer sauberen VM stehen noch aus. Der bisherige SPEC `../drm-popt/drm-popt.spec` beschreibt den weiterhin installierten Bootstrap-Release 4 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität.
 
 **日本語:** バージョン 1.19、Daruma リリース 5 はビルドとテストが完了しています。署名されていないバイナリ RPM 7 個とソース RPM 1 個が未公開の候補版として用意されています。署名、ローカルへのインストール、クリーンな VM での受け入れ確認は未実施です。`../drm-popt/drm-popt.spec` は現在もインストールされているブートストラップ・リリース 4 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。
-
-## Catalog records
-
-- [Release history](releases.md)
-- [Patch and packaging notes](patches.md)
-- [Known errors and acceptance limits: 1.19-5](knownerrors-1.19-5.md)
