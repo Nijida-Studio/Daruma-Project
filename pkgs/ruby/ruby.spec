@@ -30,6 +30,7 @@ Source5:        https://rubygems.org/downloads/rspec-mocks-3.13.9.gem
 Source6:        https://rubygems.org/downloads/rspec-3.13.2.gem
 # Source6 SHA256: 206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587
 Source99:       daruma-ruby-dsym.sh
+# Source99 SHA256: 7e515692170a76e2d983d78c0d4a05eb07d45fbf5a28f4ddf62fdd700da2134e
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
 BuildRequires:  drm-gcc >= 16.2.0
@@ -114,6 +115,7 @@ echo 'c64ff16d9788119805cbc6a3f4b6d87cc22417c2d25976a3330de136896b5469  %{SOURCE
 echo 'bf538ca6d367ff5b0d85a87fdb5c0c6038f2cd1308a0eeba07476caa02d22f35  %{SOURCE4}' | /usr/bin/shasum -a 256 -c -
 echo 'ea5c7ff3054a6098ca6039aacef80aec69d5a8a3ef80be8fc88337359b672a30  %{SOURCE5}' | /usr/bin/shasum -a 256 -c -
 echo '206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587  %{SOURCE6}' | /usr/bin/shasum -a 256 -c -
+echo '7e515692170a76e2d983d78c0d4a05eb07d45fbf5a28f4ddf62fdd700da2134e  %{SOURCE99}' | /usr/bin/shasum -a 256 -c -
 %setup -q -n ruby-%{version}
 
 %build
@@ -150,6 +152,19 @@ for name in ruby gem bundle bundler irb rake rdoc ri rbs typeprof; do
   test -x "$root/bin/$name"
   ln -s "%{app}/bin/$name" "%{buildroot}%{_bindir}/$name"
 done
+# Native embedding metadata must find the interpreter outside /usr/local.
+# Keep the ordinary ruby-4.1 metadata shared; the optional static-devel RPM
+# owns its own metadata using the upstream static interpreter link variables.
+pc="$root/lib/pkgconfig/ruby-4.1.pc"
+test -f "$pc"
+test "$(grep -c '^Libs:' "$pc")" = 1
+sed -i -e 's/^Libs: /Libs: -L${libdir} /' "$pc"
+sed -e 's/^Name: Ruby$/Name: Ruby static/' \
+    -e 's/^Description: Object Oriented Script Language$/Description: Ruby static interpreter embedding/' \
+    -e '/^Libs:/s/${LIBRUBYARG_SHARED}/${LIBRUBYARG_STATIC}/' \
+    "$pc" > "$root/lib/pkgconfig/ruby-static-4.1.pc"
+grep -F 'Libs: -L${libdir}' "$pc"
+grep -F '${LIBRUBYARG_STATIC}' "$root/lib/pkgconfig/ruby-static-4.1.pc"
 # Keep local build-only source mapping out of the installed extension toolchain.
 find "$root/lib" -name rbconfig.rb -type f -print | while IFS= read -r cfg; do
   sed -i -e "s| -Wa,-fdebug-prefix-map=$PWD=%{debug_path}/source||g" -e "s| -fdebug-prefix-map=$PWD=%{debug_path}/source||g" -e "s|--remap-path-prefix=$PWD=%{debug_path}/source||g" "$cfg"
@@ -206,6 +221,46 @@ LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 %{__make} test-spec
   LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 %{__make} test-syntax-suggest PREPARE_SYNTAX_SUGGEST=
 )
 %{__make} test-all TESTS='test/ruby/test_yjit.rb test/ruby/test_zjit_cli.rb' TESTOPTS=-j2
+
+# Test raw pkgconf output in an out-of-prefix consumer, using the staged
+# prefix rather than the installed predecessor. Shared and static selectors
+# are separate; an archive-linked interpreter still uses Darwin system libs.
+(
+  root="%{buildroot}%{app}"
+  probe="$PWD/daruma-pkgconf-consumer"
+  mkdir -p "$probe"
+  cd "$probe"
+  cat > embed.c <<'DARUMA_RUBY_EMBED'
+#include <ruby.h>
+int main(int argc, char **argv) {
+  ruby_sysinit(&argc, &argv);
+  RUBY_INIT_STACK;
+  ruby_init();
+  int state = 0;
+  VALUE value = rb_eval_string_protect("6*7", &state);
+  int ok = !state && NUM2INT(value) == 42;
+  ruby_cleanup(state);
+  return !ok;
+}
+DARUMA_RUBY_EMBED
+  export PKG_CONFIG_PATH="$root/lib/pkgconfig"
+  export PKG_CONFIG_LIBDIR="$root/lib/pkgconfig"
+  export DYLD_LIBRARY_PATH="$root/lib"
+  archlib="$(find "$root/lib/ruby/4.1.0" -maxdepth 1 -type d -name 'arm64-darwin*' -print)"
+  test -n "$archlib"
+  export RUBYLIB="$root/lib/ruby/4.1.0:$archlib"
+  shared_flags="$(/usr/local/bin/pkg-config --define-variable=prefix="$root" --cflags --libs ruby-4.1)"
+  static_flags="$(/usr/local/bin/pkg-config --define-variable=prefix="$root" --static --cflags --libs ruby-static-4.1)"
+  printf 'Daruma Ruby shared pkgconf flags: %%s\n' "$shared_flags"
+  printf 'Daruma Ruby static pkgconf flags: %%s\n' "$static_flags"
+  "$CC" embed.c $shared_flags -o embed-shared
+  "$CC" embed.c $static_flags -o embed-static
+  /usr/bin/otool -L embed-shared | grep -F '%{app}/lib/libruby.4.1.dylib'
+  if /usr/bin/otool -L embed-static | grep -F libruby.4.1.dylib; then exit 1; fi
+  ./embed-shared
+  ./embed-static
+  echo 'Daruma Ruby raw shared/static pkgconf embedding checks passed'
+)
 
 %files
 %defattr(-,root,wheel,-)
@@ -281,6 +336,7 @@ LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 %{__make} test-spec
 %files static-devel
 %defattr(-,root,wheel,-)
 %{app}/lib/libruby.4.1-static.a
+%{app}/lib/pkgconfig/ruby-static-4.1.pc
 
 %files doc
 %defattr(-,root,wheel,-)
