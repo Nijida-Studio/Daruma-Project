@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 5.26.2 | 1 | Built and tested locally; unsigned/uninstalled; unpublished | [#471](https://github.com/Nijida-Studio/Daruma-Project/issues/471) |
+| 5.26.2 | 1 | Built, tested, signed and installed locally; unpublished | [#471](https://github.com/Nijida-Studio/Daruma-Project/issues/471) |
 
 ## Source provenance
 
@@ -43,3 +43,15 @@
 - **`ruby-minitest-5.26.2-1.src.rpm`**
 
   SHA-256: `5fd4147b9157aef945fb6e007c2cbe4ad93a34f02ab73a7684ffff142e599eed`
+
+#### Signed local acceptance — 2027-01-01
+
+Both binary RPMs were signed with the Daruma local build key, fingerprint `3F803D27AC0044D69DE9081DBE712D95F2DC3C52`. Normal RPM6 trusted signatures and five digest checks per package, test transaction, actual installation, package and database verification passed, including the owning Ruby RPM. Installed Ruby default Minitest 6.1.0 and local Bundler-pinned 5.26.2 each executed one real test and one assertion, with no failures, errors or skips; both gem directories coexist and the `rubygem(minitest)` capability resolves. No clean-guest acceptance or public release.
+
+- **`ruby-minitest-5.26.2-1.noarch.rpm`**
+
+  SHA-256: `2a859ef2798d18449d0ac24487a2ad4cc5f51e4621deaeb86c38df777150977c`
+
+- **`ruby-minitest-doc-5.26.2-1.noarch.rpm`**
+
+  SHA-256: `1e98a0e1cb484db47ab814689b809d333571c7adf8c9bf6d7a5ca6df30ab666e`

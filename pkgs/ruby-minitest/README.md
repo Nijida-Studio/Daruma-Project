@@ -43,12 +43,12 @@ Minitest はユニットテスト、仕様テスト、アサーション、モ�
 
 ## Package status
 
-**English:** 5.26.2-1 completed its regular native DBS build. The original complete test target ran 456 tests, 1317 assertions, 0 failures/errors and 10 upstream “not yet” future-feature skips; all seven original files passed isolated. Native Minitest5/6 parallel activation and real tests verified. Two binary RPMs and one SRPM digest-verified but unsigned and uninstalled. Clean-guest acceptance and public release pending.
+**English:** 5.26.2-1 completed its regular native DBS build. The original complete test target ran 456 tests, 1317 assertions, 0 failures/errors and 10 upstream “not yet” future-feature skips; all seven original files passed isolated. Native Minitest5/6 parallel activation and real tests verified. Both binary RPMs are locally signed, installed and verified; the source RPM is retained. Clean-guest acceptance and public release pending.
 
-**Deutsch:** 5.26.2-1 wurde regulär mit dem nativen DBS gebaut. Der originale vollständige Testlauf erfasste 456 Tests, 1317 Assertions, 0 Fehler und 10 bereits bei Upstream als „not yet“ übersprungene Tests zukünftiger Funktionen; alle sieben Originaldateien bestanden auch einzeln. Die native parallele Aktivierung von Minitest 5 und 6 mit tatsächlichen Testläufen wurde bestätigt. Zwei Binär-RPMs und ein Source-RPM sind auf Prüfsummen geprüft, aber noch nicht signiert oder installiert. Abnahme in einer sauberen VM und öffentliche Veröffentlichung stehen aus.
+**Deutsch:** 5.26.2-1 wurde regulär mit dem nativen DBS gebaut. Der originale vollständige Testlauf erfasste 456 Tests, 1317 Assertions, 0 Fehler und 10 bereits bei Upstream als „not yet“ übersprungene Tests zukünftiger Funktionen; alle sieben Originaldateien bestanden auch einzeln. Die native parallele Aktivierung von Minitest 5 und 6 mit tatsächlichen Testläufen wurde bestätigt. Beide Binär-RPMs sind lokal signiert, installiert und verifiziert; das Source-RPM bleibt erhalten. Abnahme in einer sauberen VM und öffentliche Veröffentlichung stehen aus.
 
-**日本語:** 5.26.2-1 はネイティブ DBS による通常のビルドを完了しました。upstream の元の完全なテストターゲットでは 456 件、1317 アサーション、失敗・エラーなし、将来の機能について upstream が「not yet」としているスキップ 10 件でした。元の 7 ファイルすべてが個別テストにも成功しました。Minitest 5 と 6 のネイティブ共存、バージョン選択、実際のテスト実行を検証済みです。2 個のバイナリ RPM と 1 個のソース RPM はダイジェストを検証しましたが、署名とインストールは未完了です。クリーンなゲスト環境での受け入れ試験と一般公開も未完了です。
+**日本語:** 5.26.2-1 はネイティブ DBS による通常のビルドを完了しました。upstream の元の完全なテストターゲットでは 456 件、1317 アサーション、失敗・エラーなし、将来の機能について upstream が「not yet」としているスキップ 10 件でした。元の 7 ファイルすべてが個別テストにも成功しました。Minitest 5 と 6 のネイティブ共存、バージョン選択、実際のテスト実行を検証済みです。2 個のバイナリ RPM はローカルで署名、インストール、検証済みです。ソース RPM は保管しています。クリーンなゲスト環境での受け入れ試験と一般公開も未完了です。
 
 ## Known errors
 
-- **2027-01-01 · [5.26.2-1](knownerrors-5.26.2-1.md)** — Original full/isolated suites pass with 10 original future-feature skips; verified coexistence requires version-aware plugin selection. Local installation and clean-guest acceptance pending.
+- **2027-01-01 · [5.26.2-1](knownerrors-5.26.2-1.md)** — Original full/isolated suites pass with 10 original future-feature skips; verified coexistence requires version-aware plugin selection. Signed local installation and dual-version functional tests verified; clean-guest acceptance pending.

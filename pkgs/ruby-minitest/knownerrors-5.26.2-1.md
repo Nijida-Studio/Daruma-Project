@@ -22,7 +22,7 @@
 
 ### Local migration
 
-No binary installation or signing performed yet. All native bundled Minitest6 files/specification/wrapper have no overlap with proposed 5.x RPM ownership and remain Ruby-owned. Native unpinned selection 6.1, explicit 5.26.2 activation and actual version-aware Bundler/protected test invocation verified in isolation.
+Both binary RPMs were locally signed, installed and verified on 2027-01-01. Normal RPM6 signature, digest, transaction, package (including Ruby) and database checks passed; installed Minitest 6.1.0 default and Bundler-pinned 5.26.2 each passed a real autorun test and assertion. All native bundled Minitest6 files/specification/wrapper have no overlap with proposed 5.x RPM ownership and remain Ruby-owned. Native unpinned selection 6.1, explicit 5.26.2 activation and actual version-aware Bundler/protected test invocation verified in isolation.
 
 ### Clean-guest acceptance
 
