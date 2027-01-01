@@ -12,7 +12,9 @@
 | 2.0.26 | 2 | Unpublished; language partition verified in staging, superseded by release 3 | [#434](https://github.com/Nijida-Studio/Daruma-Project/issues/434), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 | 2.0.26 | 3 | Unpublished; canonical Ruby gem name, stage verified, superseded by release 4 | [#443](https://github.com/Nijida-Studio/Daruma-Project/issues/443), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 | 2.0.26 | 4 | Unpublished; upstream Minitest 5.26 backport, superseded by release 5 | [#446](https://github.com/Nijida-Studio/Daruma-Project/issues/446), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
-| 2.0.26 | 5 | Unpublished; native Rake 13 test harness migration, full build blocked | [#482](https://github.com/Nijida-Studio/Daruma-Project/issues/482), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
+| 2.0.26 | 5 | Unpublished; native Rake 13 test harness migration, superseded by release 6 | [#482](https://github.com/Nijida-Studio/Daruma-Project/issues/482), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
+
+| 2.0.26 | 6 | Unpublished; modern test graph verified privately, provider RPMs pending | [#511](https://github.com/Nijida-Studio/Daruma-Project/issues/511), [#444](https://github.com/Nijida-Studio/Daruma-Project/issues/444), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 
 ## Source provenance
 
@@ -117,4 +119,22 @@ SHA-256 (Daruma Rake 13 backport): `0fad821ecf8784f9805da01dc5edc24f7cbf02b1870e
 
   SHA-256: `c7c835fce3f4d3d9280a3a7f30746e0690f5faaf5f9b4d3de3ec26fb1687a29b`
 
-Source RPM includes both unchanged original source files, exact SPEC, staging helper and both test-only patches. Use release 5 for future acceptance.
+Source RPM includes both unchanged original source files, exact SPEC, staging helper and both test-only patches. Release 5 is superseded by release 6.
+
+### 2.0.26-6
+
+**2027-01-01 — Modern test-provider compatibility ([#511](https://github.com/Nijida-Studio/Daruma-Project/issues/511)).** Preserve the published gem and unchanged tests. Backport the [Cucumber Rake harness update](https://github.com/asciidoctor/asciidoctor/commit/6e44227b8f073e1e1b72464b488bf0a7541a3d2e) and later [Cucumber 11 update](https://github.com/asciidoctor/asciidoctor/commit/ee228be7e93c97ca5ff1f230987dabce5daa9f3b), along with maintained development dependency ranges. The [patch notes](patches.md) distinguish upstream changes and Daruma-only range selections. Three source files differ from v2.0.26 (gemspec, Gemfile and Cucumber Rake task); runtime files and original tests are unchanged.
+
+Private native Ruby 4.1 acceptance feasibility used Cucumber 11.1.1, concurrent-ruby 1.3.8, Erubi 1.13.1, Haml 6.4.0, Nokogiri 1.20.0, Slim 5.2.2, Temple 0.10.7, Tilt 2.10.0, Rouge 5.1.0, AsciiMath 2.0.6, CodeRay 1.1.3, open-uri-cached 1.0.0, Minitest 5.26.2, Rake 13.4.2 and net-ftp 0.3.9. The original `rake test:all` passed twice: 2,766 unit tests / 5,687 assertions and 58 scenarios / 180 steps; zero failures, errors or skips. The second pass used the actual R6 source-derived offline Bundler profile. Nokogiri was compiled against Daruma libxml2 2.15.4 and libxslt 1.1.45; native XML and dynamic linkage confirmed. No host gem or RPM installation. Ordinary RPM build correctly rejected 11 unresolved direct provider package names before build (exit 11). The new source RPM includes the unchanged published gem and source, three test-only patches and unchanged stage helper.
+
+SHA-256 (SPEC): `9ffc08390814d31ac3d8d040f720f9eac6b9c6e9f23375243f17bc79a3b928d9`
+
+SHA-256 (modern test-provider patch): `bc17e6b66ddfccb607376542ff01659565d960f6f4424da491b965609823cc78`
+
+#### Artifact checksums (unsigned source-only preparation)
+
+- **`ruby-asciidoctor-2.0.26-6.src.rpm`**
+
+  SHA-256: `4a72bf0b2a4d61a1f5af2f266fb0d920554f4f9183c4eb402b6433f64d03b986`
+
+All five RPM6 digests passed; no OpenPGP signature is present. No binary RPM, local signed installation, clean-guest acceptance or public release yet.

@@ -28,6 +28,15 @@ SHA-256 (official upstream patch): `928e5dc968d64d9c4b342529aa29e1f44def7449c1a8
 
 SHA-256 (Daruma patch): `0fad821ecf8784f9805da01dc5edc24f7cbf02b1870e0c16040e7ebec1a46065`
 
+### Maintained test providers (release 6)
+
+[Work task #511](https://github.com/Nijida-Studio/Daruma-Project/issues/511). The [release-context patch](asciidoctor-2.0.26-modern-test-providers.patch) backports the upstream Cucumber Rake integration from [6e44227](https://github.com/asciidoctor/asciidoctor/commit/6e44227b8f073e1e1b72464b488bf0a7541a3d2e), then selects Cucumber 11 as in [ee228be](https://github.com/asciidoctor/asciidoctor/commit/ee228be7e93c97ca5ff1f230987dabce5daa9f3b). Upstream updates include [concurrent-ruby 1.3](https://github.com/asciidoctor/asciidoctor/commit/781926e761984bb372b9f4fabc9b1f48fa296bce), [Erubi 1.13](https://github.com/asciidoctor/asciidoctor/commit/78f084bbcf13d3bbe0756d29bb399e9e2a27e441), [Slim 5.2](https://github.com/asciidoctor/asciidoctor/commit/864bc5b94fa3a7d8166b6874da84c58504d37d7f) and later [removal of the direct Tilt constraint](https://github.com/asciidoctor/asciidoctor/commit/70a7d354577c761b9c758968accbb7ed4795a873). Haml 6.4 and Rouge 5.1 correspond to the maintained upstream development profile. Daruma chooses the current compatible Tilt 2.10 and native Nokogiri 1.20 series rather than carrying the historical Ruby 2.7-compatible Nokogiri constraint; this range selection is a Daruma test-only adaptation. Minitest 5.26 and Rake 13.4.2 remain unchanged.
+
+- **Verification:** all three source patches apply at fuzz zero. Original tree comparison shows only the development metadata and Cucumber Rake task differ; all production code and original test files are unchanged. The full original suite passed twice in private native staging, including the actual R6 source-derived offline test manifest: 2,766 runs, 5,687 assertions, 58 scenarios, 180 steps, zero failures, errors or skips. Native Nokogiri links Daruma XML libraries; no RubyGems host installation. The regular RPM build is still gated by packaged dependencies.
+- **Retest/removal condition:** evaluate new upstream releases first, retire the backport where included upstream, and repeat the original complete suite on the installed RPM provider graph and later in the clean build guest.
+
+SHA-256 (Daruma patch): `bc17e6b66ddfccb607376542ff01659565d960f6f4424da491b965609823cc78`
+
 ## Daruma packaging and test harness
 
 ### Native Ruby staging helper and redundant cache removal

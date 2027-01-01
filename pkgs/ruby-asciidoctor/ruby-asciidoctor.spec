@@ -23,6 +23,8 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/446
 # ODTS Native Rake 13 compatibility: #482
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/482
+# ODTS Maintained test-provider modernization: #511
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/511
 # ODTS Native build/test acceptance: #397
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/397
 %global ruby /opt/daruma.opt/ruby/bin/ruby
@@ -30,7 +32,7 @@
 %global gemdir /opt/daruma.opt/ruby/lib/ruby/gems/4.1.0
 Name:           ruby-asciidoctor
 Version:        2.0.26
-Release:        5
+Release:        6
 %global gemroot %{gemdir}/gems/asciidoctor-%{version}
 Summary:        Ruby-based AsciiDoc processor and publishing toolchain
 License:        MIT
@@ -47,6 +49,10 @@ Patch0:         asciidoctor-2.0.26-minitest-5.26-backport.patch
 # Upstream 77ecfcd25ef4e462d60358f7071763fb46d7bdba adapted; Daruma extension to 13.4.2.
 Patch1:         asciidoctor-2.0.26-rake-13-backport.patch
 # Patch1 SHA256: 0fad821ecf8784f9805da01dc5edc24f7cbf02b1870e0c16040e7ebec1a46065
+# Upstream Cucumber harness and dependency updates, adapted to the pinned release.
+# Daruma selects contemporary native Nokogiri and Tilt within tested compatible series.
+Patch2:         asciidoctor-2.0.26-modern-test-providers.patch
+# Patch2 SHA256: bc17e6b66ddfccb607376542ff01659565d960f6f4424da491b965609823cc78
 BuildArch:      noarch
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
@@ -56,22 +62,22 @@ BuildRequires:  ruby < 4.2
 BuildRequires:  %{__tar}
 BuildRequires:  %{__gzip}
 # Test-only providers from upstream release Gemfile/gemspec. These are not runtime or Virgin dependencies.
-BuildRequires:  rubygem(concurrent-ruby) >= 1.1.0
-BuildRequires:  rubygem(concurrent-ruby) < 1.2
-BuildRequires:  rubygem(cucumber) >= 3.1.0
-BuildRequires:  rubygem(cucumber) < 3.2
-BuildRequires:  rubygem(erubi) >= 1.10.0
-BuildRequires:  rubygem(erubi) < 1.11
-BuildRequires:  rubygem(haml) >= 6.3.0
-BuildRequires:  rubygem(haml) < 6.4
+BuildRequires:  rubygem(concurrent-ruby) >= 1.3.8
+BuildRequires:  rubygem(concurrent-ruby) < 1.4
+BuildRequires:  rubygem(cucumber) >= 11.1.1
+BuildRequires:  rubygem(cucumber) < 11.2
+BuildRequires:  rubygem(erubi) >= 1.13.1
+BuildRequires:  rubygem(erubi) < 1.14
+BuildRequires:  rubygem(haml) >= 6.4.0
+BuildRequires:  rubygem(haml) < 6.5
 BuildRequires:  rubygem(minitest) >= 5.26.0
 BuildRequires:  rubygem(minitest) < 5.27
-BuildRequires:  rubygem(nokogiri) >= 1.13.0
-BuildRequires:  rubygem(nokogiri) < 1.14
-BuildRequires:  rubygem(slim) >= 4.1.0
-BuildRequires:  rubygem(slim) < 4.2
-BuildRequires:  rubygem(tilt) >= 2.0.0
-BuildRequires:  rubygem(tilt) < 2.1
+BuildRequires:  rubygem(nokogiri) >= 1.20.0
+BuildRequires:  rubygem(nokogiri) < 1.21
+BuildRequires:  rubygem(slim) >= 5.2.2
+BuildRequires:  rubygem(slim) < 5.3
+BuildRequires:  rubygem(tilt) >= 2.10.0
+BuildRequires:  rubygem(tilt) < 2.11
 BuildRequires:  rubygem(asciimath) >= 2.0
 BuildRequires:  rubygem(asciimath) < 3
 BuildRequires:  rubygem(coderay) >= 1.1.0
@@ -79,8 +85,8 @@ BuildRequires:  rubygem(coderay) < 1.2
 BuildRequires:  rubygem(net-ftp)
 BuildRequires:  rubygem(open-uri-cached) >= 1.0.0
 BuildRequires:  rubygem(open-uri-cached) < 1.1
-BuildRequires:  rubygem(rouge) >= 3.0
-BuildRequires:  rubygem(rouge) < 4.0
+BuildRequires:  rubygem(rouge) >= 5.1.0
+BuildRequires:  rubygem(rouge) < 5.2
 Requires:       daruma-skeleton
 Requires:       drm-ruby >= 4.1.0
 Requires:       drm-ruby < 4.2
@@ -116,6 +122,8 @@ printf '%%s  %%s\n' 95d84f5633bbac2b301fdbe15d3df118f06b251f375610e87696fe77ac57
 /usr/bin/patch -p1 -F 0 < '%{PATCH0}'
 printf '%%s  %%s\n' 0fad821ecf8784f9805da01dc5edc24f7cbf02b1870e0c16040e7ebec1a46065 '%{PATCH1}' | /usr/bin/shasum -a 256 -c -
 /usr/bin/patch -p1 -F 0 < '%{PATCH1}'
+printf '%%s  %%s\n' bc17e6b66ddfccb607376542ff01659565d960f6f4424da491b965609823cc78 '%{PATCH2}' | /usr/bin/shasum -a 256 -c -
+/usr/bin/patch -p1 -F 0 < '%{PATCH2}'
 
 %build
 # Pure Ruby; the official versioned gem is byte-for-byte corroborated by the source release.
@@ -205,7 +213,7 @@ ADOC
 # test dependency groups in a separate local manifest without optional coverage/docs.
 # The upstream Gemfile and test files remain unchanged.
 %{ruby} -e 'src=File.read("Gemfile"); src=src.sub(/^group :docs do\n.*?^end\n/m, ""); src=src.sub(/^group :coverage do\n.*?^end unless .*\n/m, ""); abort if src.include?("group :docs") || src.include?("group :coverage"); File.write("Gemfile.daruma-tests",src)'
-export BUNDLE_GEMFILE="$PWD/Gemfile.daruma-tests" BUNDLE_WITHOUT=coverage:docs SOURCE_DATE_EPOCH=1521504000
+export BUNDLE_GEMFILE="$PWD/Gemfile.daruma-tests" BUNDLE_WITHOUT=coverage:docs BUNDLE_FORCE_RUBY_PLATFORM=true SOURCE_DATE_EPOCH=1521504000
 # Pin the proven bundled Rake for this local regression profile, within Patch1 range.
 printf '\ngem "rake", "= 13.4.2"\n' >> Gemfile.daruma-tests
 %{ruby} -rrubygems -e 's=Gem::Specification.find_by_name("rake","= 13.4.2"); abort unless s.full_gem_path=="%{gemdir}/gems/rake-13.4.2"'
