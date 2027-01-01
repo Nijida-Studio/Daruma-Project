@@ -39,11 +39,11 @@ man ./example.1
 
 ## Package status
 
-**English:** Version 1.11.5, Daruma release 2, is a built and tested candidate. It has not yet been signed, installed or published. The existing `../drm-scdoc/drm-scdoc.spec` describes the installed bootstrap release 1, retained temporarily until clean-guest migration is accepted. Both refer to one package identity.
+**English:** Version 1.11.5, Daruma release 2, was built, tested, signed with the local build key and installed successfully. It has not been publicly released. The existing `../drm-scdoc/drm-scdoc.spec` is the historical bootstrap release 1, superseded locally and retained until clean-guest migration is accepted. Both refer to one package identity.
 
-**Deutsch:** Version 1.11.5, Daruma-Release 2, ist gebaut und getestet, aber noch nicht signiert, installiert oder veröffentlicht. Der bisherige SPEC `../drm-scdoc/drm-scdoc.spec` beschreibt Bootstrap-Release 1 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität.
+**Deutsch:** Version 1.11.5, Daruma-Release 2, wurde gebaut, getestet, mit dem lokalen Build-Schlüssel signiert und erfolgreich installiert. Eine öffentliche Veröffentlichung ist noch nicht erfolgt. Der bisherige SPEC `../drm-scdoc/drm-scdoc.spec` beschreibt den lokal abgelösten Bootstrap-Release 1 und bleibt bis zur Abnahme der Migration in einer sauberen VM vorläufig erhalten. Beide gehören zur selben Paketidentität.
 
-**日本語:** バージョン 1.11.5、Daruma リリース 2 はビルドおよびテスト済みの候補版です。まだ署名、インストール、公開は行っていません。`../drm-scdoc/drm-scdoc.spec` は現在インストールされているブートストラップ・リリース 1 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。
+**日本語:** バージョン 1.11.5、Daruma リリース 2 はビルド、テスト、ローカルビルド鍵による署名、インストールが完了しています。一般公開はまだ行っていません。`../drm-scdoc/drm-scdoc.spec` はローカルで置き換えられたブートストラップ・リリース 1 の SPEC で、クリーンな VM で移行が確認されるまで一時的に残します。どちらも同じパッケージです。
 
 ## Catalog records
 
