@@ -48,6 +48,5 @@ man ./example.1
 ## Catalog records
 
 - [Release history](releases.md)
-- [Environment roles and dependencies](environment.md)
 - [Patch and packaging notes](patches.md)
 - [Known errors and acceptance limits: 1.11.5-2](knownerrors-1.11.5-2.md)

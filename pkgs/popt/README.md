@@ -45,6 +45,5 @@ pkg-config --cflags --libs popt
 ## Catalog records
 
 - [Release history](releases.md)
-- [Environment roles and dependencies](environment.md)
 - [Patch and packaging notes](patches.md)
 - [Known errors and acceptance limits: 1.19-5](knownerrors-1.19-5.md)
