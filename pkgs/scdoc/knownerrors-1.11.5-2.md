@@ -1,5 +1,7 @@
 # Known errors and acceptance limits — scdoc 1.11.5-2
 
+[Work task #408](https://github.com/Nijida-Studio/Daruma-Project/issues/408)
+
 - **SCDOC-001 (UB, upstream test-harness status reporting; externally guarded):** In upstream tag 1.11.5 `test/lib.sh`, `end()` emits `FAIL` if the observed exit code is unexpected but the final `printf` can still succeed, while `Makefile` invokes the scripts with `find ... -exec`. The Daruma SPEC enforces the original 9 scripts and 56 `OK` checks and rejects any reported `FAIL`. No upstream test assertion/expected status changes. This is a known test-harness limitation, not an established runtime malfunction. Reassess on upgrades if upstream changes the runner.
 - **Native runtime:** No runtime error established during the ordinary 1.11.5-2 build and package audit. All 56 original checks passed, no skips/failures. ARM64 executable links Apple libSystem only; manual generation fixture and original manual-byte comparisons passed.
 - **Unverified acceptance (not a known runtime bug):** Candidate RPMs are unsigned and not installed/released. Signed isolated upgrade from `drm-scdoc`/`drm-scdoc-debug` and clean-guest build remain required. Extracted candidate binary and dSYM UUID match; LLDB listed the corresponding C source with a source-map into the extracted `scdoc-debugsrc` payload, without the original BUILD directory. A clean VM with normally installed paths (no temporary source-map) has not yet been verified.

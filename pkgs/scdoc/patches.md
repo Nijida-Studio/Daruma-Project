@@ -1,5 +1,7 @@
 # Patch and packaging notes — scdoc 1.11.5-2
 
+[Work task #407](https://github.com/Nijida-Studio/Daruma-Project/issues/407)
+
 ## Upstream patches
 
 None. The official SourceHut archive is unchanged from the verified bootstrap release. No `Patch` entries, no modification of scdoc's source or tests.

@@ -1,6 +1,10 @@
 # Daruma — a Nijida Studio project
-# Stage 6 migration pilot: package Epic #398, Item #399, Task #400.
-# Continuation of completed bootstrap #367. Candidate; clean-VM migration pending.
+# Stage 6 migration pilot:
+# Package Epic #398: https://github.com/Nijida-Studio/Daruma-Project/issues/398
+# Documentation Item #399: https://github.com/Nijida-Studio/Daruma-Project/issues/399
+# SPEC Work Task #400: https://github.com/Nijida-Studio/Daruma-Project/issues/400
+# Completed bootstrap #367: https://github.com/Nijida-Studio/Daruma-Project/issues/367
+# Candidate; clean-VM migration pending.
 Name:           scdoc
 Version:        1.11.5
 Release:        2
