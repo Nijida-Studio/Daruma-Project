@@ -1,0 +1,26 @@
+From 7fedb8c9657a2ca3bd1269b6695a2ea059690d29 Mon Sep 17 00:00:00 2001
+From: Jeremy Evans <code@jeremyevans.net>
+Date: Mon, 26 Dec 2022 14:11:35 -0800
+Subject: [PATCH] Limit rake gem restriction in CI to Ruby <2.4
+
+---
+ .travis.gemfile | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/.travis.gemfile b/.travis.gemfile
+index 826e682..33c634d 100644
+--- a/.travis.gemfile
++++ b/.travis.gemfile
+@@ -1,9 +1,11 @@
+ source 'https://rubygems.org'
+ 
+-gem 'rake', '<10.0.0'
+ gem 'minitest-global_expectations'
+ 
+ if RUBY_VERSION < '2.4.0'
+   # Until mintest 5.12.0 is fixed
+   gem 'minitest', '5.11.3'
++  gem 'rake', '<10.0.0'
++else
++  gem 'rake'
+ end

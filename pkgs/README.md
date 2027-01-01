@@ -79,6 +79,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 - [ruby-asciidoctor](ruby-asciidoctor/README.md) — AsciiDoc document and manual-page processor. · Text
 - [ruby-bacon](ruby-bacon/README.md) — Ruby test specification framework. · Development
 - [ruby-builder](ruby-builder/README.md) — Ruby XML markup and event builder library. · Libraries
+- [ruby-erubi](ruby-erubi/README.md) — ERB-compatible Ruby template engine. · Libraries
 - [ruby-hoe](ruby-hoe/README.md) — Ruby project build, test and packaging helper. · Development
 - [ruby-minitest](ruby-minitest/README.md) — Ruby testing framework and Minitest 5 compatibility. · Development
 - [ruby-minitest-global_expectations](ruby-minitest-global_expectations/README.md) — Global expectation methods for Minitest. · Development
