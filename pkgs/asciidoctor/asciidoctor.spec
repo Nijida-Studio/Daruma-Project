@@ -13,6 +13,9 @@
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/425
 # ODTS Task: #430
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/430
+# ODTS Locale Item/Task: #433 / #434
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/433
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/434
 # ODTS Native build/test acceptance: #397
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/397
 %global ruby /opt/daruma.opt/ruby/bin/ruby
@@ -20,7 +23,8 @@
 %global gemdir /opt/daruma.opt/ruby/lib/ruby/gems/4.1.0
 Name:           asciidoctor
 Version:        2.0.26
-Release:        1
+Release:        2
+%global gemroot %{gemdir}/gems/asciidoctor-%{version}
 Summary:        Ruby-based AsciiDoc processor and publishing toolchain
 License:        MIT
 URL:            https://asciidoctor.org/
@@ -75,7 +79,17 @@ Asciidoctor is a pure Ruby text processor that converts AsciiDoc to HTML,
 DocBook and manual pages. The original published gem (no runtime gem
 requirements) is packaged under the native Daruma Ruby gem repository,
 with the CLI available at the standard executable path. Optional converters
-and syntax highlighters are separate from this core package.
+and syntax highlighters are separate from this core package. English, German
+and Japanese label resources are included in the main package.
+
+%package lang
+Summary:        Additional Asciidoctor language resources
+Requires:       %{name} = %{version}-%{release}
+
+%description lang
+Additional upstream Asciidoctor locale attribute files and translated
+README documents; the default English, German and Japanese resources and
+the shared selector belong to the main package.
 
 %prep
 printf '%%s  %%s\n' 25c22b934bc0ae2448f2d73d4b2eba0c59e0521cf5e893fb0b0ad54a461bf066 '%{SOURCE0}' | /usr/bin/shasum -a 256 -c -
@@ -92,6 +106,8 @@ install -d '%{buildroot}'
 export HOME="$PWD/daruma-home" TMPDIR="$PWD/daruma-tmp"
 mkdir -p "$HOME" "$TMPDIR"
 /bin/sh '%{SOURCE2}' '%{buildroot}' '%{SOURCE1}' '%{version}' '%{gemdir}' '%{_bindir}' '%{_mandir}' '%{_defaultlicensedir}'
+# Upstream YARD documentation-generator configuration is not installed runtime data.
+rm -f '%{buildroot}%{gemroot}/.yardopts'
 
 %check
 export PATH=/opt/daruma.opt/ruby/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
@@ -120,6 +136,47 @@ ADOC
   /usr/bin/mandoc -Tascii "$TMPDIR/daruma-probe.1" > "$TMPDIR/daruma-probe.rendered"
   grep -F 'native Asciidoctor acceptance probe' "$TMPDIR/daruma-probe.rendered"
 )
+# Verify the default locale payload independently and then restore the optional
+# files only in a private copy. Upstream explicitly includes attributes.adoc;
+# setting the `lang` attribute alone does not automatically load translations.
+(
+  locale_stage="$(mktemp -d "$TMPDIR/asciidoctor-locales.XXXXXXXX")"
+  cp -R '%{buildroot}/.' "$locale_stage/"
+  export GEM_HOME="$locale_stage%{gemdir}" GEM_PATH="$locale_stage%{gemdir}:%{gemdir}"
+  locale_dir="$locale_stage%{gemroot}/data/locale"
+  cli="$locale_stage%{_bindir}/asciidoctor"
+  for file in "$locale_dir"/attributes-*.adoc; do
+    case "${file##*/}" in
+      attributes-en.adoc|attributes-de.adoc|attributes-ja.adoc) : ;;
+      *) rm "$file" ;;
+    esac
+  done
+  rm "$locale_stage%{gemroot}/README-fr.adoc" "$locale_stage%{gemroot}/README-zh_CN.adoc"
+  test "$(find "$locale_dir" -type f | wc -l | tr -d '[:space:]')" = 4
+  check_locale() {
+    lang="$1"; caption="$2"
+    printf '= Locale probe\n:lang: %%s\n:toc:\ninclude::%%s/attributes.adoc[]\n\n== Section\n\nWARNING: locale test\n' "$lang" "$locale_dir" | "$cli" -o - - > "$locale_stage/result.html"
+    grep -F "<div class=\"title\">$caption</div>" "$locale_stage/result.html"
+  }
+  check_locale en Warning
+  check_locale de Warnung
+  check_locale ja 警告
+  # Re-add only optional language files from the original stage.
+  for file in '%{buildroot}%{gemroot}/data/locale'/attributes-*.adoc; do
+    case "${file##*/}" in
+      attributes-en.adoc|attributes-de.adoc|attributes-ja.adoc) : ;;
+      *) cp -p "$file" "$locale_dir/" ;;
+    esac
+  done
+  cp -p '%{buildroot}%{gemroot}/README-fr.adoc' '%{buildroot}%{gemroot}/README-zh_CN.adoc' "$locale_stage%{gemroot}/"
+  test "$(find "$locale_dir" -type f | wc -l | tr -d '[:space:]')" = 36
+  for file in "$locale_dir"/attributes-*.adoc; do
+    lang="${file##*/attributes-}"; lang="${lang%.adoc}"
+    caption="$(sed -n 's/^:warning-caption: //p' "$file")"
+    test -n "$caption"
+    check_locale "$lang" "$caption"
+  done
+)
 # The upstream release runs test:all (unit + Cucumber features). Use only installed,
 # matching gems; do not download on build and do not bypass unresolved test providers.
 # Coverage and API documentation are excluded by the ordinary upstream release profile.
@@ -134,7 +191,124 @@ export BUNDLE_GEMFILE="$PWD/Gemfile.daruma-tests" BUNDLE_WITHOUT=coverage:docs S
 %files
 %defattr(-,root,wheel,-)
 %{_bindir}/asciidoctor
-%{gemdir}/gems/asciidoctor-%{version}/
 %{gemdir}/specifications/asciidoctor-%{version}.gemspec
 %{_mandir}/man1/asciidoctor.1*
 %license %{_defaultlicensedir}/asciidoctor/LICENSE
+%dir %{gemroot}
+%{gemroot}/CHANGELOG.adoc
+%{gemroot}/LICENSE
+%{gemroot}/README-de.adoc
+%{gemroot}/README-jp.adoc
+%{gemroot}/README.adoc
+%{gemroot}/asciidoctor.gemspec
+%dir %{gemroot}/bin
+%{gemroot}/bin/asciidoctor
+%dir %{gemroot}/data
+%dir %{gemroot}/data/locale
+%{gemroot}/data/locale/attributes-de.adoc
+%{gemroot}/data/locale/attributes-en.adoc
+%{gemroot}/data/locale/attributes-ja.adoc
+%{gemroot}/data/locale/attributes.adoc
+%dir %{gemroot}/data/reference
+%{gemroot}/data/reference/syntax.adoc
+%dir %{gemroot}/data/stylesheets
+%{gemroot}/data/stylesheets/asciidoctor-default.css
+%{gemroot}/data/stylesheets/coderay-asciidoctor.css
+%dir %{gemroot}/lib
+%dir %{gemroot}/lib/asciidoctor
+%{gemroot}/lib/asciidoctor.rb
+%{gemroot}/lib/asciidoctor/abstract_block.rb
+%{gemroot}/lib/asciidoctor/abstract_node.rb
+%{gemroot}/lib/asciidoctor/attribute_list.rb
+%{gemroot}/lib/asciidoctor/block.rb
+%{gemroot}/lib/asciidoctor/callouts.rb
+%dir %{gemroot}/lib/asciidoctor/cli
+%{gemroot}/lib/asciidoctor/cli.rb
+%{gemroot}/lib/asciidoctor/cli/invoker.rb
+%{gemroot}/lib/asciidoctor/cli/options.rb
+%{gemroot}/lib/asciidoctor/convert.rb
+%dir %{gemroot}/lib/asciidoctor/converter
+%{gemroot}/lib/asciidoctor/converter.rb
+%{gemroot}/lib/asciidoctor/converter/composite.rb
+%{gemroot}/lib/asciidoctor/converter/docbook5.rb
+%{gemroot}/lib/asciidoctor/converter/html5.rb
+%{gemroot}/lib/asciidoctor/converter/manpage.rb
+%{gemroot}/lib/asciidoctor/converter/template.rb
+%dir %{gemroot}/lib/asciidoctor/core_ext
+%{gemroot}/lib/asciidoctor/core_ext.rb
+%dir %{gemroot}/lib/asciidoctor/core_ext/float
+%{gemroot}/lib/asciidoctor/core_ext/float/truncate.rb
+%dir %{gemroot}/lib/asciidoctor/core_ext/hash
+%{gemroot}/lib/asciidoctor/core_ext/hash/merge.rb
+%dir %{gemroot}/lib/asciidoctor/core_ext/match_data
+%{gemroot}/lib/asciidoctor/core_ext/match_data/names.rb
+%{gemroot}/lib/asciidoctor/core_ext/nil_or_empty.rb
+%dir %{gemroot}/lib/asciidoctor/core_ext/regexp
+%{gemroot}/lib/asciidoctor/core_ext/regexp/is_match.rb
+%{gemroot}/lib/asciidoctor/document.rb
+%{gemroot}/lib/asciidoctor/extensions.rb
+%{gemroot}/lib/asciidoctor/helpers.rb
+%{gemroot}/lib/asciidoctor/inline.rb
+%{gemroot}/lib/asciidoctor/list.rb
+%{gemroot}/lib/asciidoctor/load.rb
+%{gemroot}/lib/asciidoctor/logging.rb
+%{gemroot}/lib/asciidoctor/parser.rb
+%{gemroot}/lib/asciidoctor/path_resolver.rb
+%{gemroot}/lib/asciidoctor/reader.rb
+%{gemroot}/lib/asciidoctor/rouge_ext.rb
+%{gemroot}/lib/asciidoctor/rx.rb
+%{gemroot}/lib/asciidoctor/section.rb
+%{gemroot}/lib/asciidoctor/stylesheets.rb
+%{gemroot}/lib/asciidoctor/substitutors.rb
+%dir %{gemroot}/lib/asciidoctor/syntax_highlighter
+%{gemroot}/lib/asciidoctor/syntax_highlighter.rb
+%{gemroot}/lib/asciidoctor/syntax_highlighter/coderay.rb
+%{gemroot}/lib/asciidoctor/syntax_highlighter/highlightjs.rb
+%{gemroot}/lib/asciidoctor/syntax_highlighter/html_pipeline.rb
+%{gemroot}/lib/asciidoctor/syntax_highlighter/prettify.rb
+%{gemroot}/lib/asciidoctor/syntax_highlighter/pygments.rb
+%{gemroot}/lib/asciidoctor/syntax_highlighter/rouge.rb
+%{gemroot}/lib/asciidoctor/table.rb
+%{gemroot}/lib/asciidoctor/timings.rb
+%{gemroot}/lib/asciidoctor/version.rb
+%{gemroot}/lib/asciidoctor/writer.rb
+%dir %{gemroot}/man
+%{gemroot}/man/asciidoctor.1
+%{gemroot}/man/asciidoctor.adoc
+
+%files lang
+%defattr(-,root,wheel,-)
+%{gemroot}/README-fr.adoc
+%{gemroot}/README-zh_CN.adoc
+%{gemroot}/data/locale/attributes-ar.adoc
+%{gemroot}/data/locale/attributes-be.adoc
+%{gemroot}/data/locale/attributes-bg.adoc
+%{gemroot}/data/locale/attributes-ca.adoc
+%{gemroot}/data/locale/attributes-cs.adoc
+%{gemroot}/data/locale/attributes-da.adoc
+%{gemroot}/data/locale/attributes-es.adoc
+%{gemroot}/data/locale/attributes-fa.adoc
+%{gemroot}/data/locale/attributes-fi.adoc
+%{gemroot}/data/locale/attributes-fr.adoc
+%{gemroot}/data/locale/attributes-hu.adoc
+%{gemroot}/data/locale/attributes-id.adoc
+%{gemroot}/data/locale/attributes-it.adoc
+%{gemroot}/data/locale/attributes-ko.adoc
+%{gemroot}/data/locale/attributes-nb.adoc
+%{gemroot}/data/locale/attributes-nl.adoc
+%{gemroot}/data/locale/attributes-nn.adoc
+%{gemroot}/data/locale/attributes-pl.adoc
+%{gemroot}/data/locale/attributes-pt.adoc
+%{gemroot}/data/locale/attributes-pt_BR.adoc
+%{gemroot}/data/locale/attributes-ro.adoc
+%{gemroot}/data/locale/attributes-ru.adoc
+%{gemroot}/data/locale/attributes-sr.adoc
+%{gemroot}/data/locale/attributes-sr_Latn.adoc
+%{gemroot}/data/locale/attributes-sv.adoc
+%{gemroot}/data/locale/attributes-sw.adoc
+%{gemroot}/data/locale/attributes-th.adoc
+%{gemroot}/data/locale/attributes-tr.adoc
+%{gemroot}/data/locale/attributes-uk.adoc
+%{gemroot}/data/locale/attributes-vi.adoc
+%{gemroot}/data/locale/attributes-zh_CN.adoc
+%{gemroot}/data/locale/attributes-zh_TW.adoc
