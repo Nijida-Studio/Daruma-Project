@@ -80,7 +80,10 @@ mkdir -p "$HOME" "$TMPDIR"
 install -d '%{buildroot}%{gemdir}' '%{buildroot}%{_defaultlicensedir}/%{name}' '%{buildroot}%{_defaultdocdir}/packages/%{name}'
 # Local-only installation uses already-installed native Ruby default gems;
 # dependency checks are enabled, nothing installed into the native gem repo.
-GEM_HOME='%{buildroot}%{gemdir}' GEM_PATH='%{buildroot}%{gemdir}:%{gemdir}' %{ruby} %{ruby_gem} install --local --no-document --no-user-install --install-dir '%{buildroot}%{gemdir}' '%{SOURCE1}'
+# Explicit --install-dir makes RubyGems ignore installed default providers;
+# verify the private GEM_HOME instead and keep normal dependency resolution.
+GEM_HOME='%{buildroot}%{gemdir}' GEM_PATH='%{buildroot}%{gemdir}:%{gemdir}' %{ruby} -rrubygems -e 'abort unless Gem.dir==ARGV[0]' '%{buildroot}%{gemdir}'
+GEM_HOME='%{buildroot}%{gemdir}' GEM_PATH='%{buildroot}%{gemdir}:%{gemdir}' %{ruby} %{ruby_gem} install --local --no-document --no-user-install '%{SOURCE1}'
 root='%{buildroot}%{gemroot}'
 test -f '%{buildroot}%{gemdir}/specifications/net-ftp-%{version}.gemspec'
 cache='%{buildroot}%{gemdir}/cache/net-ftp-%{version}.gem'
