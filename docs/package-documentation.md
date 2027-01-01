@@ -205,6 +205,8 @@ Use stable defect IDs and links. If no defects are established, say so explicitl
 
 ## SPEC consistency
 
+See the [Daruma packaging policy](packaging-policy.md#file-manifests-and-ownership) for file manifest and ownership rules.
+
 Maintain the approved Daruma copyright/license and issue-link comment header, then the standard metadata fields (Name, Version, Release, Summary, License, URL, pinned source and patch declarations), dependency and compatibility declarations, optional subpackages, descriptions, build phases, file manifests and changelog as appropriate. Actual content varies according to upstream and package functionality. Use the same names for optional subpackages where meaningful (devel, tools, static-devel, debug, debugsrc, doc, lang); do not emit empty or unnecessary RPMs. Preserve verified test semantics and source checksums. Do not impose superficial uniformity by rewriting working build recipes or bumping a release for documentation-only changes.
 
 ## Catalog index and review
