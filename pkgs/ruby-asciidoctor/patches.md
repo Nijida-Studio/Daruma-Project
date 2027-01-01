@@ -6,7 +6,16 @@
 
 ## Source patches
 
-None. The official gem and corresponding source are unchanged. No source defect or upstream patch is claimed.
+### Minitest 5.26 compatibility (release 4)
+
+[Work task #446](https://github.com/Nijida-Studio/Daruma-Project/issues/446). Backport [upstream commit a66e9a4](https://github.com/asciidoctor/asciidoctor/commit/a66e9a4e22113cd28da492b4a00701be3c80778f), which changes exactly one development dependency in `asciidoctor.gemspec` from `~> 5.22.0` to `~> 5.26.0`. Minitest 5.22.x requires Ruby <4.0; the selected 5.26 series permits Ruby 4.1. The [local patch](asciidoctor-2.0.26-minitest-5.26-backport.patch) adapts only surrounding unchanged Nokogiri/Rake context to v2.0.26. No other dependency, runtime code, test source, assertion or test target changed. The pinned published original gem is unchanged and remains the binary staging input.
+
+- **Verification:** the original upstream patch was downloaded from the exact commit; the backport applies at the original line with fuzz zero, no offset. Full-tree comparison showed exactly one changed line in `asciidoctor.gemspec`. Actual isolated RPM preparation rechecked both source hashes and the patch hash, then applied the patch successfully. Minitest 5.26.2 is a candidate, not an installed or verified test provider; original regression acceptance remains pending.
+- **Retest condition:** remove the patch when the corresponding upstream release includes the dependency change; retain the full original suite and exact dependency checks.
+
+SHA-256 (official upstream patch): `00fd8e3b123dd4962de9f659029caee0a6446eb6bf4b0dcb98bee841f4ae9f20`
+
+SHA-256 (release-context backport): `95d84f5633bbac2b301fdbe15d3df118f06b251f375610e87696fe77ac573979`
 
 ## Daruma packaging and test harness
 
@@ -21,7 +30,7 @@ SHA-256: `0d8bf4e5f87d059d3a36f3865587c87f9ac38a4840e2caa3365cdf173e4e420d`
 
 ### Regression test manifest
 
-The SPEC retains upstream `rake test:all` (unit tests and Cucumber feature tests), a locally resolved bundle and precise upstream test-provider ranges. It constructs a separate test manifest without optional coverage and API documentation groups, leaving the original Gemfile and test files unchanged. No missing test provider is bypassed; the full regression suite remains an acceptance gate. The initial local probe used the existing Ruby toolchain and failed before assertions due to missing Nokogiri and Cucumber, not a confirmed source defect. See [knownerrors](knownerrors-2.0.26-1.md).
+The SPEC retains upstream `rake test:all` (unit tests and Cucumber feature tests), a locally resolved bundle and precise upstream test-provider ranges, with only the documented upstream Minitest compatibility backport in release 4. It constructs a separate test manifest without optional coverage and API documentation groups, leaving the original Gemfile and test files unchanged. No missing test provider is bypassed; the full regression suite remains an acceptance gate. The initial local probe used the existing Ruby toolchain and failed before assertions due to missing Nokogiri and Cucumber, not a confirmed source defect. See [knownerrors](knownerrors-2.0.26-1.md).
 
 ### Default and additional language payload (release 2)
 

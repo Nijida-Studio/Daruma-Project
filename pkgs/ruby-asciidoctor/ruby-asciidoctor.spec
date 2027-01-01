@@ -19,6 +19,8 @@
 # ODTS Ruby gem naming Item/Task: #442 / #443
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/442
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/443
+# ODTS Upstream Minitest compatibility backport: #446
+#   https://github.com/Nijida-Studio/Daruma-Project/issues/446
 # ODTS Native build/test acceptance: #397
 #   https://github.com/Nijida-Studio/Daruma-Project/issues/397
 %global ruby /opt/daruma.opt/ruby/bin/ruby
@@ -26,7 +28,7 @@
 %global gemdir /opt/daruma.opt/ruby/lib/ruby/gems/4.1.0
 Name:           ruby-asciidoctor
 Version:        2.0.26
-Release:        3
+Release:        4
 %global gemroot %{gemdir}/gems/asciidoctor-%{version}
 Summary:        Ruby-based AsciiDoc processor and publishing toolchain
 License:        MIT
@@ -37,6 +39,9 @@ Source0:        https://github.com/asciidoctor/asciidoctor/archive/refs/tags/v%{
 Source1:        https://rubygems.org/gems/asciidoctor-%{version}.gem
 # SHA256 (published RubyGems API): 16e3accf1fc206bbd6335848649d7fd65f31d2daa60d85af13d47a8ee4b071c1
 Source2:        daruma-asciidoctor-stage.sh
+# Upstream a66e9a4e22113cd28da492b4a00701be3c80778f; context adapted to the pinned release.
+Patch0:         asciidoctor-2.0.26-minitest-5.26-backport.patch
+# Patch0 SHA256: 95d84f5633bbac2b301fdbe15d3df118f06b251f375610e87696fe77ac573979
 BuildArch:      noarch
 BuildRequires:  daruma-base-system
 BuildRequires:  daruma-rpm-config
@@ -53,8 +58,8 @@ BuildRequires:  rubygem(erubi) >= 1.10.0
 BuildRequires:  rubygem(erubi) < 1.11
 BuildRequires:  rubygem(haml) >= 6.3.0
 BuildRequires:  rubygem(haml) < 6.4
-BuildRequires:  rubygem(minitest) >= 5.22.0
-BuildRequires:  rubygem(minitest) < 5.23
+BuildRequires:  rubygem(minitest) >= 5.26.0
+BuildRequires:  rubygem(minitest) < 5.27
 BuildRequires:  rubygem(nokogiri) >= 1.13.0
 BuildRequires:  rubygem(nokogiri) < 1.14
 BuildRequires:  rubygem(rake) >= 12.3.0
@@ -103,6 +108,8 @@ the shared selector belong to the main package.
 printf '%%s  %%s\n' 25c22b934bc0ae2448f2d73d4b2eba0c59e0521cf5e893fb0b0ad54a461bf066 '%{SOURCE0}' | /usr/bin/shasum -a 256 -c -
 printf '%%s  %%s\n' 16e3accf1fc206bbd6335848649d7fd65f31d2daa60d85af13d47a8ee4b071c1 '%{SOURCE1}' | /usr/bin/shasum -a 256 -c -
 %setup -q -n asciidoctor-%{version}
+printf '%%s  %%s\n' 95d84f5633bbac2b301fdbe15d3df118f06b251f375610e87696fe77ac573979 '%{PATCH0}' | /usr/bin/shasum -a 256 -c -
+/usr/bin/patch -p1 -F 0 < '%{PATCH0}'
 
 %build
 # Pure Ruby; the official versioned gem is byte-for-byte corroborated by the source release.

@@ -10,7 +10,8 @@
 | --- | ---: | --- | --- |
 | 2.0.26 | 1 | Unpublished; source-only preparation, superseded by release 2 | [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397), [#430](https://github.com/Nijida-Studio/Daruma-Project/issues/430) |
 | 2.0.26 | 2 | Unpublished; language partition verified in staging, superseded by release 3 | [#434](https://github.com/Nijida-Studio/Daruma-Project/issues/434), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
-| 2.0.26 | 3 | Unpublished; canonical Ruby gem name, stage verified, full build blocked | [#443](https://github.com/Nijida-Studio/Daruma-Project/issues/443), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
+| 2.0.26 | 3 | Unpublished; canonical Ruby gem name, stage verified, superseded by release 4 | [#443](https://github.com/Nijida-Studio/Daruma-Project/issues/443), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
+| 2.0.26 | 4 | Unpublished; upstream Minitest 5.26 backport, full build blocked | [#446](https://github.com/Nijida-Studio/Daruma-Project/issues/446), [#397](https://github.com/Nijida-Studio/Daruma-Project/issues/397) |
 
 ## Source provenance
 
@@ -79,3 +80,22 @@ SHA-256 (SPEC): `c28a8296aea3fefb43a5071513e4b4afbee4969685dae3e0ebd313f04b70f05
   SHA-256: `5aa90a079b242d96e3cf236238bbcd89c9e752f00fd5a094ff9e326203f2d9a1`
 
 RPM6 verified all five header and payload digests; source RPM unsigned. Contains both pinned original source files, exact renamed SPEC and unchanged staging helper. Use release 3 for future acceptance, which remains tracked in #397.
+
+
+### 2.0.26-4
+
+**2027-01-01 — Upstream Minitest compatibility backport ([#446](https://github.com/Nijida-Studio/Daruma-Project/issues/446)).** Apply the one-line test dependency change from [upstream commit a66e9a4](https://github.com/asciidoctor/asciidoctor/commit/a66e9a4e22113cd28da492b4a00701be3c80778f), adapting only unchanged neighboring context to the pinned release. RPM BuildRequires are now Minitest >=5.26.0 and <5.27, matching the gemspec. No change to other providers, assertions, test targets, original gem payload, locale partition or runtime code. Both original source hashes remain unchanged. The backport applied exactly at fuzz zero; complete source-tree comparison confirms precisely one changed line. Isolated RPM preparation succeeded; the ordinary full `rpmbuild -ba` rejected 14 unresolved test-provider packages (exit 11), before any original test assertions. No binary RPM, signing, installation, clean-guest acceptance or public release claimed.
+
+SHA-256 (SPEC): `77b618e301bb0e98debcc1bd1705f26750774fdad916964ddcc1d532ad54c145`
+
+SHA-256 (original upstream patch): `00fd8e3b123dd4962de9f659029caee0a6446eb6bf4b0dcb98bee841f4ae9f20`
+
+SHA-256 (release-context backport): `95d84f5633bbac2b301fdbe15d3df118f06b251f375610e87696fe77ac573979`
+
+#### Artifact checksums (unsigned source-only preparation)
+
+- **`ruby-asciidoctor-2.0.26-4.src.rpm`**
+
+  SHA-256: `6c72e76a848177848dfc68617142bb979b08f504bee31e0326127d04c0704443`
+
+RPM6 verified all five header and payload digests; source RPM unsigned. Contains both pinned original source files, exact SPEC, unchanged staging helper and the backported patch. Use release 4 for future acceptance, which remains tracked in #397.
