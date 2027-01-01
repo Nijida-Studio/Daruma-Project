@@ -9,7 +9,7 @@
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
 | 4.1.0 | 1 | Historical bootstrap, locally installed | [#158](https://github.com/Nijida-Studio/Daruma-Project/issues/158) |
-| 4.1.0 | 2 | Initial candidate rejected; corrected build in progress | [#440](https://github.com/Nijida-Studio/Daruma-Project/issues/440) |
+| 4.1.0 | 2 | Initial rejected; corrected native build/audit passed, unsigned | [#440](https://github.com/Nijida-Studio/Daruma-Project/issues/440) |
 
 ## Source provenance
 
@@ -76,4 +76,43 @@
 
 #### Corrected build (2027-01-01)
 
-The same unpublished release is being rebuilt with a narrow shared `ruby-4.1.pc` prefix-library-path correction and new optional `ruby-static-4.1.pc` in static-devel. Raw staged native embedding probes are added after all original upstream tests. Private copies already link and run correctly; final corrected normal build and extraction audit pending.
+The same unpublished release is being rebuilt with a narrow shared `ruby-4.1.pc` prefix-library-path correction and new optional `ruby-static-4.1.pc` in static-devel. Raw staged native embedding probes are added after all original upstream tests. Private copies already link and run correctly; final corrected normal build and extraction audit passed. Corrected build and audit logs, SHA-256 respectively `a00f5c7e4eb49c1fa45bb8f33c2c978830bb0386149495a93d96ce5e37769037` and `161e4faddb19a28a377157f7ad809d73297165f3e667cf2958ac9f1756852c37`.
+
+Original upstream test results (all unexpected failures/errors zero):
+
+- PASS all 2163 tests
+- 319 tests, 1504 assertions, 0 failures, 0 errors, 11 skips
+- 42492 tests, 8964380 assertions, 0 failures, 0 errors, 186 skips
+- 1 tests, 3 assertions, 0 failures, 0 errors, 0 skips
+- 3479 files, 33911 examples, 376102 expectations, 0 failures, 0 errors, 0 tagged
+- 171 examples, 0 failures
+- 205 tests, 8699 assertions, 0 failures, 0 errors, 1 skips
+
+
+Additive raw shared/static pkgconf staged checks passed; extracted candidate repeats both using only raw metadata flags and staged prefix, with correct native dylib/archive linkage and execution. All five RPM digest fields valid; unsigned. Private audit verified 82 individual gems activate with empty cache; native extension, explicit and raw pkgconf shared/static C, interpreter/YJIT/ZJIT 338350 with exact enabled states, offline local gem and Bundler lock/check/require, actual IRB English/German fallback/Japanese, two compressed man pages and package-only ri Array documentation. No duplicate owned paths or hidden/transient runtime files. All 100 signed ARM64 Mach-O and corresponding dSYM UUIDs match. Package-only LLDB core main.c and bundled BigDecimal source lookup succeeded. Exact corrected SPEC and eight source members recovered from source RPM, no replay. No host package transaction or publication performed in this work.
+
+Payload manifest entries: ruby 3625, ruby-debug 932, ruby-debugsrc 1932, ruby-devel 215, ruby-doc 13373, ruby-static-devel 2. Debugsrc source archive path matches 1502 byte identical 1502 generated/changed []. Verified 100 native signed Mach-O+dSYM UUID pairs; provider owners ['drm-gmp', 'drm-libffi', 'drm-libyaml', 'drm-openssl', 'drm-zlib'].
+
+#### Artifact checksums (corrected build only)
+
+- **`ruby-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `3088df17c83b1445399ef771956e843b31c2f4b0c656a177b678a2a52433cddc`
+- **`ruby-debug-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `52ad49b4cdaf25580f216d5d31ee391465e9c5ea6b928a34cfce2c179e7cc9cb`
+- **`ruby-debugsrc-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `7da30ad9315d62e4b052dfb877209c91d1005964d236345da78c7553ce607cf4`
+- **`ruby-devel-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `218081f4b866a2892dc63ff121aa1c8503f6cae732e7a6cd228da4f64f31a5a5`
+- **`ruby-doc-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `2de3efe93a6ff26115748997e5fd366e3843ef05c83e65425f1a33fea424d5f4`
+- **`ruby-static-devel-4.1.0-2.aarch64.rpm`**
+
+  SHA-256: `2322b3d33eec813972a7f50c22cd741f322e8d1a52f35694724b4aeac647c739`
+- **`ruby-4.1.0-2.src.rpm`**
+
+  SHA-256: `14c4073b3ac3f049fdfb4d1bd72f9b4ef799b2f8ef0cd6dc68c11029d08cb21f`

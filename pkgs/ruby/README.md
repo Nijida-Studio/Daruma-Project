@@ -30,7 +30,7 @@ ruby -e 'puts "Hello, Daruma!"'
 gem list
 ```
 
-The main RPM includes the interpreter, shared library, ordinary tools and bundled gems. `ruby-devel` provides headers and native build metadata, `ruby-static-devel` the optional static interpreter archive, `ruby-doc` the manual pages and ri reference data, and `ruby-debug` and `ruby-debugsrc` matching debug symbols and C/Rust sources. The common RubyGems cache directory belongs to Ruby, but its redundant installer archives are not packaged. Existing upstream English and Japanese bundled documentation is retained; English is the runtime fallback. Neither an invented German translation nor an empty language package is shipped.
+The main RPM includes the interpreter, shared library, ordinary tools and bundled gems. `ruby-devel` provides headers and native build metadata, `ruby-static-devel` the optional static interpreter archive and its dedicated pkgconf metadata, `ruby-doc` the manual pages and ri reference data, and `ruby-debug` and `ruby-debugsrc` matching debug symbols and C/Rust sources. The common RubyGems cache directory belongs to Ruby, but its redundant installer archives are not packaged. Existing upstream English and Japanese bundled documentation and IRB locale resources are retained; English is the runtime fallback, including German locale selection. Neither an invented German translation nor an empty language package is shipped.
 
 ## Deutsch
 
@@ -41,7 +41,7 @@ ruby -e 'puts "Hallo, Daruma!"'
 gem list
 ```
 
-Das Hauptpaket enthält Interpreter, dynamische Bibliothek, übliche Werkzeuge und mitgelieferte Gems. `ruby-devel` liefert Header und native Build-Metadaten, `ruby-static-devel` das optionale statische Interpreterarchiv, `ruby-doc` Manpages und ri-Referenzdaten sowie `ruby-debug` und `ruby-debugsrc` passende Debugsymbole und C-/Rust-Quellen. Das gemeinsame RubyGems-Cache-Verzeichnis gehört Ruby, redundante Installationsarchive werden nicht paketiert. Vorhandene englische und japanische Upstream-Dokumentation bleibt erhalten; Englisch ist die Laufzeit-Fallbacksprache. Es werden weder künstliche deutsche Übersetzungen noch ein leeres Sprachpaket erzeugt.
+Das Hauptpaket enthält Interpreter, dynamische Bibliothek, übliche Werkzeuge und mitgelieferte Gems. `ruby-devel` liefert Header und native Build-Metadaten, `ruby-static-devel` das optionale statische Interpreterarchiv und dessen eigene pkgconf-Metadaten, `ruby-doc` Manpages und ri-Referenzdaten sowie `ruby-debug` und `ruby-debugsrc` passende Debugsymbole und C-/Rust-Quellen. Das gemeinsame RubyGems-Cache-Verzeichnis gehört Ruby, redundante Installationsarchive werden nicht paketiert. Vorhandene englische und japanische Upstream-Dokumentation und IRB-Sprachressourcen bleiben erhalten; Englisch ist auch bei deutscher Sprache die Laufzeit-Fallbacksprache. Es werden weder künstliche deutsche Übersetzungen noch ein leeres Sprachpaket erzeugt.
 
 ## 日本語
 
@@ -52,16 +52,16 @@ ruby -e 'puts "こんにちは、Daruma！"'
 gem list
 ```
 
-メイン RPM にはインタープリタ、共有ライブラリ、通常のツール、同梱 Gem が含まれます。`ruby-devel` はヘッダーとビルドメタデータ、`ruby-static-devel` は任意の静的アーカイブ、`ruby-doc` はマニュアルページと ri リファレンス、`ruby-debug` と `ruby-debugsrc` は対応するデバッグシンボルと C/Rust ソースを提供します。共通 RubyGems キャッシュディレクトリは Ruby が所有しますが、重複するインストーラアーカイブは同梱しません。既存の英語・日本語の上流ドキュメントを維持し、実行時は英語をフォールバックとして使用します。存在しないドイツ語翻訳や空の言語パッケージは作成しません。
+メイン RPM にはインタープリタ、共有ライブラリ、通常のツール、同梱 Gem が含まれます。`ruby-devel` はヘッダーとビルドメタデータ、`ruby-static-devel` は任意の静的アーカイブと専用の pkgconf メタデータ、`ruby-doc` はマニュアルページと ri リファレンス、`ruby-debug` と `ruby-debugsrc` は対応するデバッグシンボルと C/Rust ソースを提供します。共通 RubyGems キャッシュディレクトリは Ruby が所有しますが、重複するインストーラアーカイブは同梱しません。既存の英語・日本語の上流ドキュメントと IRB の翻訳を維持し、ドイツ語設定でも英語をフォールバックとして使用します。存在しないドイツ語翻訳や空の言語パッケージは作成しません。
 
 ## Package status
 
-**English:** 4.1.0-1 remains installed under the historical name. The 4.1.0-2 migration candidate is being built; no local acceptance or publication is claimed.
+**English:** The corrected 4.1.0-2 normal native build and extracted RPM verification passed. Six binary RPMs and an SRPM were built, not yet signed or installed. Historical 4.1.0-1 remains installed; clean-guest acceptance and publication are pending.
 
-**Deutsch:** 4.1.0-1 bleibt unter dem historischen Namen installiert. Der Migrationskandidat 4.1.0-2 wird gebaut; lokale Abnahme und Veröffentlichung sind nicht bestätigt.
+**Deutsch:** Der korrigierte native Normalbau 4.1.0-2 und die Prüfung der extrahierten RPMs waren erfolgreich. Sechs Binär-RPMs plus SRPM wurden gebaut, noch nicht signiert oder installiert. Das historische 4.1.0-1 bleibt installiert; VM-Abnahme und Veröffentlichung sind offen.
 
-**日本語:** 4.1.0-1 は従来名でインストール済みです。移行候補 4.1.0-2 はビルド中であり、ローカル受入れ・公開は未確認です。
+**日本語:** 修正済み 4.1.0-2 の通常ネイティブビルドと抽出 RPM の検証は成功しました。6 個のバイナリ RPM と SRPM を作成しましたが、署名・インストールは未実施です。従来の 4.1.0-1 はインストール済みで、クリーン VM の受入れと公開は未確認です。
 
 ## Known errors
 
-- **2027-01-01 · [4.1.0-2](knownerrors-4.1.0-2.md)** — Initial candidate rejected for inherited embedding metadata defect; corrected build in progress.
+- **2027-01-01 · [4.1.0-2](knownerrors-4.1.0-2.md)** — Initial candidate rejected for inherited embedding metadata defect; corrected build and private audit passed.
