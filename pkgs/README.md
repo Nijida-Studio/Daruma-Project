@@ -79,6 +79,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 - [ruby-asciidoctor](ruby-asciidoctor/README.md) — AsciiDoc document and manual-page processor. · Text
 - [ruby-builder](ruby-builder/README.md) — Ruby XML markup and event builder library. · Libraries
 - [ruby-hoe](ruby-hoe/README.md) — Ruby project build, test and packaging helper. · Development
+- [ruby-minitest](ruby-minitest/README.md) — Ruby testing framework and Minitest 5 compatibility. · Development
 - [ruby-net-ftp](ruby-net-ftp/README.md) — Ruby FTP and FTPS client library. · Networking
 
 <a name="all-s"></a>
