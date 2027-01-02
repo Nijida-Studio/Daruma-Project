@@ -118,6 +118,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 - [ruby-minitest](ruby-minitest/README.md) — Ruby testing framework and Minitest 5 compatibility. · Development
 - [ruby-minitest-global_expectations](ruby-minitest-global_expectations/README.md) — Global expectation methods for Minitest. · Development
 - [ruby-net-ftp](ruby-net-ftp/README.md) — Ruby FTP and FTPS client library. · Networking
+- [ruby-test-unit-ruby-core](ruby-test-unit-ruby-core/README.md) — Supplemental Ruby Test::Unit assertions. · Development
 
 <a name="all-s"></a>
 
