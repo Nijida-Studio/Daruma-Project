@@ -14,4 +14,4 @@ No confirmed runtime defect. Browser-dependent `ui-test`, `exported-test`, full 
 
 ## Acceptance and limitations
 
-Regular DBS succeeded using exact installed Daruma Puppeteer 25.7.0-2. Five independent original suites again passed against extracted candidate files and the actual installed Puppeteer. Signing, installation, real browser launch and clean guest acceptance remain pending.
+Regular DBS succeeded using exact installed Daruma Puppeteer 25.7.0-2. Five independent original suites again passed against extracted candidate files and the actual installed Puppeteer. The signed RPM was installed and verified on 2027-01-02; installed CLI and actual Puppeteer module resolution passed. Real browser launch and clean guest acceptance remain pending.

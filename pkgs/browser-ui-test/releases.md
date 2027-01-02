@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 0.25.2 | 1 | Candidate built; native browser acceptance pending | [#581](https://github.com/Nijida-Studio/Daruma-Project/issues/581) |
+| 0.25.2 | 1 | Signed and installed locally; native browser acceptance pending | [#581](https://github.com/Nijida-Studio/Daruma-Project/issues/581) |
 
 ## Source provenance
 
@@ -38,4 +38,12 @@ The four runtime modules are separately archived and explicitly owned; the real 
 - Binary RPM pre-sign SHA-256: `9df9376a7ff3a3d5c455ce1942a11ea1add96a6f83348ff39aa1189b8a25096b`
 - Source RPM pre-sign SHA-256: `c8d9d0d674d7719e6bf7634723d2bd52d9594fd1a6c60c987c33b9940493369b`
 
-Five digests of each RPM verified. Signing and installation pending.
+Five digests of each RPM verified at build completion. See the local installation receipt below.
+
+#### Local installation — 2027-01-02
+
+Binary RPM signed with trusted local Daruma build key, fingerprint `3F803D27AC0044D69DE9081DBE712D95F2DC3C52`. Normal OpenPGP and all five digest checks, transaction test, installation, package and database verification passed. Inventory added exactly one package. Actual installed browser-ui-test 0.25.2 CLI and module resolution to RPM-owned Puppeteer 25.7.0-2 passed; no browser cache created. Genuine Chromium GUI and clean-guest acceptance remain open.
+
+- **`browser-ui-test-0.25.2-1.noarch.rpm`** (signed)
+
+  SHA-256: `3fb907c049cd385acfc388a2cf30c421c599fd3d819d24586ca438cc54d8d65b`

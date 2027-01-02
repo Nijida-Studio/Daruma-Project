@@ -12,7 +12,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 
 **[All](#all)**
 
-0 1 2 3 4 5 6 7 8 9 [A](#all-a) B [C](#all-c) D E F G H I J K [L](#all-l) M [N](#all-n) O [P](#all-p) Q [R](#all-r) [S](#all-s) T U V W X [Y](#all-y) Z
+0 1 2 3 4 5 6 7 8 9 [A](#all-a) [B](#all-b) [C](#all-c) D E F G H I J K [L](#all-l) M [N](#all-n) O [P](#all-p) Q [R](#all-r) [S](#all-s) T U V W X [Y](#all-y) Z
 
 <a name="libraries"></a>
 
@@ -30,7 +30,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 
 **Development**
 
-0 1 2 3 4 5 6 7 8 9 A B [C](#all-c) D E F G H I J K L M [N](#all-n) O [P](#all-p) Q [R](#all-r) S T U V W X [Y](#all-y) Z
+0 1 2 3 4 5 6 7 8 9 A [B](#all-b) [C](#all-c) D E F G H I J K L M [N](#all-n) O [P](#all-p) Q [R](#all-r) S T U V W X [Y](#all-y) Z
 
 <a name="system"></a>
 
@@ -69,6 +69,12 @@ Select a linked digit or letter to jump to the corresponding group in the single
 ### A
 
 - [augeas](augeas/README.md) — Configuration editing library and tools. · Libraries
+
+<a name="all-b"></a>
+
+### B
+
+- [browser-ui-test](browser-ui-test/README.md) — GOML browser UI test runner. · Development
 
 <a name="all-c"></a>
 

@@ -32,11 +32,11 @@ browser-ui-test は GOML スクリプトを使用してブラウザーのユー�
 
 ## Package status
 
-**English:** 0.25.2-1 candidate built locally. Five browser-independent original suites pass. Signing, installation and actual browser integration are pending.
+**English:** 0.25.2-1 signed and installed locally. Five browser-independent original suites pass. Actual browser integration remains pending.
 
-**Deutsch:** Kandidat 0.25.2-1 lokal gebaut. Fünf browserunabhängige Original-Testsuiten sind erfolgreich. Signierung, Installation und tatsächliche Browser-Integration stehen aus.
+**Deutsch:** 0.25.2-1 ist signiert und lokal installiert. Fünf browserunabhängige Original-Testsuiten sind erfolgreich. Die tatsächliche Browser-Integration steht aus.
 
-**日本語:** 0.25.2-1 の候補はローカルでビルド済みで、ブラウザーに依存しない五つの純正テストスイートが成功しました。署名、インストール、実際のブラウザー統合は未実施です。
+**日本語:** 0.25.2-1 の候補はローカルでビルド済みで、ブラウザーに依存しない五つの純正テストスイートが成功しました。署名・ローカルインストール済みです。実際のブラウザー統合は未実施です。
 
 ## Known errors
 
