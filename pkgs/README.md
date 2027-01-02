@@ -81,6 +81,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 ### L
 
 - [libcbor](libcbor/README.md) — CBOR data encoding and decoding library. · Libraries
+- [libfido2](libfido2/README.md) — FIDO security-key library and tools. · Libraries
 
 <a name="all-n"></a>
 
