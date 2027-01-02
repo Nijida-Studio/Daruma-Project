@@ -12,8 +12,7 @@ When a newer dependency is rejected or causes a build, runtime, or test failure,
 
 Evaluate the evidence, prefer applicable upstream fixes or well-founded portability patches, and verify compatibility with the actual newer dependency and the original functional tests. Do not merely remove dependency guards or weaken tests to claim compatibility. Document the source and rationale for any adopted patch.
 
-Only after these investigations may an older major version be considered. Present the concrete findings, alternatives, and consequences for discussion before adopting a downgrade or an older compatibility provider. A parallel version is likewise an explicit decision, not an automatic fallback.
-
+Only after these investigations may an older major version be considered. Present the concrete findings, alternatives, and consequences for discussion before adopting a downgrade or an older compatibility provider. If a fallback is agreed, select the closest suitable, maintained version to the latest release; avoid unnecessary major-version gaps. A parallel version is likewise an explicit decision, not an automatic fallback.
 
 ## File manifests and ownership
 
