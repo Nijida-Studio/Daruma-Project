@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 0.25.2 | 1 | Candidate preparation; normal build pending | [#581](https://github.com/Nijida-Studio/Daruma-Project/issues/581) |
+| 0.25.2 | 1 | Candidate built; native browser acceptance pending | [#581](https://github.com/Nijida-Studio/Daruma-Project/issues/581) |
 
 ## Source provenance
 
@@ -32,4 +32,10 @@
 | readline-sync | 1.4.10 | MIT |
 | Daruma Puppeteer RPM | 25.7.0-2 | See Puppeteer record |
 
-The four runtime modules are separately archived and explicitly owned; the real Puppeteer module comes from its own RPM via a private symlink. No additional global npm ownership. No RPM yet produced.
+The four runtime modules are separately archived and explicitly owned; the real Puppeteer module comes from its own RPM via a private symlink. No additional global npm ownership. The normal DBS build successfully ran three applicable original independent suites and the original basic.goml missing-executable negative control. The separate five original independent suites were repeated after extracting the binary RPM and selecting its actual four module filesets and real installed Daruma Puppeteer 25.7.0-2. All five again passed with identical test counts and no errors. Independent extraction checks 74 retained module files byte-identical to their source tarballs, 95 total RPM paths, and actual Puppeteer ownership by its separately installed RPM. The absolute symlink warning is expected and intentionally expresses package separation. No GUI acceptance.
+
+- Canonical and copied SPEC SHA-256: `9db0248e234dd0a678805c13b89a6e0c33b25982250d1d8fe4790e7210fb99aa`
+- Binary RPM pre-sign SHA-256: `9df9376a7ff3a3d5c455ce1942a11ea1add96a6f83348ff39aa1189b8a25096b`
+- Source RPM pre-sign SHA-256: `c8d9d0d674d7719e6bf7634723d2bd52d9594fd1a6c60c987c33b9940493369b`
+
+Five digests of each RPM verified. Signing and installation pending.
