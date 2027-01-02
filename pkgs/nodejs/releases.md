@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 26.15.1 | 2 | Built locally, unsigned | [Stage 6 #529](https://github.com/Nijida-Studio/Daruma-Project/issues/529) · [Work task #530](https://github.com/Nijida-Studio/Daruma-Project/issues/530) |
+| 26.15.1 | 2 | Signed and installed locally | [Stage 6 #529](https://github.com/Nijida-Studio/Daruma-Project/issues/529) · [Work task #530](https://github.com/Nijida-Studio/Daruma-Project/issues/530) |
 | 26.15.1 | 1 | Bootstrap evidence only | [Stage 5 #261](https://github.com/Nijida-Studio/Daruma-Project/issues/261) |
 
 ## Source provenance
@@ -62,3 +62,31 @@ All five header and payload digests per artifact passed. The six local RPMs have
 - **`nodejs-26.15.1-2.src.rpm`**
 
   SHA-256: `208f6375b7b07c23574b5301727e82c5547ac7ecc4cb6d08de83748c43ca8a79`
+
+#### Local installation — 2027-01-02
+
+All five binary RPMs were signed with the trusted local build key (fingerprint `3F803D27AC0044D69DE9081DBE712D95F2DC3C52`). OpenPGP verification and all five digest checks passed in the live RPM keyring. The regular RPM transaction test and installation succeeded; the RPM inventory added exactly five packages, and package verification and database verification passed. No previous Node.js RPM was installed on the host.
+
+Installed Node.js v26.15.1, npm/npx 11.21.3, native arm64 linkage to Daruma libraries including ICU 79.1, EN/DE/JA Intl and Temporal passed. The installed headers compiled a working arm64 N-API addon; npm ran a local script using the Daruma executable and packed a local project offline. The dSYM UUID matched the installed binary (`6A0C2F71-6449-39BB-B506-47D596E45B33`), and the matching node.cc source belongs to nodejs-debugsrc. Clean-guest and actual legacy migration acceptance remain pending, as does publication. Homebrew and existing MCP services were not changed.
+
+Signed binary checksums:
+
+- **`nodejs-26.15.1-2.aarch64.rpm`**
+
+  SHA-256: `5d1c85366e453ff699faac77ec1c2963b698f1da2279427eb9d59148385b15dd`
+
+- **`nodejs-debug-26.15.1-2.aarch64.rpm`**
+
+  SHA-256: `db7dce1f7634b36ae164d3d5cabb6f9829d9cac78fd62a28cb9d6b6bd2d19411`
+
+- **`nodejs-debugsrc-26.15.1-2.aarch64.rpm`**
+
+  SHA-256: `fd94fb9e7a7245e73c54f8f202c237f2d45357ac651bb076a46c797d312e8efb`
+
+- **`nodejs-devel-26.15.1-2.aarch64.rpm`**
+
+  SHA-256: `194eaac49bbb6d83775e3bfe930394c7169abe2fab75294348883355e9052c01`
+
+- **`nodejs-npm-26.15.1-2.aarch64.rpm`**
+
+  SHA-256: `e32cc9619c3dee26c2979ad66e2838f07b5e284d974302543da0fa98dd0cdba9`

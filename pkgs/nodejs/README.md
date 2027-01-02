@@ -35,11 +35,11 @@ Node.js は JavaScript プログラム、コマンドラインツール、ネッ
 
 ## Package status
 
-**English:** The local Stage 6 build and full test suite passed. Signing, installation, clean-guest acceptance and publication are pending.
+**English:** The local Stage 6 build and full test suite passed. All five signed binary RPMs are installed and verified on Sallah. Clean-guest acceptance and publication are pending.
 
-**Deutsch:** Der lokale Stage-6-Build und die vollständige Testsuite waren erfolgreich. Signierung, Installation, Abnahme im frischen Gastsystem und Veröffentlichung stehen aus.
+**Deutsch:** Der lokale Stage-6-Build und die vollständige Testsuite waren erfolgreich. Alle fünf signierten Binär-RPMs sind auf Sallah installiert und verifiziert. Abnahme im frischen Gastsystem und Veröffentlichung stehen aus.
 
-**日本語:** ローカル環境で Stage 6 のビルドと全テストが成功しました。署名、インストール、新規ゲスト環境での検証、公開は未実施です。
+**日本語:** ローカル環境で Stage 6 のビルドと全テストが成功しました。署名済みの5つのバイナリRPMは Sallah にインストールされ、検証済みです。新規ゲスト環境での検証と公開は未実施です。
 
 ## Known errors
 

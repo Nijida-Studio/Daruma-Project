@@ -6,7 +6,7 @@
 
 ## Verification summary
 
-The clean 26.15.1-2 build passed all 16 tool tests, 308 C++ tests and 7,684 JS/addon tests. The staged binary passed the three default locale checks. No new runtime failure was observed. All six RPMs are unsigned. Their header and payload digests passed, but OpenPGP verification remains outstanding.
+The clean 26.15.1-2 build passed all 16 tool tests, 308 C++ tests and 7,684 JS/addon tests. The staged binary passed the three default locale checks. No new runtime failure was observed. All six original artifacts passed header and payload digest checks. The five binary RPMs were subsequently signed and verified with the trusted local build key on 2027-01-02. The source RPM remains unsigned.
 
 Two incremental pre-migration runs passed all 16 tool, 308 C++ and 7,684 JavaScript/addon tests including the 100 watcher cases. The earlier external-directory run passed 7,683 of 7,684 JavaScript/addon cases. The staged npm and npx commands both reported 11.21.3. See [release records](releases.md#release-records) for the separate clean build.
 
@@ -32,7 +32,7 @@ Two incremental pre-migration runs passed all 16 tool, 308 C++ and 7,684 JavaScr
 
 ### Local migration
 
-No installation or live upgrade performed. The npm command provider is now nodejs-npm.
+All five signed binaries were installed and verified on Sallah on 2027-01-02. No prior Node.js RPM was installed, so a live legacy upgrade was neither needed nor tested. The npm command provider is nodejs-npm; native node/npm/npx, a compiled N-API addon and an offline npm project check passed.
 
 ### Clean-guest acceptance
 
