@@ -30,11 +30,11 @@ depot_tools は Chromium プロジェクトのソースチェックアウト用�
 
 ## Package status
 
-**English:** 2026.12.30-1 source-only candidate built; 890 original tests pass and 4 upstream skips. Signing and installation pending. Actual CIPD/GCS transfer and Chromium checkout and browser acceptance remain separate.
+**English:** 2026.12.30-1 source-only candidate built; 890 original tests pass and 4 upstream skips. Signed, installed and verified on Sallah. Actual CIPD/GCS transfer and Chromium checkout and browser acceptance remain separate.
 
-**Deutsch:** Kandidat 2026.12.30-1 lokal gebaut; 890 Originaltests bestanden, 4 upstream übersprungen. Signierung und Installation stehen aus. Tatsächlicher CIPD/GCS-Transfer, Chromium-Checkout und Browserabnahme bleiben getrennt.
+**Deutsch:** Kandidat 2026.12.30-1 lokal gebaut; 890 Originaltests bestanden, 4 upstream übersprungen. Signiert, installiert und auf Sallah verifiziert. Tatsächlicher CIPD/GCS-Transfer, Chromium-Checkout und Browserabnahme bleiben getrennt.
 
-**日本語:** 2026.12.30-1 の候補はローカルでビルド済みです。純正テスト890件成功、4件スキップ。署名、インストール、実際の CIPD/GCS 転送と Chromium チェックアウトおよびブラウザーの検証は未実施です。
+**日本語:** 2026.12.30-1 の候補はローカルでビルド済みです。純正テスト890件成功、4件スキップ。署名・インストール・検証済みです。実際の CIPD/GCS 転送と Chromium チェックアウトおよびブラウザーの検証は未実施です。
 
 ## Known errors
 

@@ -8,7 +8,7 @@
 
 | Upstream snapshot | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 2026.12.30 | 1 | Candidate built; native Git checkout verified | [#625](https://github.com/Nijida-Studio/Daruma-Project/issues/625) |
+| 2026.12.30 | 1 | Signed and installed; native Git checkout verified | [#625](https://github.com/Nijida-Studio/Daruma-Project/issues/625) |
 
 ## Source provenance
 
@@ -20,10 +20,12 @@
 
 ### 2026.12.30-1
 
-2027-01-02 — Native Daruma Python 3.15.3 and Apple Git 2.54.0. Seven original independent unit suites passed (230 run, three upstream skips), 509 core Gclient tests passed, 95 original SCM tests (one skip) passed, two four-test local checkout suites passed. Original Git integration suite 44 runs initially had six failures due additional Python 3.15 stderr deprecation diagnostics; after source portability patch original 44 all passed unchanged. Five original fake-CIPD local checkout tests passed, not real CIPD transfer. No implicit virtual Python bootstrap, updater, telemetry, browser downloads, global Git config alteration or Chromium checkout. Normal DBS succeeded: 14 original test files, 894 tests discovered, 890 passed and 4 upstream skips, no failures. Three original fake-GCS tests also passed. Actual staged gclient/fetch help and explicit gsutil bootstrap rejection passed. Independent extracted RPM verifies 197 private source payload files byte-identical to patched authenticated source and a genuine loopback-only pinned Git checkout exact revision and fixture file; 221 total RPM paths. No actual CIPD companion shipped. Signing and installation pending.
+2027-01-02 — Native Daruma Python 3.15.3 and Apple Git 2.54.0. Seven original independent unit suites passed (230 run, three upstream skips), 509 core Gclient tests passed, 95 original SCM tests (one skip) passed, two four-test local checkout suites passed. Original Git integration suite 44 runs initially had six failures due additional Python 3.15 stderr deprecation diagnostics; after source portability patch original 44 all passed unchanged. Five original fake-CIPD local checkout tests passed, not real CIPD transfer. No implicit virtual Python bootstrap, updater, telemetry, browser downloads, global Git config alteration or Chromium checkout. Normal DBS succeeded: 14 original test files, 894 tests discovered, 890 passed and 4 upstream skips, no failures. Three original fake-GCS tests also passed. Actual staged gclient/fetch help and explicit gsutil bootstrap rejection passed. Independent extracted RPM verifies 197 private source payload files byte-identical to patched authenticated source and a genuine loopback-only pinned Git checkout exact revision and fixture file; 221 total RPM paths. No actual CIPD companion shipped. Local build-key signature and five digests verified against the installed RPM trust database; ordinary dry-run and installation succeeded. Installed gclient/fetch help and RPM file ownership passed; rpm -V and rpmdb --verifydb passed.
 
 - Canonical and copied SPEC SHA-256: 3419fbb637e6b8106ac42a13947cace84fd74f9a958130612722f20f8bc223a8
 - Binary RPM pre-sign SHA-256: 6a9af21d823e5cbc5023bc7a9ce041e4b8df3d5ed69d258bd696a8ef295790af
 - Source RPM pre-sign SHA-256: 15c99b831c64a037c66cb4d25d2456279da28ae83d49bec7bdbe11c4ec15482e
 
 Five payload/header digests of each RPM pass.
+
+- Binary RPM signed SHA-256: 9fbc3e12b625115b49dbb2d39eca9ad61df241bd60d37791f3942abae8c07922
