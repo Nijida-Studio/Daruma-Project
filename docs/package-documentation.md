@@ -211,7 +211,7 @@ Maintain the approved Daruma copyright/license and issue-link comment header, th
 
 ## Catalog index and review
 
-The [package database](../pkgs/README.md) has one alphabetical list. The All and broad category rows at the top use the same A–Z / 0–9 layout and jump into it. Unoccupied letters are plain text. List each source package only once; do not list old prefixed names and binary subpackages as additional identities.
+The [package database](../pkgs/README.md) has one alphabetical hierarchy. All rows use the same # / 0–9 / A–Z layout (# is reserved for non-alphanumeric initials). All links jump to the initial; category links jump directly to the matching category within that initial. Unoccupied characters are plain text. Within each initial, show only occupied categories as independently collapsible sections, open by default, with package names sorted alphabetically. List each source package only once; do not list old prefixed names and binary subpackages as additional identities.
 
 Before marking a catalog task complete, compare file names and section order against this standard, check all links and anchor targets, confirm issue references and current package state, and verify exact artifact/checksum records against the build evidence. Keep the still-unscheduled clean-guest or public release work separate.
 

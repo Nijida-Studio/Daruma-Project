@@ -8,59 +8,59 @@ A catalog of Daruma source packages (one entry per SPEC identity). Each entry li
 
 ## Index
 
-Select a linked digit or letter to jump to the corresponding group in the single alphabetical list below. Category rows indicate available initials; all entries are listed only once. Plain digits and letters have no catalogued packages yet.
+Select a linked character to jump to its letter group or directly to the corresponding category within that group. Unoccupied characters are plain text. The # group is reserved for package names beginning with a non-alphanumeric character. Each source package appears only once. Categories can be collapsed individually.
 
 **[All](#all)**
 
-0 1 2 3 4 5 6 7 8 9 [A](#all-a) [B](#all-b) [C](#all-c) D E F G H I J K [L](#all-l) M [N](#all-n) O [P](#all-p) Q [R](#all-r) [S](#all-s) T U V W X [Y](#all-y) Z
+\# 0 1 2 3 4 5 6 7 8 9 [A](#all-a) [B](#all-b) [C](#all-c) [D](#all-d) E F G H I J K [L](#all-l) M [N](#all-n) O [P](#all-p) Q [R](#all-r) [S](#all-s) T U V W X [Y](#all-y) Z
 
 <a name="libraries"></a>
 
 **Libraries**
 
-0 1 2 3 4 5 6 7 8 9 [A](#all-a) B C D E F G H I J K [L](#all-l) M N O [P](#all-p) Q [R](#all-r) S T U V W X Y Z
+\# 0 1 2 3 4 5 6 7 8 9 [A](#libraries-a) B C D E F G H I J K [L](#libraries-l) M N O [P](#libraries-p) Q [R](#libraries-r) S T U V W X Y Z
 
 <a name="text"></a>
 
 **Text**
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q [R](#all-r) [S](#all-s) T U V W X Y Z
+\# 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q [R](#text-r) [S](#text-s) T U V W X Y Z
 
 <a name="development"></a>
 
 **Development**
 
-0 1 2 3 4 5 6 7 8 9 A [B](#all-b) [C](#all-c) D E F G H I J K L M [N](#all-n) O [P](#all-p) Q [R](#all-r) S T U V W X [Y](#all-y) Z
+\# 0 1 2 3 4 5 6 7 8 9 A [B](#development-b) [C](#development-c) [D](#development-d) E F G H I J K L M [N](#development-n) O [P](#development-p) Q [R](#development-r) S T U V W X [Y](#development-y) Z
 
 <a name="system"></a>
 
 **System**
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+\# 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 
 <a name="networking"></a>
 
 **Networking**
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q [R](#all-r) S T U V W X Y Z
+\# 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q [R](#networking-r) S T U V W X Y Z
 
 <a name="graphics-and-multimedia"></a>
 
 **Graphics and Multimedia**
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+\# 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 
 <a name="games"></a>
 
 **Games**
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+\# 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 
 <a name="other"></a>
 
 **Other**
 
-0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+\# 0 1 2 3 4 5 6 7 8 9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 
 ## All
 
@@ -68,68 +68,176 @@ Select a linked digit or letter to jump to the corresponding group in the single
 
 ### A
 
-- [augeas](augeas/README.md) — Configuration editing library and tools. · Libraries
+<a name="libraries-a"></a>
+
+<details open>
+<summary>Libraries</summary>
+
+- [augeas](augeas/README.md) — Configuration editing library and tools.
+
+</details>
 
 <a name="all-b"></a>
 
 ### B
 
-- [browser-ui-test](browser-ui-test/README.md) — GOML browser UI test runner. · Development
+<a name="development-b"></a>
+
+<details open>
+<summary>Development</summary>
+
+- [browser-ui-test](browser-ui-test/README.md) — GOML browser UI test runner.
+
+</details>
 
 <a name="all-c"></a>
 
 ### C
 
-- [cmocka](cmocka/README.md) — Native C unit-testing framework. · Development
+<a name="development-c"></a>
+
+<details open>
+<summary>Development</summary>
+
+- [cmocka](cmocka/README.md) — Native C unit-testing framework.
+
+</details>
+
+<a name="all-d"></a>
+
+### D
+
+<a name="development-d"></a>
+
+<details open>
+<summary>Development</summary>
+
+- [depot_tools](depot_tools/README.md) — Chromium source checkout tools.
+
+</details>
 
 <a name="all-l"></a>
 
 ### L
 
-- [libcbor](libcbor/README.md) — CBOR data encoding and decoding library. · Libraries
-- [libfido2](libfido2/README.md) — FIDO security-key library and tools. · Libraries
+<a name="libraries-l"></a>
+
+<details open>
+<summary>Libraries</summary>
+
+- [libcbor](libcbor/README.md) — CBOR data encoding and decoding library.
+- [libfido2](libfido2/README.md) — FIDO security-key library and tools.
+
+</details>
 
 <a name="all-n"></a>
 
 ### N
 
-- [nodejs](nodejs/README.md) — JavaScript runtime and npm tools. · Development
+<a name="development-n"></a>
+
+<details open>
+<summary>Development</summary>
+
+- [nodejs](nodejs/README.md) — JavaScript runtime and npm tools.
+
+</details>
 
 <a name="all-p"></a>
 
 ### P
 
-- [popt](popt/README.md) — Command-line option parsing library. · Libraries
-- [puppeteer](puppeteer/README.md) — JavaScript browser automation library. · Development
-- [python](python/README.md) — CPython interpreter and standard library. · Development
+<a name="libraries-p"></a>
+
+<details open>
+<summary>Libraries</summary>
+
+- [popt](popt/README.md) — Command-line option parsing library.
+
+</details>
+
+<a name="development-p"></a>
+
+<details open>
+<summary>Development</summary>
+
+- [puppeteer](puppeteer/README.md) — JavaScript browser automation library.
+- [python](python/README.md) — CPython interpreter and standard library.
+
+</details>
 
 <a name="all-r"></a>
 
 ### R
 
-- [ruby](ruby/README.md) — Ruby interpreter, standard libraries and JIT compilers. · Development
-- [ruby-asciidoctor](ruby-asciidoctor/README.md) — AsciiDoc document and manual-page processor. · Text
-- [ruby-bacon](ruby-bacon/README.md) — Ruby test specification framework. · Development
-- [ruby-builder](ruby-builder/README.md) — Ruby XML markup and event builder library. · Libraries
-- [ruby-erubi](ruby-erubi/README.md) — ERB-compatible Ruby template engine. · Libraries
-- [ruby-hoe](ruby-hoe/README.md) — Ruby project build, test and packaging helper. · Development
-- [ruby-memoist3](ruby-memoist3/README.md) — Ruby method memoization library. · Libraries
-- [ruby-mini_mime](ruby-mini_mime/README.md) — Minimal MIME type lookup library. · Libraries
-- [ruby-minitest](ruby-minitest/README.md) — Ruby testing framework and Minitest 5 compatibility. · Development
-- [ruby-minitest-global_expectations](ruby-minitest-global_expectations/README.md) — Global expectation methods for Minitest. · Development
-- [ruby-net-ftp](ruby-net-ftp/README.md) — Ruby FTP and FTPS client library. · Networking
-- [ruby-test-unit-ruby-core](ruby-test-unit-ruby-core/README.md) — Supplemental Ruby Test::Unit assertions. · Development
+<a name="libraries-r"></a>
+
+<details open>
+<summary>Libraries</summary>
+
+- [ruby-builder](ruby-builder/README.md) — Ruby XML markup and event builder library.
+- [ruby-erubi](ruby-erubi/README.md) — ERB-compatible Ruby template engine.
+- [ruby-memoist3](ruby-memoist3/README.md) — Ruby method memoization library.
+- [ruby-mini_mime](ruby-mini_mime/README.md) — Minimal MIME type lookup library.
+
+</details>
+
+<a name="text-r"></a>
+
+<details open>
+<summary>Text</summary>
+
+- [ruby-asciidoctor](ruby-asciidoctor/README.md) — AsciiDoc document and manual-page processor.
+
+</details>
+
+<a name="development-r"></a>
+
+<details open>
+<summary>Development</summary>
+
+- [ruby](ruby/README.md) — Ruby interpreter, standard libraries and JIT compilers.
+- [ruby-bacon](ruby-bacon/README.md) — Ruby test specification framework.
+- [ruby-hoe](ruby-hoe/README.md) — Ruby project build, test and packaging helper.
+- [ruby-minitest](ruby-minitest/README.md) — Ruby testing framework and Minitest 5 compatibility.
+- [ruby-minitest-global_expectations](ruby-minitest-global_expectations/README.md) — Global expectation methods for Minitest.
+- [ruby-test-unit-ruby-core](ruby-test-unit-ruby-core/README.md) — Supplemental Ruby Test::Unit assertions.
+
+</details>
+
+<a name="networking-r"></a>
+
+<details open>
+<summary>Networking</summary>
+
+- [ruby-net-ftp](ruby-net-ftp/README.md) — Ruby FTP and FTPS client library.
+
+</details>
 
 <a name="all-s"></a>
 
 ### S
 
-- [scdoc](scdoc/README.md) — Manual-page generator. · Text
+<a name="text-s"></a>
+
+<details open>
+<summary>Text</summary>
+
+- [scdoc](scdoc/README.md) — Manual-page generator.
+
+</details>
 
 <a name="all-y"></a>
 
 ### Y
 
-- [yarn](yarn/README.md) — JavaScript package manager and Classic lockfile compatibility provider. · Development
+<a name="development-y"></a>
+
+<details open>
+<summary>Development</summary>
+
+- [yarn](yarn/README.md) — JavaScript package manager and Classic lockfile compatibility provider.
+
+</details>
 
 [Back to index](#index)
