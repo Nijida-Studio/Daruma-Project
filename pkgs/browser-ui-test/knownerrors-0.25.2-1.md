@@ -1,0 +1,17 @@
+<p align="right"><a href="README.md">Package README ↑</a></p>
+
+# Known errors / acceptance limits — browser-ui-test 0.25.2-1
+
+[Work task #585](https://github.com/Nijida-Studio/Daruma-Project/issues/585)
+
+## Verification summary
+
+Five original independent suites pass without alterations; the original GUI fixture with deliberately missing executable path rejects the requested path with nonzero exit. This is a negative control and not actual browser acceptance.
+
+## Known errors
+
+No confirmed runtime defect. Browser-dependent `ui-test`, `exported-test`, full `test` and aggregate `all-test` have not been accepted: compatible RPM-owned Chromium is required. No substitute browser or download is used.
+
+## Acceptance and limitations
+
+Regular DBS requires exact installed Daruma Puppeteer 25.7.0-2, still pending at preparation. Signing, installation, real browser launch and clean guest acceptance remain pending.
