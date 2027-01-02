@@ -1,0 +1,40 @@
+Backport https://github.com/coreutils/gnulib/commit/8ebd5a9aa7e24dce4ac2fd4f5074b43b00759d54
+Apply the m4 decision to the generated release configure without regenerating autotools.
+
+--- a/configure
++++ b/configure
+@@ -39422,9 +39422,9 @@
+ 
+ printf "%s\n" "#define FUNC_NL_LANGINFO_YESEXPR_WORKS $FUNC_NL_LANGINFO_YESEXPR_WORKS" >>confdefs.h
+ 
+-    # On Solaris 10 and Solaris 11.3, nl_langinfo is not multithread-safe.
++    # On macOS 26, Solaris 10 and Solaris 11.3, nl_langinfo is not multithread-safe.
+     case "$host_os" in
+-      solaris*) NL_LANGINFO_MTSAFE=0 ;;
++      darwin* | solaris*) NL_LANGINFO_MTSAFE=0 ;;
+       *)        NL_LANGINFO_MTSAFE=1 ;;
+     esac
+ 
+--- a/gnulib/lib/nl_langinfo.c
++++ b/gnulib/lib/nl_langinfo.c
+@@ -146,11 +146,15 @@
+    "thread5 disturbed by threadN!", even when threadN invokes only
+       nl_langinfo (CODESET);
+       nl_langinfo (CRNCYSTR);
+-   Similarly on Solaris 10.  */
+-
+-# if !NL_LANGINFO_MTSAFE /* Solaris */
+-
+-#  define ITEMS (MAXSTRMSG + 1)
++   Similarly on Solaris 10 and macOS 26.  */
++
++# if !NL_LANGINFO_MTSAFE /* macOS, Solaris */
++
++#  ifdef __sun /* Solaris */
++#   define ITEMS (MAXSTRMSG + 1)
++#  else /* macOS */
++#   define ITEMS (CRNCYSTR + 20)
++#  endif
+ #  define MAX_RESULT_LEN 80
+ 
+ static char *
