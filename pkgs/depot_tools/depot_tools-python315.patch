@@ -1,0 +1,61 @@
+--- a/gclient.py
++++ b/gclient.py
+@@ -1699,13 +1699,20 @@
+                 # sync).
+                 if not os.path.isabs(file_list[i]):
+                     continue
+-                prefix = os.path.commonprefix(
+-                    [self.root.root_dir.lower(), file_list[i].lower()]
+-                )
+-                file_list[i] = file_list[i][len(prefix) :]
+-                # Strip any leading path separators.
+-                while file_list[i].startswith(("\\", "/")):
+-                    file_list[i] = file_list[i][1:]
++                # Use whole path components: a textual common prefix can
++                # mistake a neighboring checkout for a child of this root.
++                root = os.path.normpath(self.root.root_dir)
++                path = os.path.normpath(file_list[i])
++                try:
++                    if (
++                        os.path.commonpath([root.lower(), path.lower()])
++                        != root.lower()
++                    ):
++                        continue
++                except ValueError:
++                    # On Windows the paths may be on different drives.
++                    continue
++                file_list[i] = path[len(root) :].lstrip(r"\/")
+ 
+         # We must check for diffs AFTER any patch_refs have been applied.
+         if skip_sync_revisions:
+--- a/gclient_utils.py
++++ b/gclient_utils.py
+@@ -1034,7 +1034,7 @@
+             if self.progress:
+                 self.progress._total = total
+                 self.progress.update(0)
+-            self.ready_cond.notifyAll()
++            self.ready_cond.notify_all()
+         finally:
+             self.ready_cond.release()
+ 
+@@ -1345,7 +1345,7 @@
+                 logging.info("_Worker.run(%s) done", self.item.name)
+                 work_queue.ready_cond.acquire()
+                 try:
+-                    work_queue.ready_cond.notifyAll()
++                    work_queue.ready_cond.notify_all()
+                 finally:
+                     work_queue.ready_cond.release()
+ 
+--- a/git_common.py
++++ b/git_common.py
+@@ -363,7 +363,7 @@
+     def __exit__(self, _exc_type, _exc_value, _traceback):
+         self._dead = True
+         with self._dead_cond:
+-            self._dead_cond.notifyAll()
++            self._dead_cond.notify_all()
+         self._thread.join()
+         del self._thread
+ 

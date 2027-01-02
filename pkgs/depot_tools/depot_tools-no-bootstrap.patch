@@ -1,0 +1,15 @@
+--- a/gsutil.py
++++ b/gsutil.py
+@@ -145,6 +145,12 @@
+     if not clean and os.path.isfile(gsutil_flag):
+         # Everything is awesome! we're all done here.
+         return gsutil_bin
++
++    if os.environ.get("DARUMA_DEPOT_TOOLS_NO_BOOTSTRAP") == "1":
++        raise InvalidGsutilError(
++            "Daruma depot_tools does not bootstrap gsutil; use an authenticated"
++            " separately managed GCS provider or pre-stage the pinned input."
++        )
+ 
+     if not os.path.exists(target):
+         os.makedirs(target, exist_ok=True)
