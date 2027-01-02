@@ -35,11 +35,11 @@ Puppeteer は互換性のあるブラウザーを制御する JavaScript API で
 
 ## Package status
 
-**English:** 25.7.0-2 candidate built locally; native browser integration is not accepted. Signing, installation and publication are pending.
+**English:** 25.7.0-2 is signed and installed locally as a test provider; native Chromium integration and publication remain pending.
 
-**Deutsch:** Kandidat 25.7.0-2 lokal gebaut; native Browser-Integration ist noch nicht abgenommen. Signierung, Installation und Veröffentlichung stehen aus.
+**Deutsch:** 25.7.0-2 ist signiert und lokal als Testprovider installiert; native Chromium-Integration und Veröffentlichung stehen aus.
 
-**日本語:** 25.7.0-2 の候補はローカルでビルド済みですが、ネイティブブラウザーとの統合は未検証です。署名、インストール、公開は未実施です。
+**日本語:** 25.7.0-2 は署名済みで、ローカルでテスト用依存パッケージとしてインストール済みです。ネイティブ Chromium との統合確認と公開は未実施です。
 
 ## Known errors
 

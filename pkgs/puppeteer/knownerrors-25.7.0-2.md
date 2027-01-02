@@ -14,4 +14,4 @@ No new confirmed runtime defect. The removal of branded-channel discovery, brand
 
 ## Acceptance and limitations
 
-Actual native Chromium launch, CDP session, headless shell and browser-required original test suite remain unverified. A deliberately missing explicitly configured executable is rejected without fallback; that is not successful browser launch. Chromium and Firefox provider logic otherwise remains, but there is no browser installation or download during this RPM build or installation. Candidate unsigned and not installed at time of verification. Clean guest acceptance still pending.
+Actual native Chromium launch, CDP session, headless shell and browser-required original test suite remain unverified. A deliberately missing explicitly configured executable is rejected without fallback; that is not successful browser launch. Chromium and Firefox provider logic otherwise remains, but there is no browser installation or download during this RPM build or installation. Signed and locally installed as a test provider on 2027-01-02; installed CLI and policy checks passed. Actual Chromium and clean-guest acceptance remain pending.

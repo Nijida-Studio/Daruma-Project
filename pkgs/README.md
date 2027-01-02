@@ -94,6 +94,7 @@ Select a linked digit or letter to jump to the corresponding group in the single
 ### P
 
 - [popt](popt/README.md) — Command-line option parsing library. · Libraries
+- [puppeteer](puppeteer/README.md) — JavaScript browser automation library. · Development
 - [python](python/README.md) — CPython interpreter and standard library. · Development
 
 <a name="all-r"></a>

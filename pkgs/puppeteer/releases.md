@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 25.7.0 | 2 | Housepatch candidate; browser acceptance pending | [#586](https://github.com/Nijida-Studio/Daruma-Project/issues/586) |
+| 25.7.0 | 2 | Signed and locally installed; browser acceptance pending | [#586](https://github.com/Nijida-Studio/Daruma-Project/issues/586) |
 | 25.7.0 | 1 | Superseded candidate, not installed | [#575](https://github.com/Nijida-Studio/Daruma-Project/issues/575) |
 
 ## Source provenance
@@ -77,3 +77,11 @@ Vendored Puppeteer Core libraries and license versions are from the upstream pac
 - SPEC (canonical and copied) SHA-256: `3e2a93ae66634513984a190b8f4472bcfe1092613d74dc3a30d3323537a604cf`
 - Binary RPM pre-sign SHA-256: `d1dde3ef7992ceb8b8049be0f82c738fff6977059732257e41c9772d5c594a81`
 - Source RPM pre-sign SHA-256: `7e957282fb54e9dd5965b64e98600afd0db52475515373ec2b6414d2bd55f0db`
+
+#### Local installation — 2027-01-02
+
+The binary RPM was signed with the trusted local build key, fingerprint `3F803D27AC0044D69DE9081DBE712D95F2DC3C52`. Normal OpenPGP and all five digest checks, transaction test, installation, RPM verification and database verification passed. Inventory added exactly one package. The actual installed CLI and policy check passed on Daruma Node 26.15.1, with no browser cache created. This installation is for dependency preparation and does not constitute native Chromium or browser-required test acceptance.
+
+- **`puppeteer-25.7.0-2.noarch.rpm`** (signed)
+
+  SHA-256: `ca74f038b167f6afb70b8a23c1e58df617819d290ad6bb0e5c80cfdc509bfd2b`
