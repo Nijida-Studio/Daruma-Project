@@ -35,11 +35,11 @@ Yarn Classic は JavaScript のパッケージマネージャーです。Daruma 
 
 ## Package status
 
-**English:** 1.22.22-1 built and verified locally; signing, installation, clean-guest acceptance and publication are pending.
+**English:** 1.22.22-1 built and verified locally; signed and installed locally; clean-guest acceptance and publication are pending.
 
-**Deutsch:** 1.22.22-1 wurde lokal gebaut und verifiziert; Signierung, Installation, Abnahme im sauberen Gast und Veröffentlichung stehen aus.
+**Deutsch:** 1.22.22-1 wurde lokal gebaut und verifiziert; Signiert, lokal installiert und verifiziert; Abnahme im sauberen Gast und Veröffentlichung stehen aus.
 
-**日本語:** 1.22.22-1 はローカルでビルド・検証済みです。署名、インストール、クリーンなゲスト環境での検証、公開は未実施です。
+**日本語:** 1.22.22-1 はローカルでビルド・検証済みです。署名・ローカルインストール済みです。クリーンなゲスト環境での検証と公開は未実施です。
 
 ## Known errors
 

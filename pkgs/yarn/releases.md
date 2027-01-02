@@ -8,7 +8,7 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 1.22.22 | 1 | Locally built and verified; unsigned | [#550](https://github.com/Nijida-Studio/Daruma-Project/issues/550) |
+| 1.22.22 | 1 | Signed and installed locally | [#550](https://github.com/Nijida-Studio/Daruma-Project/issues/550) |
 
 ## Source provenance
 
@@ -30,7 +30,7 @@
 
 Official package-distribution suite against native Node.js 26.15.1: original historical runner failed before assertions (149 failures, one skip), then the genuine updated same-major test-only graceful-fs 4.2.11 provider allowed 148 passes, one skip and one failure because a moving Git HEAD had acquired dependencies absent from upstream's mock registry. With that fixture pinned to official historical resolve v1.9.0, unchanged assertions gave 149 passes, one original skip, no failures. See patches.md for exact scope and provenance. This is a separate original distribution-level test run, not acceptance of Yarn's full source-unit/lint matrix.
 
-Regular DBS completed successfully with the exact staged bundle, offline installation of the complete original Rust lock from an empty cache and a 140-tarball mirror, independent integrity verification, unchanged lockfile and manifest hashes, and actual local browser-ui-test 0.25.2 module loading, Puppeteer 25.7.0 resolved from its context and TypeScript 5.9.3. Install scripts and browser downloads were intentionally disabled in this dependency-resolution check; actual browser launch acceptance is separate. Independent RPM extraction proved exact bundle bytes and wrapper contents; 13 explicit paths owned root:wheel. All five header and payload digests passed; RPMs are unsigned and not installed.
+Regular DBS completed successfully with the exact staged bundle, offline installation of the complete original Rust lock from an empty cache and a 140-tarball mirror, independent integrity verification, unchanged lockfile and manifest hashes, and actual local browser-ui-test 0.25.2 module loading, Puppeteer 25.7.0 resolved from its context and TypeScript 5.9.3. Install scripts and browser downloads were intentionally disabled in this dependency-resolution check; actual browser launch acceptance is separate. Independent RPM extraction proved exact bundle bytes and wrapper contents; 13 explicit paths owned root:wheel. All five header and payload digests passed; At build completion RPMs were unsigned; see the local installation receipt below.
 
 #### Artifact checksums
 
@@ -41,3 +41,15 @@ Regular DBS completed successfully with the exact staged bundle, offline install
 - **`yarn-1.22.22-1.src.rpm`**
 
   SHA-256: `fd1c01bc08946a326bb5d080a11b52ec67cc2cae7f58373bde0914fdca54de48`
+
+#### Local installation — 2027-01-02
+
+Signed binary RPMs with the local Daruma build key, fingerprint `3F803D27AC0044D69DE9081DBE712D95F2DC3C52`. Normal trusted-key OpenPGP and all five digest checks passed, as did transaction test, installation, installed package verification and database verification. No earlier RPM was replaced.
+
+Inventory added exactly one package. The installed yarn and yarnpkg 1.22.22 were verified as RPM-owned commands. Actual installed Yarn resolved the complete Rust lock offline in 0.72 seconds from an empty cache and a verified local mirror; both manifest and lockfile hashes were unchanged. browser-ui-test 0.25.2, Puppeteer 25.7.0 and TypeScript 5.9.3 resolved in the actual local dependency graph. Browser execution remains pending.
+
+Signed binary checksums:
+
+- **`yarn-1.22.22-1.noarch.rpm`**
+
+  SHA-256: `0a0abc3f10910be7af500a153f4e3a0f08ad3b5e87bf90f1c8a45f8a4d44cc58`

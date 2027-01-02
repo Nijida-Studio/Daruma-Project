@@ -16,7 +16,7 @@ No defect in the actual native CLI was established by the above checks. The upst
 
 ### Local migration
 
-Current unsigned package built and independently extracted. Local signing and installation are not yet performed.
+The locally signed binary RPM was installed and verified on 2027-01-02. Actual installed Yarn repeated the complete frozen offline Rust lock resolution, leaving the manifest and lockfile unchanged.
 
 ### Clean-guest acceptance
 
