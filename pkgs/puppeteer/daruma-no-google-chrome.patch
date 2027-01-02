@@ -1,0 +1,154 @@
+--- a/@puppeteer/browsers/lib/browser-data/browser-data.js
++++ b/@puppeteer/browsers/lib/browser-data/browser-data.js
+@@ -132,6 +132,9 @@
+  * @public
+  */
+ export async function resolveBuildId(browser, platform, tag) {
++    if (['chrome', 'chrome-headless-shell', 'chromedriver'].includes(browser)) {
++        throw new Error('Daruma does not resolve Google Chrome for Testing downloads; use a browser package.');
++    }
+     const browserTag = tag;
+     if (Object.values(BrowserTag).includes(browserTag)) {
+         return await resolveBuildIdForBrowserTag(browser, platform, browserTag);
+--- a/@puppeteer/browsers/lib/install.js
++++ b/@puppeteer/browsers/lib/install.js
+@@ -108,6 +108,9 @@
+     throw new Error(`All providers failed for ${options.browser} ${options.buildId}:\n${errorDetails}`);
+ }
+ export async function install(options) {
++    if (['chrome', 'chrome-headless-shell', 'chromedriver'].includes(options.browser)) {
++        throw new Error('Daruma does not install Google Chrome for Testing; use a browser package.');
++    }
+     options.platform ??= detectBrowserPlatform();
+     options.unpack ??= true;
+     options.logger ??= debug;
+--- a/@puppeteer/browsers/lib/launch.js
++++ b/@puppeteer/browsers/lib/launch.js
+@@ -34,21 +34,9 @@
+  * @public
+  */
+ export function computeSystemExecutablePath(options) {
+-    options.platform ??= detectBrowserPlatform();
+-    if (!options.platform) {
+-        throw new Error(`Cannot download a binary for the provided platform: ${os.platform()} (${os.arch()})`);
+-    }
+-    const paths = resolveSystemExecutablePaths(options.browser, options.platform, options.channel);
+-    for (const path of paths) {
+-        try {
+-            accessSync(path);
+-            return path;
+-        }
+-        catch { }
+-    }
+-    throw new Error(`Could not find Google Chrome executable for channel '${options.channel}' at:${paths.map(path => {
+-        return `\n - ${path}`;
+-    })}.`);
++    throw new Error(
++        `Daruma does not discover branded Google Chrome channel '${options.channel}'; specify a compatible Chromium executablePath.`,
++    );
+ }
+ /**
+  * Launches a browser process according to {@link LaunchOptions}.
+--- a/@puppeteer/browsers/src/browser-data/browser-data.ts
++++ b/@puppeteer/browsers/src/browser-data/browser-data.ts
+@@ -176,6 +176,9 @@
+   platform: BrowserPlatform,
+   tag: string | BrowserTag,
+ ): Promise<string> {
++  if (['chrome', 'chrome-headless-shell', 'chromedriver'].includes(browser)) {
++    throw new Error('Daruma does not resolve Google Chrome for Testing downloads; use a browser package.');
++  }
+   const browserTag = tag as BrowserTag;
+   if (Object.values(BrowserTag).includes(browserTag)) {
+     return await resolveBuildIdForBrowserTag(browser, platform, browserTag);
+--- a/@puppeteer/browsers/src/install.ts
++++ b/@puppeteer/browsers/src/install.ts
+@@ -300,6 +300,9 @@
+ export async function install(
+   options: InstallOptions,
+ ): Promise<InstalledBrowser | string> {
++  if (['chrome', 'chrome-headless-shell', 'chromedriver'].includes(options.browser)) {
++    throw new Error('Daruma does not install Google Chrome for Testing; use a browser package.');
++  }
+   options.platform ??= detectBrowserPlatform();
+   options.unpack ??= true;
+   options.logger ??= debug;
+--- a/@puppeteer/browsers/src/launch.ts
++++ b/@puppeteer/browsers/src/launch.ts
+@@ -102,29 +102,8 @@
+  * @public
+  */
+ export function computeSystemExecutablePath(options: SystemOptions): string {
+-  options.platform ??= detectBrowserPlatform();
+-  if (!options.platform) {
+-    throw new Error(
+-      `Cannot download a binary for the provided platform: ${os.platform()} (${os.arch()})`,
+-    );
+-  }
+-  const paths = resolveSystemExecutablePaths(
+-    options.browser,
+-    options.platform,
+-    options.channel,
+-  );
+-  for (const path of paths) {
+-    try {
+-      accessSync(path);
+-      return path;
+-    } catch {}
+-  }
+   throw new Error(
+-    `Could not find Google Chrome executable for channel '${options.channel}' at:${paths.map(
+-      path => {
+-        return `\n - ${path}`;
+-      },
+-    )}.`,
++    `Daruma does not discover branded Google Chrome channel '${options.channel}'; specify a compatible Chromium executablePath.`,
+   );
+ }
+ 
+--- a/puppeteer-core/lib/puppeteer/node/BrowserLauncher.js
++++ b/puppeteer-core/lib/puppeteer/node/BrowserLauncher.js
+@@ -311,6 +311,9 @@
+             }
+             return executablePath;
+         }
++        if (this.browser === 'chrome') {
++                throw new Error('Daruma requires an explicit compatible Chromium executablePath or PUPPETEER_EXECUTABLE_PATH.');
++        }
+         function puppeteerBrowserToInstalledBrowser(browser, headless) {
+             switch (browser) {
+                 case 'chrome':
+--- a/puppeteer-core/src/node/BrowserLauncher.ts
++++ b/puppeteer-core/src/node/BrowserLauncher.ts
+@@ -570,6 +570,9 @@
+       return executablePath;
+     }
+ 
++    if (this.browser === 'chrome') {
++        throw new Error('Daruma requires an explicit compatible Chromium executablePath or PUPPETEER_EXECUTABLE_PATH.');
++    }
+     function puppeteerBrowserToInstalledBrowser(
+       browser?: SupportedBrowser,
+       headless?: boolean | 'shell',
+--- a/puppeteer/lib/puppeteer/getConfiguration.js
++++ b/puppeteer/lib/puppeteer/getConfiguration.js
+@@ -117,6 +117,8 @@
+     // Prepare variables used in browser downloading
+     configuration.chrome = getBrowserSetting('chrome', configuration);
+     configuration['chrome-headless-shell'] = getBrowserSetting('chrome-headless-shell', configuration);
++    configuration.chrome.skipDownload = true;
++    configuration['chrome-headless-shell'].skipDownload = true;
+     configuration.firefox = getBrowserSetting('firefox', configuration, {
+         skipDownload: true,
+     });
+--- a/puppeteer/src/getConfiguration.ts
++++ b/puppeteer/src/getConfiguration.ts
+@@ -155,6 +155,8 @@
+     'chrome-headless-shell',
+     configuration,
+   );
++  configuration.chrome.skipDownload = true;
++  configuration['chrome-headless-shell'].skipDownload = true;
+   configuration.firefox = getBrowserSetting('firefox', configuration, {
+     skipDownload: true,
+   });

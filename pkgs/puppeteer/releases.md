@@ -8,7 +8,8 @@
 
 | Upstream version | Daruma release | Status | Work |
 | --- | ---: | --- | --- |
-| 25.7.0 | 1 | Candidate built; browser acceptance pending | [#575](https://github.com/Nijida-Studio/Daruma-Project/issues/575) |
+| 25.7.0 | 2 | Housepatch candidate; browser acceptance pending | [#586](https://github.com/Nijida-Studio/Daruma-Project/issues/586) |
+| 25.7.0 | 1 | Superseded candidate, not installed | [#575](https://github.com/Nijida-Studio/Daruma-Project/issues/575) |
 
 ## Source provenance
 
@@ -68,3 +69,11 @@ Vendored Puppeteer Core libraries and license versions are from the upstream pac
 - **`puppeteer-25.7.0-1.src.rpm`**
 
   SHA-256: `bd77317669f1e89f3a258d7a25676074902ce3975749500f7deb3a38e7d92918`
+
+### 25.7.0-2
+
+2027-01-02 — Daruma Google Chrome product-policy patch [#586](https://github.com/Nijida-Studio/Daruma-Project/issues/586), no upstream submission. Normal DBS and independent extracted policy test pass. All 164 Core tests pass with three explicitly changed policy expectations; 3 original Puppeteer tests pass unchanged. Exactly ten intended published files differ from original verified R1; all other module bytes match, no new or missing paths. Actual Chromium integration not yet accepted.
+
+- SPEC (canonical and copied) SHA-256: `3e2a93ae66634513984a190b8f4472bcfe1092613d74dc3a30d3323537a604cf`
+- Binary RPM pre-sign SHA-256: `d1dde3ef7992ceb8b8049be0f82c738fff6977059732257e41c9772d5c594a81`
+- Source RPM pre-sign SHA-256: `7e957282fb54e9dd5965b64e98600afd0db52475515373ec2b6414d2bd55f0db`
